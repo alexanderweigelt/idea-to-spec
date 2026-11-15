@@ -1,9 +1,9 @@
 {
   "provider": "anthropic",
   "models": {
-    "tested": "claude-haiku-5-5",
-    "user": "claude-haiku-5-5",
-    "judge": "claude-haiku-5-5"
+    "tested": "claude-sonnet-5-5",
+    "user": "claude-sonnet-5-5",
+    "judge": "claude-sonnet-5-5"
   },
   "prices_usd_per_mtok": {
     "_note": "Listenpreise Anthropic API, Stand 2026-10-06. Cache-Schreiben = 1,25 x input (5-Minuten-Cache).",
@@ -11,19 +11,22 @@
     "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.20},
     "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20}
   },
-  "limits_usd": {"per_run": 3.0, "per_test": 10.0},
-  "runs": 3,
+  "limits_usd": {"_note": "per_run je Lauf; per_test gesamt. Lokal zählt tests/.budget-ledger.json frühere Starts mit (Datei löschen = neuer Rahmen, nur auf Wort des Menschen). In CI je Start: Rest vorher selbst prüfen. Gilt nicht für den Abo-Zugang (--provider cli).", "per_run": 2.0, "per_test": 4.0},
+  "max_seconds_per_run": 600,
+  "_max_seconds_note": "Standard je Lauf inkl. Persona und Richter; ein Szenario darf in scenario.json einen eigenen Wert setzen (nur auf Wort des Menschen).",
+  "runs": 1,
   "stop_after_equal": 2,
   "max_rounds": 12,
   "max_tokens": {"tested": 64000, "user": 800, "judge": 16000},
   "effort": {"tested": null, "user": "low", "judge": "medium"},
+  "_provider_note": "Standard-Zugang (CI und bezahlte lokale Läufe). Lokal wählt man den Zugang beim Start: python tests/run.py <szenario> --provider cli [--profile <name> --model <id>]. Diese Datei wird dafür nicht geändert.",
   "cli": {
-    "_note": "Vorübergehend, nur lokal: \"provider\": \"cli\" setzen. Profil hier oder per TEST_CLI_PROFILE. Eigenes Profil unter profiles (Platzhalter siehe tests/harness/cli_chat.py). Zum Entfernen: Block löschen.",
+    "_note": "Nur lokal (Abo-Zugang über Coding-Agent-CLI, siehe tests/README.md). profile = Standard für die getestete KI. reference_profile = Nutzer und Richter, immer mit models.user und models.judge, damit Läufe über Anbieter und Modelle vergleichbar bleiben. Eigene Profile unter profiles (Platzhalter siehe tests/harness/cli_chat.py).",
     "profile": "claude",
-    "pass_model": true,
+    "reference_profile": "claude",
     "timeout_s": 600,
     "profiles": {
-      "template": {"command": ["my-agent", "--print", "--no-tools", "--model", "{model}"], "parse": "text", "system": "prepend"}
+      "template": {"command": ["my-agent", "--print", "--no-tools", "--model", "{model}"], "parse": "text", "system": "prepend", "verified": false}
     }
   },
   "static": {

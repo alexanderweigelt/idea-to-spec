@@ -7,8 +7,14 @@ PATH = re.compile(r"([\w.\-/]*[\w\-]+\.md)\b")
 FENCE = re.compile(r"^(`{3,}|~{3,})\s*([\w-]*)\s*$")
 
 
-def extract_files(text):
-    """Find code blocks preceded (within 3 lines) by a file path. Handles ```gherkin inside ```markdown."""
+LINK_TARGET = re.compile(r"\]\([^)]*\)")
+
+
+def extract_files(text, unnamed=None):
+    """Find code blocks preceded (within 3 lines) by a file path. Handles ```gherkin inside ```markdown.
+    A path counts only outside a Markdown link target and only above the block, never from inside the
+    previous block. A Markdown block without such a path line is not saved under a guessed name; its
+    first line goes into the list `unnamed` (if given)."""
     lines = text.splitlines()
     files = {}
     i = 0
@@ -20,7 +26,9 @@ def extract_files(text):
         fence, lang = m.group(1), m.group(2)
         path = None
         for k in range(i - 1, max(-1, i - 4), -1):
-            pm = PATH.search(lines[k].replace("`", " ").replace("*", " "))
+            if FENCE.match(lines[k]):
+                break  # closing fence of the previous block: its content names no path for this one
+            pm = PATH.search(LINK_TARGET.sub(" ", lines[k]).replace("`", " ").replace("*", " "))
             if pm:
                 path = pm.group(1).lstrip("./")
                 break
@@ -37,8 +45,17 @@ def extract_files(text):
             j += 1
         if path and lang in ("", "markdown", "md"):
             files[path] = "\n".join(lines[i + 1:j])
+        elif lang in ("markdown", "md") and unnamed is not None:
+            unnamed.append(lines[i + 1] if i + 1 < j else "")
         i = j + 1
     return files
+
+
+def is_final(files):
+    """The final result is REQUIREMENTS.md at the project root with its catalog table.
+    A draft excerpt, a quoted heading or a file like docs/OLD_REQUIREMENTS.md does not end the dialog."""
+    req = files.get("REQUIREMENTS.md")
+    return req is not None and re.search(r"^\|\s*ID\s*\|", req, re.M) is not None
 
 
 def find(files, suffix):

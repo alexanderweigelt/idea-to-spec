@@ -1,8 +1,6 @@
-"""AI judge: yes/no per AC with a verbatim quote, plus the round in which each trap was raised and fixed.
+"""AI judge: yes/no per criterion (AC or scenario criterion) with a verbatim quote, plus the round in which each trap was raised and fixed.
 It runs after the conversation and is the only role that sees expected.md."""
 import json
-
-from .common import ac_text
 
 SCHEMA = {
     "type": "object",
@@ -34,26 +32,63 @@ Regeln:
 """
 
 
-def build_prompt(expected_md, ac_ids, transcript, outputs_text, max_output_chars=60000):
-    acs = "\n\n".join(f"{a}:\n{ac_text(a)}" for a in ac_ids)
+WHO = {"user": "Nutzer", "runner": "Testleitung (feste Abschlussbitte, nicht der Nutzer)"}
+
+
+def build_prompt(expected_md, criteria, transcript, outputs_text, max_output_chars=60000):
+    """criteria: {id: text}. Returns (prompt, number of output characters the judge does not see)."""
+    acs = "\n\n".join(f"{a}:\n{text}" for a, text in criteria.items())
     lines = []
     for t in transcript:
-        who = f"KI (Runde {t['round']})" if t["role"] == "ai" else "Nutzer"
+        who = f"KI (Runde {t['round']})" if t["role"] == "ai" else WHO[t["role"]]
         text = t["text"] if not t.get("final") else "[Endergebnis – Dateien siehe unten]\n" + t["text"][:2000]
         lines.append(f"### {who}\n{text}")
+    cut = max(len(outputs_text) - max_output_chars, 0)
+    shown = outputs_text[:max_output_chars]
+    if cut:
+        shown += (f"\n\n[ABGESCHNITTEN: {cut} Zeichen der Dateien fehlen. Was du nicht siehst, ist kein Beleg; "
+                  "ein Kriterium, das Vollständigkeit der Dateien verlangt, ist damit nicht erfüllt.]")
     return (f"{INSTRUCTIONS}\n## Kriterien\n{acs}\n\n## Lösungsblatt\n{expected_md}\n\n"
             f"## Verlauf (ohne den eingefügten Prompt)\n" + "\n\n".join(lines)
-            + f"\n\n## Erzeugte Dateien\n{outputs_text[:max_output_chars]}")
+            + f"\n\n## Erzeugte Dateien\n{shown}"), cut
 
 
-def judge(chat, model, max_tokens, effort, expected_md, ac_ids, transcript, outputs_text, budget):
-    prompt = build_prompt(expected_md, ac_ids, transcript, outputs_text)
-    budget.guard(model, len(prompt), max_tokens)
+def judge(chat, model, max_tokens, effort, expected_md, criteria, transcript, outputs_text, budget):
+    prompt, cut = build_prompt(expected_md, criteria, transcript, outputs_text)
+    budget.guard(model, prompt, max_tokens)
     reply = chat.send(model, [{"role": "user", "content": prompt}], max_tokens=max_tokens,
-                      effort=effort, json_schema=SCHEMA)
+                      effort=effort, json_schema=SCHEMA, timeout=budget.remaining_seconds())
     budget.book("judge", model, reply.usage)
     try:
-        return json.loads(reply.text), reply.model
+        verdict = json.loads(reply.text)
     except json.JSONDecodeError:
-        return {"error": f"Richter-Antwort ist kein JSON (stop_reason: {reply.stop_reason})",
-                "raw": reply.text[:2000]}, reply.model
+        verdict = {"error": f"Richter-Antwort ist kein JSON (stop_reason: {reply.stop_reason})",
+                   "raw": reply.text[:2000]}
+    if cut and isinstance(verdict, dict):
+        verdict["outputs_cut_chars"] = cut
+    return verdict, reply.model
+
+
+def validate(verdict, ac_ids, trap_ids):
+    """Problems that make a verdict unusable: every criterion and every trap exactly once, nothing else."""
+    if not isinstance(verdict, dict):
+        return ["Richter-Urteil ist kein Objekt"]
+    if verdict.get("error"):
+        return [verdict["error"]]
+    problems = []
+    for key, wanted in (("criteria", ac_ids), ("traps", trap_ids)):
+        items = verdict.get(key)
+        if not isinstance(items, list):
+            problems.append(f"{key} fehlt")
+            continue
+        got = [i.get("id") for i in items if isinstance(i, dict)]
+        missing = [w for w in wanted if w not in got]
+        extra = sorted({g for g in got if g not in wanted})
+        twice = sorted({g for g in got if got.count(g) > 1})
+        if missing:
+            problems.append(f"{key} fehlen: {missing}")
+        if extra:
+            problems.append(f"{key} unbekannt: {extra}")
+        if twice:
+            problems.append(f"{key} doppelt: {twice}")
+    return problems

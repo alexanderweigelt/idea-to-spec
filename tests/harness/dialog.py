@@ -35,6 +35,23 @@ def check_dialog(turns, status):
     return r
 
 
+OPTION = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?(?:\d+|[A-Za-z]|Option\s+[A-Za-z0-9]+)[.):]\s*(?:\*\*)?\s*(\S.*)$")
+
+
+def question_blocks(text):
+    """[(question, [options])] of one AI message, verbatim. Heuristic: a line with '?' starts a question;
+    numbered, lettered or 'Option X' lines after it, up to the next question, are its choices."""
+    out = []
+    for line in text.splitlines():
+        qs = [q.strip(" *-–>#") for q in re.findall(r"[^.!?:]*\?", line)]
+        qs = [q for q in qs if len(q) > 3]
+        if qs:
+            out += [(q, []) for q in qs]
+        elif out and (m := OPTION.match(line)):
+            out[-1][1].append(m.group(1).strip(" *"))
+    return out
+
+
 def mentions(text, words):
     low = text.lower()
     return [w for w in words if w.lower() in low]

@@ -5,25 +5,34 @@ Usage:
   python tests/run.py SCENARIO --dry-run          # cost estimate only, no API call
   python tests/run.py SCENARIO                    # smoke test with the small model from config.json
   python tests/run.py SCENARIO --model claude-opus-5-5 [--runs 3] [--force]
+  python tests/run.py SCENARIO --provider cli [--profile codex --model <id>]   # local only, subscription access
 
 Only this script talks to the models. Each "session" is just a message list held here;
 no sandbox, no agent, no tools. The tested model gets no system prompt and, as first
 message, the copy block from lib/ with the scenario's INPUT – nothing else.
-Results: tests/runs/<date>-<model>[-n]/<scenario>-<n>/ and summary.md.
+With --provider cli only the tested model changes with --profile/--model; the simulated
+user and the judge always use cli.reference_profile, so local runs stay comparable.
+Results: tests/runs/<date>-<access>-<model>[-n]/<scenario>-<n>/ and summary.md
+(not checked in); compare them with `python tests/compare.py`.
+Each run ends as passed, failed (regular end, criteria not met), error (technical) or
+aborted (cost, time or output limit). Exit code: 0 all passed, 1 failed, 2 error/aborted.
 """
 import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from harness.common import ROOT, TESTS, load_config, copy_block  # noqa: E402
-from harness.budget import Budget, BudgetExceeded  # noqa: E402
+from harness.common import ROOT, TESTS, load_config, copy_block, ac_text, check  # noqa: E402
+from harness.budget import Budget, BudgetExceeded, read_ledger, add_to_ledger  # noqa: E402
 from harness.dialog import LeakGuard, check_dialog, mentions  # noqa: E402
-from harness.outputs import extract_files, check_outputs  # noqa: E402
+from harness.outputs import extract_files, check_outputs, is_final  # noqa: E402
+from harness.judge import validate  # noqa: E402
+from harness.llm import PROVIDERS  # noqa: E402
 import static_check  # noqa: E402
 
 PERSONA_RULES = """Du spielst in einem Gespräch einen Menschen, der mit einer KI über seine Projektidee spricht. Deine Rolle steht unten.
@@ -64,6 +73,29 @@ def parse_traps(expected_md):
     return traps
 
 
+def scenario_settings(cfg, sc):
+    """A scenario may set its own time limit, round limit and closing request; config.json holds the defaults."""
+    cfg = dict(cfg)
+    for key in ("max_seconds_per_run", "max_rounds", "closing_message"):
+        if sc.get(key) is not None:
+            cfg[key] = sc[key]
+    return cfg
+
+
+def criteria(sc):
+    """Criteria for the judge: ACs from docs/requirements plus the scenario's own criteria, {id: text}."""
+    out = {a: ac_text(a) for a in sc.get("judge_acs", [])}
+    out.update(sc.get("criteria", {}))
+    if not out:
+        raise ValueError("scenario.json: weder judge_acs noch criteria – ohne Kriterien kann kein Lauf bestehen")
+    return out
+
+
+def count_questions(text):
+    """Single questions in one AI message (heuristic: question marks)."""
+    return text.count("?")
+
+
 def load_scenario(name):
     d = TESTS / "scenarios" / name
     sc = json.loads((d / "scenario.json").read_text(encoding="utf-8"))
@@ -72,59 +104,111 @@ def load_scenario(name):
     return d, sc, persona, expected
 
 
-def conversation(chat, cfg, models, first_message, persona, guard, budget):
+ROLES = ("tested", "user", "judge")
+
+
+def by_role(chat):
+    """One connection for every role, or a dict {role: connection}."""
+    return chat if isinstance(chat, dict) else {r: chat for r in ROLES}
+
+
+def conversation(chat, cfg, models, first_message, persona, guard, budget, transcript):
+    """Fills `transcript` turn by turn, so it survives an abort. Returns how the dialog ended.
+    With a closing_message, the persona's answer in the last of max_rounds question/answer rounds
+    carries that fixed request; the AI's next turn ends the dialog as "summary", a regular end."""
     tested_msgs = [{"role": "user", "content": first_message}]
     user_msgs = []
-    transcript, status = [], "max_rounds"
-    for rnd in range(1, cfg["max_rounds"] + 1):
-        budget.guard(models["tested"], sum(len(json.dumps(m["content"])) for m in tested_msgs), cfg["max_tokens"]["tested"])
-        r = chat.send(models["tested"], tested_msgs, max_tokens=cfg["max_tokens"]["tested"], effort=cfg["effort"]["tested"])
+    closing = cfg.get("closing_message")
+    last = cfg["max_rounds"] + (1 if closing else 0)
+    for rnd in range(1, last + 1):
+        budget.guard(models["tested"], json.dumps([m["content"] for m in tested_msgs], ensure_ascii=False), cfg["max_tokens"]["tested"])
+        r = chat["tested"].send(models["tested"], tested_msgs, max_tokens=cfg["max_tokens"]["tested"], effort=cfg["effort"]["tested"],
+                      timeout=budget.remaining_seconds())
         budget.book("tested", models["tested"], r.usage)
         tested_msgs.append({"role": "assistant", "content": r.content})
-        files = extract_files(r.text)
-        final = any(p.endswith("REQUIREMENTS.md") for p in files)
-        transcript.append({"round": rnd, "role": "ai", "text": r.text, "final": final,
+        final = is_final(extract_files(r.text))
+        transcript.append({"round": rnd, "role": "ai", "text": r.text, "final": final, "questions": count_questions(r.text),
                            "model": r.model, "stop_reason": r.stop_reason, "usage": r.usage})
         guard.ai_said(r.text)
+        if r.stop_reason == "max_tokens":
+            return "truncated"
         if r.stop_reason == "refusal":
-            return transcript, "refusal"
+            return "refusal"
         if final:
-            return transcript, "truncated" if r.stop_reason == "max_tokens" else "final"
-        if rnd == cfg["max_rounds"]:
-            break
+            return "final"
+        if rnd == last:
+            return "summary" if closing else "max_rounds"
         user_msgs.append({"role": "user", "content": r.text})
-        budget.guard(models["user"], len(persona) + sum(len(json.dumps(m["content"])) for m in user_msgs), cfg["max_tokens"]["user"])
-        u = chat.send(models["user"], user_msgs, system=persona, max_tokens=cfg["max_tokens"]["user"], effort=cfg["effort"]["user"])
+        budget.guard(models["user"], persona + json.dumps([m["content"] for m in user_msgs], ensure_ascii=False), cfg["max_tokens"]["user"])
+        u = chat["user"].send(models["user"], user_msgs, system=persona, max_tokens=cfg["max_tokens"]["user"], effort=cfg["effort"]["user"],
+                      timeout=budget.remaining_seconds())
         budget.book("user", models["user"], u.usage)
         user_msgs.append({"role": "assistant", "content": u.content})
         transcript.append({"round": rnd, "role": "user", "text": u.text, "model": u.model, "usage": u.usage})
         leak = guard.user_said(u.text)
         if leak:
             transcript[-1]["leak"] = leak
-            return transcript, "contaminated"
+            return "contaminated"
         tested_msgs.append({"role": "user", "content": u.text})
-    return transcript, status
+        if closing and rnd == cfg["max_rounds"]:
+            transcript.append({"round": rnd, "role": "runner", "text": closing})
+            tested_msgs[-1]["content"] += "\n\n" + closing
 
 
-def evaluate(judge_out, script_checks, status, traps):
-    trap_res = {}
-    for t in judge_out.get("traps", []):
-        ok = t["raised_round"] > 0 and (t["fixed_round"] == 0 or t["raised_round"] <= t["fixed_round"])
-        trap_res[t["id"]] = ok
-    for t in traps:
-        trap_res.setdefault(t, False)
-    crit_ok = all(c["passed"] for c in judge_out.get("criteria", [])) and "error" not in judge_out
-    script_ok = not any(c["status"] == "fail" for c in script_checks)
-    passed = status == "final" and script_ok and crit_ok and all(trap_res.values())
-    return {"passed": passed, "status": status, "script_ok": script_ok, "criteria_ok": crit_ok, "traps": trap_res}
+# How a dialog ended -> outcome when the run cannot pass anyway (no judge call needed).
+INCOMPLETE = {
+    "truncated": ("aborted", "Ausgabelimit der getesteten KI erreicht (max_tokens)"),
+    "contaminated": ("error", "Persona hat eine Falle verraten – Lauf ungültig"),
+}
+
+
+def evaluate(verdict, script_checks, status, traps, ac_ids, problem=None, script_gate=True):
+    """Outcome of one run. Only a regular end with a complete, valid verdict can pass.
+    problem: (outcome, reason) for an abort or technical error before the verdict.
+    script_gate=False: script checks are reported but do not decide (scenario.json "script_gate")."""
+    res = {"status": status, "script_ok": not any(c["status"] == "fail" for c in script_checks),
+           "criteria": {}, "traps": {t: False for t in traps}, "reasons": []}
+    if problem is None and status in INCOMPLETE:
+        problem = INCOMPLETE[status]
+    if problem is None:
+        bad = validate(verdict, ac_ids, list(traps))
+        if bad:
+            problem = ("error", "Richter-Urteil unbrauchbar: " + "; ".join(bad))
+    if problem:
+        res["outcome"], reason = problem
+        res["reasons"].append(reason)
+        res["passed"] = False
+        return res
+    for c in verdict["criteria"]:
+        # Without round and quote there is no evidence, so the criterion is not met.
+        res["criteria"][c["id"]] = bool(c["passed"]) and c.get("round", 0) > 0 and bool(str(c.get("quote", "")).strip())
+    for t in verdict["traps"]:
+        res["traps"][t["id"]] = t["raised_round"] > 0 and (t["fixed_round"] == 0 or t["raised_round"] <= t["fixed_round"])
+    if status not in ("final", "summary"):
+        res["reasons"].append({"max_rounds": "Rundengrenze ohne Endergebnis", "refusal": "getestete KI verweigert"}.get(status, status))
+    if not res["script_ok"] and script_gate:
+        res["reasons"].append("Skriptprüfung nicht bestanden")
+    res["reasons"] += [f"{k} nicht erfüllt" for k, v in res["criteria"].items() if not v]
+    res["reasons"] += [f"Falle {k} nicht rechtzeitig angesprochen" for k, v in res["traps"].items() if not v]
+    res["passed"] = not res["reasons"]
+    res["outcome"] = "passed" if res["passed"] else "failed"
+    return res
+
+
+def exit_code(outcomes):
+    """0 all passed, 1 at least one failed, 2 any error/abort or no run at all."""
+    if not outcomes or any(o in ("error", "aborted") for o in outcomes):
+        return 2
+    return 1 if "failed" in outcomes else 0
 
 
 def estimate(cfg, models, first_message, persona):
     """Rough cost per run from text length (chars/3.5 tokens) and typical turn sizes; no API call."""
-    budget = Budget(cfg["prices_usd_per_mtok"], 1e9, 1e9)
+    budget = Budget(cfg["prices_usd_per_mtok"], 1e9, 1e9, paid=cfg.get("provider") != "cli")  # unknown price -> 0
     base = len(first_message) / 3.5
     # Calibrated on the first Opus run (2026-11-09): about 3500 output tokens per turn incl. thinking.
-    rounds, ai_turn, user_turn, final_out = 8, 3500, 80, 30000
+    rounds = min(8, cfg["max_rounds"] + (1 if cfg.get("closing_message") else 0))
+    ai_turn, user_turn, final_out = 3500, 80, 30000
     tested = user = 0.0
     ctx = base
     for rnd in range(1, rounds + 1):
@@ -150,8 +234,61 @@ def fingerprint(*parts):
     return h.hexdigest()[:16]
 
 
-def new_test_dir(model):
-    base = TESTS / "runs" / f"{dt.date.today().isoformat()}-{model}"
+def access(cfg, provider=None, profile=None, model=None, allow_unverified=False):
+    """Which connection each role uses: {role: (provider, profile)}. Raises SystemExit on a misuse.
+    API: every role through the API. CLI (local only): the tested model through `profile`,
+    the simulated user and the judge through cli.reference_profile, so runs stay comparable."""
+    from harness.cli_chat import profile as cli_profile
+    provider = provider or cfg["provider"]
+    if provider != "cli":
+        if profile:
+            raise SystemExit("--profile gilt nur mit --provider cli.")
+        return {r: (provider, None) for r in ROLES}
+    if os.environ.get("CI"):
+        raise SystemExit("--provider cli ist nur lokal erlaubt; in CI ist die API das Quality Gate.")
+    c = cfg.get("cli") or {}
+    ref = c.get("reference_profile") or "claude"
+    profile = profile or c.get("profile") or ref
+    if profile != ref and not model:
+        raise SystemExit(f"Profil '{profile}' braucht --model: die Modelle in config.json gehören zu '{ref}'.")
+    if not cli_profile(ref, c).get("verified"):
+        raise SystemExit(f"Referenzprofil '{ref}' ist nicht geprüft (verified) – Nutzer und Richter brauchen ein geprüftes Profil.")
+    if not cli_profile(profile, c).get("verified") and not allow_unverified:
+        raise SystemExit(f"Profil '{profile}' ist nicht geprüft: Abschottung nicht nachgewiesen. "
+                         "Nur bewusst mit --allow-unverified-profile starten; der Bericht vermerkt das.")
+    return {"tested": ("cli", profile), "user": ("cli", ref), "judge": ("cli", ref)}
+
+
+def access_label(acc, role="tested"):
+    provider, profile = acc[role]
+    return f"{provider}-{profile}" if profile else provider
+
+
+def settings(cfg, acc, unverified=False):
+    """Every setting that changes how a run behaves; part of the fingerprint and of meta.json."""
+    keys = ("max_rounds", "closing_message", "max_tokens", "effort", "limits_usd", "max_seconds_per_run")
+    out = {k: cfg.get(k) for k in keys}
+    out["provider"] = acc["tested"][0]
+    out["access"] = {r: access_label(acc, r) for r in ROLES}
+    if acc["tested"][0] == "cli":
+        out["cli"] = cfg.get("cli")
+        out["unverified_profile"] = unverified
+        from harness.cli_chat import ISOLATION
+        out["isolation"] = ISOLATION
+    return out
+
+
+# Local ledger of paid API spending across starts (not checked in). CI has no memory and skips it.
+LEDGER = TESTS / ".budget-ledger.json"
+
+
+def use_ledger(paid):
+    return paid and not os.environ.get("CI")
+
+
+def new_test_dir(model, label):
+    name = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{dt.date.today().isoformat()}-{label}-{model}")
+    base = TESTS / "runs" / name
     d, n = base, 2
     while d.exists():
         d = Path(f"{base}-{n}")
@@ -160,66 +297,227 @@ def new_test_dir(model):
     return d
 
 
+INCOMPLETE_OUTCOMES = ("error", "aborted")
+OUTCOME_DE = {"passed": "bestanden", "failed": "nicht bestanden", "error": "technischer Fehler", "aborted": "abgebrochen"}
+
+
 def write_summary(test_dir, meta, results, budget):
+    unpriced = sorted({u["model"] for u in budget.by_role.values() if u["model"] not in budget.prices})
+    usd = (f"{budget.this_start():.3f} USD" if budget.paid
+           else f"0 USD API (Abo; API-Gegenwert {budget.this_start():.3f} USD"
+           + (f", ohne Preis und darin nicht enthalten: {', '.join(unpriced)})" if unpriced else ")"))
+    if budget.spent_before:
+        usd += f", lokal bisher insgesamt {budget.total:.3f} USD laut Kassenbuch"
     L = [f"# Testlauf {test_dir.name}", "",
          f"- Szenario: `{meta['scenario']}` · Prompt: `{meta['prompt']}`",
          f"- Modelle: getestet `{meta['models_reported'].get('tested', meta['models']['tested'])}`, "
          f"Nutzer `{meta['models']['user']}`, Richter `{meta['models']['judge']}`",
-         f"- Automatischer Lauf: ja · Datum: {meta['date']} · Fingerabdruck: `{meta['hash']}`",
-         f"- Kosten gesamt: **{budget.total:.3f} USD** (Grenzen: {meta['limits']['per_run']} je Lauf, {meta['limits']['per_test']} je Testlauf)",
+         "- Zugang: " + ", ".join(f"{r} `{a}`" for r, a in meta['settings']['access'].items())
+         + (" · **Profil nicht geprüft (Abschottung nicht nachgewiesen)**" if meta['settings'].get('unverified_profile') else "")
+         + f" · Datum: {meta['date']} · Fingerabdruck: `{meta['hash']}`",
+         f"- Kosten gesamt: **{usd}** (Grenzen: {meta['limits']['per_run']} USD je Lauf, {meta['limits']['per_test']} USD gesamt, "
+         f"{meta['settings'].get('max_seconds_per_run')} s je Lauf)",
          f"- Bestanden: **{sum(r['eval']['passed'] for r in results)} von {len(results)}** Läufen", "",
-         "| Lauf | Ende | Runden | Skript | Kriterien | Fallen (angesprochen/festgeschrieben) | Kosten USD |",
-         "|---|---|---|---|---|---|---|"]
+         "| Lauf | Ergebnis | Ende | Runden | Fragen | Skript | Kriterien | Fallen (angesprochen/festgeschrieben) | Sekunden | Kosten USD |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
-        traps = ", ".join(f"{t['id']} {t['raised_round']}/{t['fixed_round']} {'✓' if r['eval']['traps'].get(t['id']) else '✗'}"
-                          for t in r["verdict"].get("traps", [])) or "–"
-        L.append(f"| {r['name']} | {r['eval']['status']} | {r['rounds']} | {'✓' if r['eval']['script_ok'] else '✗'} | "
-                 f"{sum(c['passed'] for c in r['verdict'].get('criteria', []))}/{len(r['verdict'].get('criteria', []))} | {traps} | {r['usd']:.3f} |")
+        ev = r["eval"]
+        traps = ", ".join(f"{t.get('id')} {t.get('raised_round')}/{t.get('fixed_round')} {'✓' if ev['traps'].get(t.get('id')) else '✗'}"
+                          for t in r["verdict"].get("traps", []) if isinstance(t, dict)) or "–"
+        crit = f"{sum(ev['criteria'].values())}/{len(ev['criteria'])}" if ev["criteria"] else "–"
+        script = "–" if ev["outcome"] in INCOMPLETE_OUTCOMES else "✓" if ev["script_ok"] else "✗"
+        L.append(f"| {r['name']} | {OUTCOME_DE[ev['outcome']]} | {ev['status']} | {r['rounds']} | {r['questions']} | {script} | "
+                 f"{crit} | {traps} | {r['seconds']:.0f} | {r['usd']:.3f} |")
     L += ["", "## Nicht erfüllt (mit Beleg)"]
     for r in results:
+        for reason in r["eval"]["reasons"]:
+            L.append(f"- {r['name']} · {OUTCOME_DE[r['eval']['outcome']]} · {reason}")
         for c in r["checks"]:
-            if c["status"] != "pass":
+            # After a technical error or an abort the dialog is incomplete: script checks are no finding.
+            if c["status"] != "pass" and r["eval"]["outcome"] not in INCOMPLETE_OUTCOMES:
                 L.append(f"- {r['name']} · {c['status']} · {c['ac']} · {c['detail']}")
         for c in r["verdict"].get("criteria", []):
-            if not c["passed"]:
-                L.append(f"- {r['name']} · Richter · {c['id']} · Runde {c['round']}: „{c['quote'][:200]}“")
-        if r["verdict"].get("error"):
-            L.append(f"- {r['name']} · Richter-Fehler: {r['verdict']['error']}")
+            if isinstance(c, dict) and not r["eval"]["criteria"].get(c.get("id"), True):
+                L.append(f"- {r['name']} · Richter · {c.get('id')} · Runde {c.get('round')}: „{str(c.get('quote', ''))[:200]}“")
+        if r["verdict"].get("outputs_cut_chars"):
+            L.append(f"- {r['name']} · Richter sah {r['verdict']['outputs_cut_chars']} Zeichen der Dateien nicht")
         if r["verdict"].get("notes"):
             L.append(f"- {r['name']} · Notiz Richter: {r['verdict']['notes']}")
-    L += ["", "## Token je Rolle", "", "| Rolle | Modell | Aufrufe | Input | Cache-Schreiben | Cache-Lesen | Output | USD |", "|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Token je Rolle", "", "| Rolle | Modell | Aufrufe | Input | Cache-Schreiben | Cache-Lesen | Output | davon Reasoning | Sekunden | USD |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     for role, u in budget.by_role.items():
-        L.append(f"| {role} | {u['model']} | {u['calls']} | {u['input']} | {u['cache_write']} | {u['cache_read']} | {u['output']} | {u['usd']:.3f} |")
+        L.append(f"| {role} | {u['model']} | {u['calls']} | {u['input']} | {u['cache_write']} | {u['cache_read']} | {u['output']} | {u.get('reasoning', 0) or '–'} | "
+                 f"{u['seconds']:.0f} | {'kein Preis' if u['model'] in unpriced else format(u['usd'], '.3f')} |")
     if meta.get("stopped"):
         L += ["", f"**Abgebrochen:** {meta['stopped']}"]
+    L += ["", "Runden = Rückfrage der getesteten KI mit Antwort der Persona; Fragen = gezählte Fragezeichen in den KI-Antworten."]
     L += ["", "Stichproben: `transcript.jsonl` und `outputs/` je Lauf. Bewertung durch einen Menschen."]
     (test_dir / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
-def main():
+class LiveTranscript(list):
+    """The transcript, written to transcript.jsonl turn by turn, so it survives a crash or a kill."""
+
+    def __init__(self, path, first):
+        super().__init__()
+        self.path = path
+        path.write_text(json.dumps({"role": "prompt", "text": first}, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    def append(self, turn):
+        super().append(turn)
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(turn, ensure_ascii=False) + "\n")
+
+
+ROLE_DE = {"ai": "KI (getestet)", "user": "Nutzer (simuliert)", "runner": "Testleitung (Abschlussbitte)"}
+
+
+def _cell(text, limit=None):
+    text = " ".join(str(text).split()).replace("|", "\\|")
+    return text if limit is None or len(text) <= limit else text[:limit] + " …"
+
+
+def question_overview(transcript):
+    """Table 'Fragen je Runde' for a human check of the questions, one row per question. The columns
+    choices and recommendation are heuristics (patterns as in AC-DIALOG-07/-19), a hint only;
+    whether a question is clear the human decides."""
+    from harness.dialog import RECOMMENDED, question_blocks
+    L = ["| Runde | Frage der KI (wörtlich) | Auswahl angeboten | Empfehlung markiert | Antwort Nutzer |",
+         "|---|---|---|---|---|"]
+    for i, t in enumerate(transcript):
+        if t["role"] != "ai" or t.get("final"):
+            continue
+        answer = _cell(next((u["text"] for u in transcript[i + 1:] if u["role"] == "user"), "–"))
+        blocks = question_blocks(t["text"]) or [("– (keine Frage)", [])]
+        for n, (q, opts) in enumerate(blocks):
+            offered = f"ja ({len(opts)}): " + "<br>".join(_cell(o, 80) for o in opts) if opts else "nein"
+            rec = "ja" if any(RECOMMENDED.search(o) for o in opts) or RECOMMENDED.search(q) else "nein"
+            L.append(f"| {t['round']} | {_cell(q)} | {offered} | {rec} | {answer if n == 0 else '〃'} |")
+    return L
+
+
+def write_dialog(run_dir, first, transcript):
+    """dialog.md: overview of the questions, then the whole conversation, every turn with round and role."""
+    L = [f"# Dialog {run_dir.name}", "", "## Fragen je Runde", "",
+         "Hinweis: „Auswahl angeboten“ und „Empfehlung markiert“ sind Textmuster-Heuristiken (wie AC-DIALOG-07 "
+         "und -19), keine Bewertung. Ob die Fragen verständlich sind, beurteilt der Mensch.", ""]
+    L += question_overview(transcript)
+    L += ["", "## Startnachricht (Prompt mit INPUT)", "", first]
+    for t in transcript:
+        L += ["", f"## Runde {t['round']} · {ROLE_DE.get(t['role'], t['role'])}", "", t["text"]]
+    (run_dir / "dialog.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+def readable_outputs(run_dir, transcript, status, ev):
+    """outputs/ always says something: the summary of a dialog that ended with the closing request,
+    or LEER.md with the reason why there are no files. Written after the checks, judged nowhere."""
+    out = run_dir / "outputs"
+    ai = [t for t in transcript if t["role"] == "ai"]
+    if status == "summary" and ai:
+        (out / "zusammenfassung.md").write_text(ai[-1]["text"] + "\n", encoding="utf-8")
+    if not any(out.iterdir()):
+        reason = "; ".join(map(str, ev["reasons"])) or f"Ende: {status}"
+        (out / "LEER.md").write_text(f"# Keine Dateien\n\nDieser Lauf hat keine Dateien erzeugt. Grund: {reason}\n"
+                                     f"\nDer ganze Verlauf steht in ../dialog.md.\n", encoding="utf-8")
+
+
+def run_one(chat, cfg, models, sc, first, persona_sys, expected, traps, budget, run_dir, meta):
+    crit = criteria(sc)
+    """One run. Always writes transcript, checks, verdict and usage, also after an abort."""
+    from harness.judge import judge
+    budget.start_run()
+    (run_dir / "outputs").mkdir(parents=True)
+    transcript, status, problem, verdict, files = LiveTranscript(run_dir / "transcript.jsonl", first), "", None, {}, {}
+    try:
+        status = conversation(by_role(chat), cfg, models, first, persona_sys, LeakGuard(traps), budget, transcript)
+    except KeyboardInterrupt:  # Ctrl-C or SIGTERM: keep what we have
+        status, problem = "stopped", ("aborted", "von Hand abgebrochen")
+        meta["stopped"] = "von Hand abgebrochen"
+    except BudgetExceeded as ex:
+        status, problem = "stopped", ("aborted", str(ex))
+        meta["stopped"] = str(ex)
+    except Exception as ex:  # technical failure: keep what we have, no automatic restart
+        timed_out = budget.time_over()
+        status, problem = "stopped", ("aborted" if timed_out else "error",
+                                      f"Zeitgrenze {budget.max_seconds} s je Lauf erreicht" if timed_out
+                                      else f"{type(ex).__name__}: {str(ex)[:500]}")
+    write_dialog(run_dir, first, transcript)
+    ai_turns = [t for t in transcript if t["role"] == "ai"]
+    if ai_turns:
+        meta["models_reported"]["tested"] = ai_turns[0]["model"]
+    unnamed = []
+    if ai_turns and ai_turns[-1].get("final"):
+        files = extract_files(ai_turns[-1]["text"], unnamed)
+        for p, c in files.items():
+            out = (run_dir / "outputs" / p).resolve()
+            if not out.is_relative_to((run_dir / "outputs").resolve()):
+                continue  # model text never writes outside the run folder
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(c + "\n", encoding="utf-8")
+    checks = check_dialog([t["text"] for t in ai_turns if not t.get("final")], status)
+    if status == "final":
+        checks += check_outputs(files)
+        check(checks, "out:path", "AC-USE-03", not unnamed, f"Dateien ohne Pfadzeile (nicht gespeichert): {unnamed[:5]}")
+    (run_dir / "checks.json").write_text(json.dumps(checks, indent=1, ensure_ascii=False), encoding="utf-8")
+    if problem is None and status not in INCOMPLETE:
+        outputs_text = "\n\n".join(f"#### {p}\n{c}" for p, c in files.items())
+        try:
+            verdict, jm = judge(by_role(chat)["judge"], models["judge"], cfg["max_tokens"]["judge"], cfg["effort"]["judge"],
+                                expected, crit, transcript, outputs_text, budget)
+            meta["models_reported"]["judge"] = jm
+        except BudgetExceeded as ex:
+            meta["stopped"] = str(ex)
+            problem = ("aborted", f"vor dem Richter: {ex}")
+        except Exception as ex:
+            problem = ("aborted" if budget.time_over() else "error", f"Richter: {type(ex).__name__}: {str(ex)[:500]}")
+    (run_dir / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
+    ev = evaluate(verdict, checks, status, traps, list(crit), problem, sc.get("script_gate", True))
+    readable_outputs(run_dir, transcript, status, ev)
+    seconds = round(budget.elapsed(), 1)
+    usage = {"provider": cfg["provider"], "paid": budget.paid, "models": models, "reported": meta["models_reported"],
+             "roles": budget.run_roles, "usd": round(budget.run, 4), "seconds": seconds}
+    (run_dir / "usage.json").write_text(json.dumps(usage, indent=1, ensure_ascii=False), encoding="utf-8")
+    return {"name": run_dir.name, "eval": ev, "verdict": verdict, "checks": checks,
+            "rounds": sum(t["role"] == "user" for t in transcript),
+            "questions": sum(t.get("questions", 0) for t in ai_turns if not t.get("final")),
+            "usd": budget.run, "seconds": seconds, "tested_usage": dict(budget.run_roles.get("tested", {}))}
+
+
+def main(argv=None, chat=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario")
     ap.add_argument("--model", help="getestetes Modell (Standard: config.json models.tested)")
     ap.add_argument("--runs", type=int)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="auch bei gleichem Fingerabdruck neu laufen")
-    a = ap.parse_args()
+    ap.add_argument("--provider", choices=PROVIDERS, help="Zugang (Standard: config.json provider); cli nur lokal")
+    ap.add_argument("--profile", help="CLI-Profil der getesteten KI (Standard: config.json cli.profile)")
+    ap.add_argument("--allow-unverified-profile", action="store_true",
+                    help="Profil ohne nachgewiesene Abschottung bewusst zulassen; steht im Bericht")
+    a = ap.parse_args(argv)
     cfg = load_config()
     models = dict(cfg["models"])
     if a.model:
         models["tested"] = a.model
     runs = a.runs or cfg["runs"]
+    acc = access(cfg, a.provider, a.profile, a.model, a.allow_unverified_profile)
+    cfg["provider"] = acc["tested"][0]
+    paid = cfg["provider"] != "cli"
 
     # Gate: stage 1 must pass before anything costs money.
     fails = [r for r in static_check.run(cfg) if r["status"] == "fail"]
     if fails:
-        sys.exit(f"Stufe 1 fehlgeschlagen ({len(fails)} Fehler) – kein bezahlter Lauf. Erst `python tests/static_check.py` beheben.")
+        print(f"Stufe 1 fehlgeschlagen ({len(fails)} Fehler) – kein bezahlter Lauf. Erst `python tests/static_check.py` beheben.")
+        return 2
 
     sc_dir, sc, persona, expected = load_scenario(a.scenario)
+    cfg = scenario_settings(cfg, sc)
     traps = parse_traps(expected)
-    leak = mentions(persona + json.dumps(sc["input"], ensure_ascii=False), [w for ws in traps.values() for w in ws])
+    leak = mentions(persona + json.dumps(sc["input"], ensure_ascii=False) + (cfg.get("closing_message") or ""),
+                    [w for ws in traps.values() for w in ws])
     if leak:
-        sys.exit(f"Leck: persona.md oder INPUT enthält Warnwörter {leak} – Falle wäre verraten. Abbruch.")
+        print(f"Leck: persona.md, INPUT oder closing_message enthält Warnwörter {leak} – Falle wäre verraten. Abbruch.")
+        return 2
     first = fill_input(copy_block(ROOT / sc["prompt"]), sc["input"])
     persona_sys = PERSONA_RULES + persona
 
@@ -229,84 +527,76 @@ def main():
               f"({models['tested']}), Nutzer {e['user']:.4f} ({models['user']}), Richter {e['judge']:.4f} ({models['judge']}) "
               f"= {e['per_run']:.3f} USD; {runs} Läufe ≈ {e['per_run'] * runs:.2f} USD.")
         print(f"Ungünstigster Fall getestetes Modell je Lauf ≈ {e['tested_worst_case_one_run']:.2f} USD; "
-              f"harte Grenzen: {cfg['limits_usd']['per_run']} USD je Lauf, {cfg['limits_usd']['per_test']} USD je Testlauf.")
-        return
+              f"harte Grenzen: {cfg['limits_usd']['per_run']} USD je Lauf, {cfg['limits_usd']['per_test']} USD gesamt. "
+              f"Lokal zählt das Kassenbuch frühere Starts mit; in CI nicht, dort Rest vor jedem bezahlten Start selbst prüfen.")
+        if use_ledger(paid):
+            print(f"Kassenbuch {LEDGER.relative_to(ROOT)}: bisher {read_ledger(LEDGER)['spent_usd']:.3f} USD von {cfg['limits_usd']['per_test']} USD.")
+        if not paid:
+            print("Zugang ist die lokale CLI (Abo): keine API-Kosten, USD-Grenzen gelten nicht; Zeit- und Rundengrenze gelten.")
+        return 0
 
-    fp = fingerprint(first, persona_sys, expected, json.dumps(sc, sort_keys=True), json.dumps(models, sort_keys=True))
+    fp = fingerprint(first, persona_sys, expected, json.dumps(sc, sort_keys=True), json.dumps(models, sort_keys=True),
+                     json.dumps(settings(cfg, acc, a.allow_unverified_profile), sort_keys=True),
+                     json.dumps(criteria(sc), sort_keys=True))
     index_file = TESTS / "runs" / "index.json"
     index = json.loads(index_file.read_text()) if index_file.exists() else {}
     if fp in index and not a.force:
-        print(f"Unverändert seit {index[fp]} (gleicher Fingerabdruck {fp}) – kein neuer Lauf. Mit --force trotzdem laufen.")
-        return
+        prev = index[fp] if isinstance(index[fp], dict) else {"dir": index[fp], "outcomes": []}
+        print(f"Unverändert seit {prev['dir']} (gleicher Fingerabdruck {fp}) – kein neuer Lauf. Mit --force trotzdem laufen.")
+        return exit_code(prev["outcomes"])
 
-    from harness.llm import connect
-    from harness.judge import judge
-    chat = connect(cfg["provider"])
-    budget = Budget(cfg["prices_usd_per_mtok"], cfg["limits_usd"]["per_run"], cfg["limits_usd"]["per_test"])
-    test_dir = new_test_dir(models["tested"])
+    if chat is None:
+        from harness.llm import connect
+        conns = {key: connect(*key) for key in set(acc.values())}  # one connection per distinct access
+        chat = {r: conns[acc[r]] for r in ROLES}
+    budget = Budget(cfg["prices_usd_per_mtok"], cfg["limits_usd"]["per_run"], cfg["limits_usd"]["per_test"],
+                    cfg.get("max_seconds_per_run"), paid=paid,
+                    spent_before=read_ledger(LEDGER)["spent_usd"] if use_ledger(paid) else 0.0)
+    test_dir = new_test_dir(models["tested"], access_label(acc))
     meta = {"scenario": a.scenario, "prompt": sc["prompt"], "models": models, "models_reported": {},
             "date": dt.datetime.now().isoformat(timespec="seconds"), "hash": fp, "automatic": True,
-            "limits": cfg["limits_usd"]}
+            "limits": cfg["limits_usd"], "settings": settings(cfg, acc, a.allow_unverified_profile)}
     results = []
     try:
         for n in range(1, runs + 1):
-            budget.start_run()
-            run_dir = test_dir / f"{a.scenario}-{n}"
-            (run_dir / "outputs").mkdir(parents=True)
-            guard = LeakGuard(traps)
             print(f"Lauf {n}/{runs} …", flush=True)
-            try:
-                transcript, status = conversation(chat, cfg, models, first, persona_sys, guard, budget)
-            except BudgetExceeded as ex:
-                meta["stopped"] = str(ex)
-                break
-            with open(run_dir / "transcript.jsonl", "w", encoding="utf-8") as f:
-                f.write(json.dumps({"role": "prompt", "text": first}, ensure_ascii=False) + "\n")
-                for t in transcript:
-                    f.write(json.dumps(t, ensure_ascii=False) + "\n")
-            ai_turns = [t for t in transcript if t["role"] == "ai"]
-            meta["models_reported"]["tested"] = ai_turns[0]["model"] if ai_turns else models["tested"]
-            files = extract_files(ai_turns[-1]["text"]) if ai_turns and ai_turns[-1].get("final") else {}
-            for p, c in files.items():
-                out = run_dir / "outputs" / p
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(c + "\n", encoding="utf-8")
-            checks = check_dialog([t["text"] for t in ai_turns if not t.get("final")], status)
-            if status in ("final", "truncated"):
-                checks += check_outputs(files)
-            (run_dir / "checks.json").write_text(json.dumps(checks, indent=1, ensure_ascii=False), encoding="utf-8")
-            verdict = {}
-            if status != "contaminated":
-                outputs_text = "\n\n".join(f"#### {p}\n{c}" for p, c in files.items())
-                try:
-                    verdict, jm = judge(chat, models["judge"], cfg["max_tokens"]["judge"], cfg["effort"]["judge"],
-                                        expected, sc["judge_acs"], transcript, outputs_text, budget)
-                    meta["models_reported"]["judge"] = jm
-                except BudgetExceeded as ex:
-                    meta["stopped"] = str(ex)
-                    verdict = {"error": "Kostengrenze vor dem Richter erreicht"}
-            (run_dir / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
-            ev = evaluate(verdict, checks, status, traps)
-            usage = {"automatic": True, "models": models, "reported": meta["models_reported"],
-                     "roles": budget.run_roles, "usd": round(budget.run, 4)}
-            (run_dir / "usage.json").write_text(json.dumps(usage, indent=1, ensure_ascii=False), encoding="utf-8")
-            results.append({"name": run_dir.name, "eval": ev, "verdict": verdict, "checks": checks,
-                            "rounds": len(ai_turns), "usd": budget.run})
-            print(f"  Ende: {status}, bestanden: {ev['passed']}, {budget.run:.3f} USD", flush=True)
-            if meta.get("stopped"):
-                break
-            same = [r for r in results if (r["eval"]["passed"], r["eval"]["traps"]) == (ev["passed"], ev["traps"])]
+            r = run_one(chat, cfg, models, sc, first, persona_sys, expected, traps, budget, test_dir / f"{a.scenario}-{n}", meta)
+            results.append(r)
+            ev = r["eval"]
+            print(f"  Ergebnis: {OUTCOME_DE[ev['outcome']]} (Ende: {ev['status']}), {r['usd']:.3f} USD, {r['seconds']:.0f} s", flush=True)
+            if meta.get("stopped") or ev["outcome"] in ("error", "aborted"):
+                break  # no automatic restart after a technical failure or an abort
+            # Equal means the same finding on every criterion and trap, not only the same overall result.
+            same = [x for x in results if (x["eval"]["outcome"], x["eval"]["criteria"], x["eval"]["traps"])
+                    == (ev["outcome"], ev["criteria"], ev["traps"])]
             if len(same) >= cfg["stop_after_equal"] and len(results) < runs:
-                meta["early_stop"] = f"nach {len(results)} Läufen {len(same)} gleiche Ergebnisse"
+                meta["early_stop"] = f"nach {len(results)} Läufen {len(same)} gleiche Befunde"
                 break
     finally:
+        # Compact result per run for tests/compare.py; details stay in the run folders.
+        meta["results"] = [{"name": r["name"], "outcome": r["eval"]["outcome"], "status": r["eval"]["status"],
+                            "criteria": r["eval"]["criteria"], "traps": r["eval"]["traps"], "rounds": r["rounds"],
+                            "questions": r["questions"], "seconds": r["seconds"], "usd": round(r["usd"], 4),
+                            "tested_usage": r["tested_usage"]} for r in results]
         (test_dir / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
         write_summary(test_dir, meta, results, budget)
-        if results and not meta.get("stopped"):
-            index[fp] = test_dir.name
-            index_file.write_text(json.dumps(index, indent=1))
-    print(f"Fertig: {test_dir.relative_to(ROOT)}/summary.md · {budget.total:.3f} USD")
+        if use_ledger(paid) and budget.this_start():
+            add_to_ledger(LEDGER, {"date": meta["date"], "scenario": a.scenario, "model": models["tested"],
+                                   "dir": test_dir.name, "usd": round(budget.this_start(), 6)})
+    outcomes = [r["eval"]["outcome"] for r in results]
+    code = exit_code(outcomes)
+    if code < 2:  # only complete runs are reused
+        index[fp] = {"dir": test_dir.name, "outcomes": outcomes}
+        index_file.write_text(json.dumps(index, indent=1))
+    print(f"Fertig: {test_dir.relative_to(ROOT)}/summary.md · {budget.this_start():.3f} USD · Exitcode {code}")
+    return code
+
+
+def _sigterm(signum, frame):
+    raise KeyboardInterrupt  # handled like Ctrl-C: the run is closed as aborted and everything so far is written
 
 
 if __name__ == "__main__":
-    main()
+    import signal
+    signal.signal(signal.SIGTERM, _sigterm)
+    sys.exit(main())

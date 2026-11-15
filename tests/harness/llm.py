@@ -1,11 +1,13 @@
 """Narrow, replaceable model connection.
 
 Every provider implements one method:
-    send(model, messages, system=None, max_tokens=..., effort=None, json_schema=None) -> Reply
+    send(model, messages, system=None, max_tokens=..., effort=None, json_schema=None, timeout=None) -> Reply
 `messages` is a plain list of {"role": "user"|"assistant", "content": str | list}.
 Each call is stateless: the caller holds the conversation. No sandbox, no tools,
 no file access – the tested model only sees what is in `messages`.
-To add a provider, write a class with `send` and register it in `connect`.
+To add a provider, write a class with `send`, add its name to PROVIDERS and to `connect`.
+"anthropic" is the API (CI and paid local runs); "cli" is a local coding-agent CLI with
+subscription access, one profile per CLI (see cli_chat.py), local only.
 """
 from dataclasses import dataclass, field
 
@@ -22,9 +24,10 @@ class Reply:
 class AnthropicChat:
     def __init__(self):
         import anthropic  # pip install -r tests/requirements.txt
-        self.client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY or `ant auth login`
+        # No automatic retries: a repeated request could cost money outside the budget check.
+        self.client = anthropic.Anthropic(max_retries=0)  # reads ANTHROPIC_API_KEY or `ant auth login`
 
-    def send(self, model, messages, system=None, max_tokens=4000, effort=None, json_schema=None):
+    def send(self, model, messages, system=None, max_tokens=4000, effort=None, json_schema=None, timeout=None):
         kwargs = dict(
             model=model,
             max_tokens=max_tokens,
@@ -34,6 +37,8 @@ class AnthropicChat:
         )
         if system:
             kwargs["system"] = system
+        if timeout:
+            kwargs["timeout"] = timeout
         output_config = {}
         if effort:
             output_config["effort"] = effort
@@ -59,9 +64,11 @@ class AnthropicChat:
         )
 
 
-PROVIDERS = {"anthropic": AnthropicChat}
-from .cli_chat import CliChat; PROVIDERS["cli"] = CliChat  # noqa: E402,E702 – temporary local CLI provider, see cli_chat.py
+PROVIDERS = ("anthropic", "cli")
 
 
-def connect(name):
-    return PROVIDERS[name]()
+def connect(name, profile=None):
+    if name == "cli":
+        from .cli_chat import CliChat
+        return CliChat(profile)
+    return AnthropicChat()
