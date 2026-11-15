@@ -1,8 +1,10 @@
 name: Prompt tests
 
-# Stage 1 (static, free) on every push and pull request.
+# Stage 1 (static, free, plus offline runner checks with stored answers) on every push and pull request.
 # Stage 2 (scenario runs, paid) by hand (Actions > Prompt tests > Run workflow)
-# and automatically as regression test when a release/<version> branch is pushed.
+# and automatically as one regression run when a release/<version> branch is pushed.
+# Stage 2 has no write access: results are uploaded as a workflow artifact, never committed.
+# The job fails unless every run passed (exit code 1 = criteria not met, 2 = error or abort).
 on:
   push:
   pull_request:
@@ -15,16 +17,12 @@ on:
         description: Tested model
         type: choice
         options: [claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5]
-        default: claude-haiku-5-5
+        default: claude-sonnet-5-5
       runs:
-        description: Number of runs (stops early after 2 equal results)
-        default: "3"
+        description: Number of runs (stops early after 2 equal findings)
+        default: "1"
       dry_run:
         description: Cost estimate only, no API call
-        type: boolean
-        default: true
-      commit_results:
-        description: Commit tests/runs to this branch
         type: boolean
         default: true
 
@@ -36,10 +34,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python tests/static_check.py
+      - run: python tests/test_runner.py
 
   scenario:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/'))
@@ -48,7 +49,7 @@ jobs:
     timeout-minutes: 45
     concurrency: prompt-tests-paid
     permissions:
-      contents: write   # commit results
+      contents: read    # the tested model's answers are untrusted data; nothing is written back
       id-token: write   # GitHub OIDC token for Workload Identity Federation (no API key)
     env:
       ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
@@ -56,14 +57,15 @@ jobs:
       ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
       ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
       ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
-      # Manual start: values from the form. Release push: target model, 3 runs, paid, results committed.
+      # Manual start: values from the form. Release push: Sonnet (default model), one paid run.
       SCENARIO: ${{ inputs.scenario || 'requirements-vereinskasse' }}
-      MODEL: ${{ inputs.model || 'claude-opus-5-5' }}
-      RUNS: ${{ inputs.runs || '3' }}
+      MODEL: ${{ inputs.model || 'claude-sonnet-5-5' }}
+      RUNS: ${{ inputs.runs || '1' }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-      COMMIT: ${{ github.event_name == 'push' || inputs.commit_results }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false   # no git token on disk while model answers are processed
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -79,18 +81,26 @@ jobs:
           fetch
           nohup bash -c "$(declare -f fetch); while sleep 120; do fetch; done" >/dev/null 2>&1 &
       - name: Run scenario
-        shell: bash   # with pipefail: a crash in run.py fails the step despite tee
+        id: scenario
+        shell: bash
         run: |
           args="$SCENARIO --model $MODEL --runs $RUNS"
           if [ "$DRY_RUN" = "true" ]; then args="$args --dry-run"; fi
+          set +e
           python tests/run.py $args | tee "$RUNNER_TEMP/out.txt"
+          code=${PIPESTATUS[0]}
+          set -e
           { echo '```'; cat "$RUNNER_TEMP/out.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           latest=$(ls -td tests/runs/*/ 2>/dev/null | head -1)
-          if [ -n "$latest" ] && [ -f "$latest/summary.md" ]; then cat "$latest/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
-      - name: Commit results
-        if: always() && env.DRY_RUN != 'true' && env.COMMIT == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/runs
-          git diff --cached --quiet || { git commit -m "chore: add prompt test results ($SCENARIO, $MODEL)"; git push; }
+          if [ "$DRY_RUN" != "true" ] && [ -n "$latest" ] && [ -f "$latest/summary.md" ]; then
+            cat "$latest/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            echo "dir=$latest" >> "$GITHUB_OUTPUT"
+          fi
+          exit $code
+      - name: Upload results
+        if: always() && steps.scenario.outputs.dir != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-test-results
+          path: ${{ steps.scenario.outputs.dir }}
+          retention-days: 30
