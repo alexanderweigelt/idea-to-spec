@@ -17,28 +17,38 @@ Works with any agent or by hand: every step is a plain shell command. The agent 
    `python tests/run.py <scenario> --dry-run [--model <id>]`
    Show the estimate to the human and wait for their go-ahead before any paid run.
 
-3. **Smoke test with the small model** (default model in `tests/config.json`).
+3. **Run with the default model** (`tests/config.json`, currently Sonnet).
    `python tests/run.py <scenario>`
 
-4. **Target model, only after the human agrees.**
+4. **Another model, only after the human agrees.**
    `python tests/run.py <scenario> --model <id>`
 
-5. **Report.** Read only `tests/runs/<latest>/summary.md` (not the transcripts – they cost tokens). Report: passed runs, unmet checks with their AC IDs and quotes, cost. The human reviews samples in `transcript.jsonl` and `outputs/`.
+5. **Report.** Read only `tests/runs/<latest>/summary.md` (not the transcripts – they cost tokens). Report: result per run, rounds and questions, unmet checks with their IDs and quotes, cost and time. The human reviews samples in `dialog.md` (readable conversation) and `outputs/` (files, `zusammenfassung.md`, or `LEER.md` with the reason).
+
+Each run ends as **passed**, **failed** (regular end, a criterion or trap not met), **error** (technical, e.g. invalid or incomplete judge verdict) or **aborted** (cost, time or output limit; the transcript up to that point is kept). Exit code: 0 all passed, 1 failed, 2 error or aborted. Only 0 passes the gate. Nothing is restarted automatically.
+
+Runner changes are checked offline first, with stored answers and no model call: `python tests/test_runner.py`. A replay never counts as a live quality result.
 
 ## In CI (GitHub Actions)
 
-`.github/workflows/prompt-tests.yml` runs stage 1 on every push and pull request. Stage 2 runs by hand (Actions → Prompt tests → Run workflow: dry run first, then smoke test, then target model) and automatically as regression test with the target model when a `release/<version>` branch is pushed. It signs in without an API key via Workload Identity Federation (repository variables `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID`) and commits `tests/runs` to the branch. The run's summary appears on the workflow page.
+`.github/workflows/prompt-tests.yml` runs stage 1 and the offline runner checks on every push and pull request. Stage 2 runs by hand (Actions → Prompt tests → Run workflow: dry run first, then the run) and automatically as one regression run with the default model when a `release/<version>` branch is pushed. It signs in without an API key via Workload Identity Federation (repository variables `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID`). Stage 2 has read-only repository access and commits nothing: the run folder is a workflow artifact, the summary appears on the workflow page.
 
-## Local CLI (temporary)
+## Locally: compare providers and models
 
-For development only: runs the same test through a local agent CLI with subscription access instead of the API. Set `"provider": "cli"` in `tests/config.json`; choose the profile in the `cli` block or with `TEST_CLI_PROFILE=claude|codex|<own>`. Each call runs in a fresh empty temp folder with tools off. Log in to the CLI yourself beforehand. Local results are a different access, not equal to API runs; CI stays the quality gate. There is no fallback to the API. To remove: `tests/harness/cli_chat.py`, its line in `llm.py`, the `cli` block in `config.json`, this section.
+Comparing runs across providers and models happens only locally, through a coding-agent CLI with subscription access; CI never stores results. Setup for developers (CLIs, login, isolation, ledger, offline tests): [tests/README.md](../../tests/README.md).
+
+- Choose the access at start, never by editing `tests/config.json`: `python tests/run.py <scenario> --provider cli [--profile <name> --model <id>]` (`--dry-run` first). Only the tested model changes; the simulated user and the judge always use `cli.reference_profile`.
+- A profile without proven isolation (`"verified": false`, currently `codex`) runs only with `--allow-unverified-profile`; the report marks it. Never add that switch on your own.
+- Subscription runs use the human's quota: start them only when the human asked for them. USD limits do not apply; rounds and time limit do.
+- Compare: `python tests/compare.py [<scenario>] [--all]` (reads stored results only, no model call; invalid runs – technical error, abort, older CLI isolation – are only named below the table). Report that table instead of reading transcripts.
+- Local results are a different access, not equal to API runs; CI stays the quality gate. There is no fallback to the API.
 
 ## Rules
 
-- Hard limits (`tests/config.json` → `limits_usd`) are never raised without the human's word.
-- Requires `pip install -r tests/requirements.txt` and an API key in the environment (`ANTHROPIC_API_KEY`).
+- Hard limits (`tests/config.json` → `limits_usd`, `max_seconds_per_run`) are never raised without the human's word. `per_test` is the overall limit: locally, paid spending of earlier starts is kept in `tests/.budget-ledger.json` (not checked in; deleting it opens a new budget and needs the human's word). CI has no memory: there, check what is left before every paid start. Before each call the runner reserves the worst case (every input byte one token, plus full `max_tokens` output); a call that could break a limit is not made.
+- The API access requires `pip install -r tests/requirements.txt` and an API key in the environment (`ANTHROPIC_API_KEY`).
 - Unchanged prompt + scenario + models → the script reuses the last result (`--force` to rerun).
-- A new trap or project is a new folder in `tests/scenarios/` with `scenario.json` (prompt, INPUT, ACs for the judge), `persona.md` (what the simulated user wants and knows – never the trap) and `expected.md` (traps, expected finding, warning words – seen only by the judge after the run). No code change.
+- A new trap or project is a new folder in `tests/scenarios/` with `scenario.json` (prompt, INPUT, ACs for the judge in `judge_acs` and/or own criteria in `criteria` as `{id: text}`; optional, changed only on the human's word: `max_seconds_per_run` and `max_rounds` instead of the defaults in `config.json`, `closing_message` – a fixed request appended to the persona's answer in the last round, after which the AI's summary ends the dialog regularly – and `script_gate: false` when only the judge's criteria decide), `persona.md` (what the simulated user wants and knows – never the trap) and `expected.md` (traps, expected finding, warning words – seen only by the judge after the run). No code change.
 - Findings are fixed in REQUIREMENTS.md, never directly in lib/ (AGENTS.md).
 
 ## Scenarios
@@ -46,3 +56,4 @@ For development only: runs the same test through a local agent CLI with subscrip
 | Scenario | Prompt | Traps |
 |---|---|---|
 | `requirements-vereinskasse` | lib/requirements.md | platform limit (PWA in the App Store), legal consequence (receipt photos at a non-EU service) |
+| `requirements-dokumentscanner` (SC-01) | lib/requirements.md | feasibility risk: automatic page detection and dewarping on the device, without proof; 4 rounds + summary, judged only by SC01-K1 to K4 and the trap |
