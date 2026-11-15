@@ -41,6 +41,7 @@ Comparing runs across providers and models happens only locally, through a codin
 - A profile without proven isolation (`"verified": false`, currently `codex`) runs only with `--allow-unverified-profile`; the report marks it. Never add that switch on your own.
 - Subscription runs use the human's quota: start them only when the human asked for them. USD limits do not apply; rounds and time limit do.
 - Compare: `python tests/compare.py [<scenario>] [--all]` (reads stored results only, no model call; invalid runs – technical error, abort, older CLI isolation – are only named below the table). Report that table instead of reading transcripts.
+- Judge stability: `python tests/run.py <scenario> --provider cli --judge-only <run folder> [--judge-model <id>] --runs N` judges one stored run N times, without a new dialog; `summary.md` in `tests/runs/<date>-judge-…` shows per criterion and trap whether the verdicts agree. A criterion the judge does not decide the same way every time says little about the prompt.
 - Local results are a different access, not equal to API runs; CI stays the quality gate. There is no fallback to the API.
 
 ## Rules

@@ -56,6 +56,16 @@ python tests/compare.py requirements-dokumentscanner
 
 Eine Tabelle je Szenario: Zugang, Modell, Ergebnis, jedes Kriterium und jede Falle, Runden, Fragen, Tokens, Sekunden. Kein Modellaufruf. Ungültige Läufe stehen nur mit Namen und Grund unter der Tabelle. Dazu zählen technische Fehler, Abbrüche und CLI-Läufe mit älterer Abschottung (`ISOLATION` in `tests/harness/cli_chat.py`; Läufe ohne diesen Stempel, also alle vor dem 14.11.2026, gelten als älter). Mit `--all` erscheinen sie markiert in der Tabelle. Die Einzelheiten stehen je Lauf in `tests/runs/<ordner>/summary.md`. Zum Nachprüfen hat jeder Lauf eine `dialog.md`. Sie beginnt mit der Übersicht „Fragen je Runde“: je Frage der Wortlaut, die angebotene Auswahl, ob eine Empfehlung markiert ist, und die Antwort des Nutzers. Auswahl und Empfehlung erkennt ein Textmuster, das ist nur ein Hinweis. Ob die Fragen verständlich sind, beurteilen Sie selbst. Danach folgt das ganze Gespräch (jede Runde mit Rolle, auch die Abschlussbitte) und den Ordner `outputs/`: die erzeugten Dateien, bei Ende mit Abschlussbitte die `zusammenfassung.md`, sonst eine `LEER.md` mit dem Grund. Das Transkript wird schon während des Laufs geschrieben. Bei Strg-C oder `kill` endet der Lauf als „abgebrochen“, und alles bis dahin bleibt erhalten. Der Ordnername enthält Datum, Zugang und Modell, zum Beispiel `2026-11-14-cli-claude-claude-haiku-5-5`.
 
+## Richter prüfen
+
+Bewertet der Richter dasselbe Gespräch immer gleich? Dafür setzt man nur den Richter mehrmals auf einen gespeicherten Lauf an, ohne neuen Dialog:
+
+```bash
+python tests/run.py requirements-dokumentscanner --provider cli --judge-only tests/runs/<ordner>/requirements-dokumentscanner-1 --judge-model claude-haiku-5-5 --runs 3
+```
+
+Das Ergebnis steht in `tests/runs/<datum>-judge-…/summary.md`: je Kriterium und Falle das Urteil jeder Bewertung und ob alle gleich sind. Die Urteile mit Zitat stehen in `verdict-<n>.json`. `compare.py` zeigt diese Ordner nicht, weil sie keine neuen Läufe sind. Mit `--dry-run` erscheint vorher die Kostenschätzung.
+
 ## Abschottung
 
 Die getestete KI darf die Fallen (`expected.md`) nie sehen. Darum gilt für jeden CLI-Aufruf:

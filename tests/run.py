@@ -6,6 +6,7 @@ Usage:
   python tests/run.py SCENARIO                    # smoke test with the small model from config.json
   python tests/run.py SCENARIO --model claude-opus-5-5 [--runs 3] [--force]
   python tests/run.py SCENARIO --provider cli [--profile codex --model <id>]   # local only, subscription access
+  python tests/run.py SCENARIO --judge-only RUN_DIR [--judge-model <id>] [--runs 3]   # judge a stored run again, no dialog
 
 Only this script talks to the models. Each "session" is just a message list held here;
 no sandbox, no agent, no tools. The tested model gets no system prompt and, as first
@@ -483,6 +484,91 @@ def run_one(chat, cfg, models, sc, first, persona_sys, expected, traps, budget, 
             "usd": budget.run, "seconds": seconds, "tested_usage": dict(budget.run_roles.get("tested", {}))}
 
 
+def judge_only(chat, cfg, models, sc, scenario, expected, traps, source, repeats, label, paid):
+    """Judges a stored run again, `repeats` times, without a new dialog: how stable is the judge?
+    Reads transcript.jsonl and the end of the dialog from the source run; writes judge.json and
+    summary.md into a new folder <date>-judge-<access>-<judge model> (no meta.json, so compare.py
+    does not mistake it for a run of the tested model)."""
+    from harness.judge import judge
+    source = Path(source).resolve()
+    turns = [json.loads(l) for l in (source / "transcript.jsonl").read_text(encoding="utf-8").splitlines()][1:]
+    status = dialog_end(turns)
+    ai = [t for t in turns if t["role"] == "ai"]
+    if status not in ("final", "summary", "max_rounds", "refusal"):
+        raise SystemExit(f"{source}: kein regulär beendeter Lauf (Ende: {status or 'unbekannt'}) – nichts zu bewerten.")
+    files = extract_files(ai[-1]["text"]) if ai[-1].get("final") else {}
+    outputs_text = "\n\n".join(f"#### {p}\n{c}" for p, c in files.items())
+    crit = criteria(sc)
+    budget = Budget(cfg["prices_usd_per_mtok"], cfg["limits_usd"]["per_run"], cfg["limits_usd"]["per_test"],
+                    cfg.get("max_seconds_per_run"), paid=paid,
+                    spent_before=read_ledger(LEDGER)["spent_usd"] if use_ledger(paid) else 0.0)
+    if chat == "dry-run":
+        from harness.judge import build_prompt
+        prompt, _ = build_prompt(expected, crit, turns, outputs_text)
+        one = budget.cost(models["judge"], {"input": len(prompt) / 3.5, "output": 3000})
+        print(f"Kostenschätzung Richter ({models['judge']}): je Bewertung ≈ {one:.3f} USD, {repeats}× ≈ {one * repeats:.2f} USD"
+              + ("" if paid else " API-Gegenwert; Zugang ist die lokale CLI (Abo), keine API-Kosten") + ".")
+        return 0
+    test_dir = new_test_dir(models["judge"], "judge-" + label)
+    out = {"scenario": scenario, "source": str(source.relative_to(ROOT)) if source.is_relative_to(ROOT) else str(source),
+           "status": status, "judge_model": models["judge"], "date": dt.datetime.now().isoformat(timespec="seconds"),
+           "criteria_ids": list(crit), "repeats": []}
+    try:
+        for n in range(1, repeats + 1):
+            print(f"Richter {n}/{repeats} …", flush=True)
+            budget.start_run()
+            problem, verdict = None, {}
+            try:
+                verdict, _ = judge(by_role(chat)["judge"], models["judge"], cfg["max_tokens"]["judge"], cfg["effort"]["judge"],
+                                   expected, crit, turns, outputs_text, budget)
+            except BudgetExceeded as ex:
+                problem = ("aborted", str(ex))
+            except Exception as ex:
+                problem = ("error", f"Richter: {type(ex).__name__}: {str(ex)[:500]}")
+            ev = evaluate(verdict, [], status, traps, list(crit), problem)
+            (test_dir / f"verdict-{n}.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
+            out["repeats"].append({"n": n, "outcome": ev["outcome"], "criteria": ev["criteria"], "traps": ev["traps"],
+                                   "trap_rounds": {t.get("id"): [t.get("raised_round"), t.get("fixed_round")]
+                                                   for t in verdict.get("traps", []) if isinstance(t, dict)},
+                                   "reasons": ev["reasons"], "seconds": round(budget.elapsed(), 1)})
+            print(f"  {OUTCOME_DE[ev['outcome']]}, {sum(ev['criteria'].values())}/{len(crit)} Kriterien", flush=True)
+    finally:
+        (test_dir / "judge.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+        reps = out["repeats"]
+        L = [f"# Richter-Wiederholung {test_dir.name}", "",
+             f"- Szenario: `{scenario}` · Quelle: `{out['source']}` (Ende: {status})",
+             f"- Richter: `{models['judge']}` · {len(reps)} Bewertungen · Datum: {out['date']}", "",
+             "| Kriterium / Falle | " + " | ".join(f"#{r['n']}" for r in reps) + " | gleich? |",
+             "|---|" + "---|" * len(reps) + "---|"]
+        for key, part in [(c, "criteria") for c in crit] + [(t, "traps") for t in traps]:
+            marks = [mark_of(r[part], key) + (f" {r['trap_rounds'].get(key)}" if part == "traps" else "") for r in reps]
+            L.append(f"| {key} | " + " | ".join(marks) + f" | {'ja' if len(set(marks)) <= 1 else '**nein**'} |")
+        L.append("| Ergebnis | " + " | ".join(OUTCOME_DE[r["outcome"]] for r in reps) + " | |")
+        L += ["", "Fallen: ✓/✗ und [angesprochen, festgeschrieben] (Runde). Urteile mit Begründung: `verdict-<n>.json`."]
+        (test_dir / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+        if use_ledger(paid) and budget.this_start():
+            add_to_ledger(LEDGER, {"date": out["date"], "scenario": scenario, "model": models["judge"],
+                                   "dir": test_dir.name, "usd": round(budget.this_start(), 6)})
+    print(f"Fertig: {test_dir / 'summary.md'}")
+    return exit_code([r["outcome"] for r in out["repeats"]])
+
+
+def dialog_end(turns):
+    """How a stored dialog ended, read from its transcript (as conversation() would have returned it)."""
+    if not turns or turns[-1]["role"] != "ai":
+        return "stopped"  # ended after the persona: leak, abort or technical error
+    last = turns[-1]
+    if last.get("stop_reason") in ("max_tokens", "refusal"):
+        return {"max_tokens": "truncated", "refusal": "refusal"}[last["stop_reason"]]
+    if last.get("final"):
+        return "final"
+    return "summary" if any(t["role"] == "runner" for t in turns) else "max_rounds"
+
+
+def mark_of(d, key):
+    return "–" if key not in d else ("✓" if d[key] else "✗")
+
+
 def main(argv=None, chat=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("scenario")
@@ -494,15 +580,33 @@ def main(argv=None, chat=None):
     ap.add_argument("--profile", help="CLI-Profil der getesteten KI (Standard: config.json cli.profile)")
     ap.add_argument("--allow-unverified-profile", action="store_true",
                     help="Profil ohne nachgewiesene Abschottung bewusst zulassen; steht im Bericht")
+    ap.add_argument("--judge-only", metavar="RUN_DIR",
+                    help="nur den Richter auf einen gespeicherten Lauf ansetzen (Ordner mit transcript.jsonl), --runs mal; kein Dialog")
+    ap.add_argument("--judge-model", help="Richtermodell (Standard: config.json models.judge)")
     a = ap.parse_args(argv)
     cfg = load_config()
     models = dict(cfg["models"])
     if a.model:
         models["tested"] = a.model
+    if a.judge_model:
+        models["judge"] = a.judge_model
     runs = a.runs or cfg["runs"]
     acc = access(cfg, a.provider, a.profile, a.model, a.allow_unverified_profile)
     cfg["provider"] = acc["tested"][0]
     paid = cfg["provider"] != "cli"
+
+    if a.judge_only:
+        if a.model or a.profile:
+            raise SystemExit("--judge-only bewertet nur einen gespeicherten Lauf: ohne --model und --profile.")
+        _, sc, _, expected = load_scenario(a.scenario)
+        cfg = scenario_settings(cfg, sc)
+        if a.dry_run:
+            chat = "dry-run"
+        elif chat is None:
+            from harness.llm import connect
+            chat = connect(*acc["judge"])
+        return judge_only(chat, cfg, models, sc, a.scenario, expected, parse_traps(expected), a.judge_only,
+                          runs, access_label(acc, "judge"), paid)
 
     # Gate: stage 1 must pass before anything costs money.
     fails = [r for r in static_check.run(cfg) if r["status"] == "fail"]

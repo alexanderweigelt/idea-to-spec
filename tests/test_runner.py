@@ -264,6 +264,24 @@ class Replay(Base):
         self.assertIn(r["eval"]["outcome"], ("passed", "failed"))
         self.assertEqual(chat.calls["judge"], 1)
 
+    def test_judge_only_repeats_judge_without_dialog(self):
+        from unittest import mock
+        d = next((RUNS / "2026-11-09-claude-haiku-5-5-2").glob(f"{SCENARIO}-*"))
+        v1 = good_verdict(self.sc, self.traps)
+        v2 = good_verdict(self.sc, self.traps)
+        v2["criteria"][0]["passed"] = False
+        chat = FakeChat([], [], [json.dumps(v1), json.dumps(v2)])
+        tmp_dir = self.tmp / "runs" / "2026-01-01-judge-x"
+        with mock.patch.object(run, "new_test_dir", lambda *_: tmp_dir.mkdir(parents=True) or tmp_dir):
+            code = run.main([SCENARIO, "--judge-only", str(d), "--runs", "2"], chat=chat)
+        self.assertEqual((code, chat.calls), (1, {"tested": 0, "user": 0, "judge": 2}))
+        out = next(self.tmp.glob("runs/*-judge-*"))
+        rows = (out / "summary.md").read_text(encoding="utf-8")
+        self.assertIn(f"| {self.sc['judge_acs'][0]} | ✓ | ✗ | **nein** |", rows)
+        self.assertIn(f"| {self.sc['judge_acs'][1]} | ✓ | ✓ | ja |", rows)
+        self.assertEqual(len(json.loads((out / "judge.json").read_text())["repeats"]), 2)
+        self.assertFalse((out / "meta.json").exists())  # compare.py must not see it as a run
+
     def test_truncated_target_run_is_abort(self):
         r, chat, n = self.replay("2026-11-09-claude-opus-5-5")
         self.assertEqual((r["rounds"], r["eval"]["outcome"]), (n, "aborted"))
