@@ -5,7 +5,7 @@ Diese Anleitung richtet die Tests auf Ihrem Rechner ein. Sie brauchen dafür kei
 ## Lokal und CI
 
 - **Lokal** vergleichen Sie mehrere Läufe: verschiedene Anbieter und Modelle, über eine Coding-Agent-CLI mit Ihrem Abo. Die Ergebnisse bleiben auf Ihrem Rechner (`tests/runs/`, nicht eingecheckt).
-- **CI** (GitHub Actions) ist nur das finale Quality Gate. Es läuft über die API und speichert keine Ergebnisse im Repository. Lokale Ergebnisse ersetzen das Gate nicht.
+- **CI** (GitHub Actions) ist nur das finale Quality Gate. Es läuft über die API und speichert keine Ergebnisse im Repository. Der bezahlte Lauf dort blockiert nur bei technischen Fehlern, Abbrüchen und verpassten Fallen (`--gate traps`). Die Urteile des Richters zu den Kriterien stehen im Bericht, entscheiden aber nicht, denn ein einzelner Lauf hat keine Mehrheit. Ob die Qualität stimmt, zeigen die lokalen Läufe mit `--runs 3`.
 
 ## Einrichtung
 
@@ -47,6 +47,16 @@ python tests/run.py requirements-dokumentscanner --provider cli --profile codex 
 - Mit `--provider cli` wechselt nur die getestete KI. Simulierter Nutzer und Richter laufen immer über das Referenzprofil (`cli.reference_profile`) mit den Modellen aus `tests/config.json`. Nur so sind Läufe vergleichbar.
 - Für ein anderes Profil als das Referenzprofil ist `--model` Pflicht.
 - Szenarien: Ordner in `tests/scenarios/`.
+
+## Nach einer Änderung an den Anforderungen
+
+Nach einer Änderung an REQUIREMENTS.md und dem Neuerzeugen von `lib/` bestätigen Sie die Qualität mit drei Läufen je Szenario:
+
+```bash
+python tests/run.py requirements-vereinskasse --provider cli --runs 3
+```
+
+Eine Referenz brauchen Sie nicht, denn der Maßstab sind die Kriterien selbst. Die `summary.md` des Starts enthält ein **Gesamturteil** mit der Tabelle „je Kriterium x von 3“. Der Start gilt als bestanden, wenn jedes Kriterium in mindestens 2 von 3 Läufen erfüllt ist und jede Falle in jedem Lauf rechtzeitig angesprochen wurde. Dasselbe gilt für das reguläre Ende und, wo sie entscheidet, für die Skriptprüfung. Die Mehrheit fängt ab, dass der Richter bei Grenzfällen schwankt. Sind die ersten zwei Läufe gleich, stoppt der Start früh (`stop_after_equal`), und der dritte Lauf zählt als gleich.
 
 ## Läufe vergleichen
 

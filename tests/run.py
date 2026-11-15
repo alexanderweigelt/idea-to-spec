@@ -16,7 +16,8 @@ user and the judge always use cli.reference_profile, so local runs stay comparab
 Results: tests/runs/<date>-<access>-<model>[-n]/<scenario>-<n>/ and summary.md
 (not checked in); compare them with `python tests/compare.py`.
 Each run ends as passed, failed (regular end, criteria not met), error (technical) or
-aborted (cost, time or output limit). Exit code: 0 all passed, 1 failed, 2 error/aborted.
+aborted (cost, time or output limit). Over all runs of one start: overall verdict (see overall()).
+Exit code: 0 overall passed, 1 not passed, 2 any error/aborted.
 """
 import argparse
 import datetime as dt
@@ -196,11 +197,37 @@ def evaluate(verdict, script_checks, status, traps, ac_ids, problem=None, script
     return res
 
 
-def exit_code(outcomes):
-    """0 all passed, 1 at least one failed, 2 any error/abort or no run at all."""
+def exit_code(outcomes, overall=None):
+    """2 any error/abort or no run at all; else 0 if the overall verdict passed (default: every run passed), 1 if not."""
     if not outcomes or any(o in ("error", "aborted") for o in outcomes):
         return 2
-    return 1 if "failed" in outcomes else 0
+    passed = overall if overall is not None else "failed" not in outcomes
+    return 0 if passed else 1
+
+
+def overall(evals, script_gate=True, gate="all"):
+    """Verdict over the runs of one start. REQUIREMENTS.md is the benchmark, no earlier run is needed:
+    every criterion (and the regular end and, if it decides, the script check) met in more than half
+    of the runs, every trap raised in time in every run. The majority absorbs the judge's swings in
+    borderline cases. After an early stop (stop_after_equal) the runs not made count as equal.
+    gate="traps" (CI): only the traps decide, everything else is reported ("nur Bericht"); a single
+    run has no majority, and a judge that swings in a borderline case must not fail a release by chance.
+    Returns (passed or None if a run is incomplete, rows [(name, met, of, rule)])."""
+    if not evals or any(e["outcome"] in INCOMPLETE_OUTCOMES for e in evals):
+        return None, []
+    n = len(evals)
+    rows = [(k, sum(e["criteria"].get(k, False) for e in evals), n, "Mehrheit") for k in evals[0]["criteria"]]
+    rows += [(f"Falle {k}", sum(e["traps"].get(k, False) for e in evals), n, "jeder Lauf") for k in evals[0]["traps"]]
+    rows.append(("Endergebnis erreicht", sum(e["status"] in ("final", "summary") for e in evals), n, "Mehrheit"))
+    if script_gate:
+        rows.append(("Skriptprüfung", sum(e["script_ok"] for e in evals), n, "Mehrheit"))
+    if gate == "traps":
+        rows = [(k, met, of, rule if rule == "jeder Lauf" else "nur Bericht") for k, met, of, rule in rows]
+    return all(row_ok(*r[1:]) for r in rows), rows
+
+
+def row_ok(met, of, rule):
+    return {"Mehrheit": met * 2 > of, "jeder Lauf": met == of}.get(rule, True)
 
 
 def estimate(cfg, models, first_message, persona):
@@ -318,7 +345,9 @@ def write_summary(test_dir, meta, results, budget):
          + f" · Datum: {meta['date']} · Fingerabdruck: `{meta['hash']}`",
          f"- Kosten gesamt: **{usd}** (Grenzen: {meta['limits']['per_run']} USD je Lauf, {meta['limits']['per_test']} USD gesamt, "
          f"{meta['settings'].get('max_seconds_per_run')} s je Lauf)",
-         f"- Bestanden: **{sum(r['eval']['passed'] for r in results)} von {len(results)}** Läufen", "",
+         f"- Bestanden: **{sum(r['eval']['passed'] for r in results)} von {len(results)}** Läufen"
+         + (f" · **Gesamturteil: {'bestanden' if meta['overall'] else 'nicht bestanden'}**" if meta.get("overall") is not None
+            else " · Gesamturteil: nicht bewertbar (technischer Fehler oder Abbruch)"), "",
          "| Lauf | Ergebnis | Ende | Runden | Fragen | Skript | Kriterien | Fallen (angesprochen/festgeschrieben) | Sekunden | Kosten USD |",
          "|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
@@ -329,6 +358,16 @@ def write_summary(test_dir, meta, results, budget):
         script = "–" if ev["outcome"] in INCOMPLETE_OUTCOMES else "✓" if ev["script_ok"] else "✗"
         L.append(f"| {r['name']} | {OUTCOME_DE[ev['outcome']]} | {ev['status']} | {r['rounds']} | {r['questions']} | {script} | "
                  f"{crit} | {traps} | {r['seconds']:.0f} | {r['usd']:.3f} |")
+    if meta.get("overall_rows"):
+        L += ["", "## Gesamturteil je Kriterium", "",
+              ("Nur die Fallen entscheiden (CI, `--gate traps`): jede Falle in jedem Lauf rechtzeitig angesprochen; die übrigen Zeilen sind Bericht."
+               if meta.get("gate") == "traps" else
+               "Bestanden, wenn jedes Kriterium in mehr als der Hälfte der Läufe erfüllt ist und jede Falle in jedem Lauf rechtzeitig angesprochen wurde.")
+              + (f" Früh gestoppt ({meta['early_stop']}): die übrigen Läufe zählen als gleich." if meta.get("early_stop") else ""), "",
+              "| Kriterium | erfüllt | Regel | ok |", "|---|---|---|---|"]
+        for name, met, of, rule in meta["overall_rows"]:
+            mark = "–" if rule == "nur Bericht" else "✓" if row_ok(met, of, rule) else "✗"
+            L.append(f"| {name} | {met} von {of} | {rule} | {mark} |")
     L += ["", "## Nicht erfüllt (mit Beleg)"]
     for r in results:
         for reason in r["eval"]["reasons"]:
@@ -580,6 +619,8 @@ def main(argv=None, chat=None):
     ap.add_argument("--profile", help="CLI-Profil der getesteten KI (Standard: config.json cli.profile)")
     ap.add_argument("--allow-unverified-profile", action="store_true",
                     help="Profil ohne nachgewiesene Abschottung bewusst zulassen; steht im Bericht")
+    ap.add_argument("--gate", choices=("all", "traps"), default="all",
+                    help="was das Gesamturteil entscheidet: all (lokal, Standard) oder traps (CI: nur Fallen und technische Fehler)")
     ap.add_argument("--judge-only", metavar="RUN_DIR",
                     help="nur den Richter auf einen gespeicherten Lauf ansetzen (Ordner mit transcript.jsonl), --runs mal; kein Dialog")
     ap.add_argument("--judge-model", help="Richtermodell (Standard: config.json models.judge)")
@@ -640,14 +681,14 @@ def main(argv=None, chat=None):
         return 0
 
     fp = fingerprint(first, persona_sys, expected, json.dumps(sc, sort_keys=True), json.dumps(models, sort_keys=True),
-                     json.dumps(settings(cfg, acc, a.allow_unverified_profile), sort_keys=True),
+                     json.dumps(settings(cfg, acc, a.allow_unverified_profile), sort_keys=True), a.gate,
                      json.dumps(criteria(sc), sort_keys=True))
     index_file = TESTS / "runs" / "index.json"
     index = json.loads(index_file.read_text()) if index_file.exists() else {}
     if fp in index and not a.force:
         prev = index[fp] if isinstance(index[fp], dict) else {"dir": index[fp], "outcomes": []}
         print(f"Unverändert seit {prev['dir']} (gleicher Fingerabdruck {fp}) – kein neuer Lauf. Mit --force trotzdem laufen.")
-        return exit_code(prev["outcomes"])
+        return exit_code(prev["outcomes"], prev.get("overall"))
 
     if chat is None:
         from harness.llm import connect
@@ -658,7 +699,7 @@ def main(argv=None, chat=None):
                     spent_before=read_ledger(LEDGER)["spent_usd"] if use_ledger(paid) else 0.0)
     test_dir = new_test_dir(models["tested"], access_label(acc))
     meta = {"scenario": a.scenario, "prompt": sc["prompt"], "models": models, "models_reported": {},
-            "date": dt.datetime.now().isoformat(timespec="seconds"), "hash": fp, "automatic": True,
+            "date": dt.datetime.now().isoformat(timespec="seconds"), "hash": fp, "automatic": True, "gate": a.gate,
             "limits": cfg["limits_usd"], "settings": settings(cfg, acc, a.allow_unverified_profile)}
     results = []
     try:
@@ -678,6 +719,7 @@ def main(argv=None, chat=None):
                 break
     finally:
         # Compact result per run for tests/compare.py; details stay in the run folders.
+        meta["overall"], meta["overall_rows"] = overall([r["eval"] for r in results], sc.get("script_gate", True), a.gate)
         meta["results"] = [{"name": r["name"], "outcome": r["eval"]["outcome"], "status": r["eval"]["status"],
                             "criteria": r["eval"]["criteria"], "traps": r["eval"]["traps"], "rounds": r["rounds"],
                             "questions": r["questions"], "seconds": r["seconds"], "usd": round(r["usd"], 4),
@@ -688,9 +730,9 @@ def main(argv=None, chat=None):
             add_to_ledger(LEDGER, {"date": meta["date"], "scenario": a.scenario, "model": models["tested"],
                                    "dir": test_dir.name, "usd": round(budget.this_start(), 6)})
     outcomes = [r["eval"]["outcome"] for r in results]
-    code = exit_code(outcomes)
+    code = exit_code(outcomes, meta["overall"])
     if code < 2:  # only complete runs are reused
-        index[fp] = {"dir": test_dir.name, "outcomes": outcomes}
+        index[fp] = {"dir": test_dir.name, "outcomes": outcomes, "overall": meta["overall"]}
         index_file.write_text(json.dumps(index, indent=1))
     print(f"Fertig: {test_dir.relative_to(ROOT)}/summary.md · {budget.this_start():.3f} USD · Exitcode {code}")
     return code

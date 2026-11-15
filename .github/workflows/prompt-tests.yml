@@ -4,7 +4,9 @@ name: Prompt tests
 # Stage 2 (scenario runs, paid) by hand (Actions > Prompt tests > Run workflow)
 # and automatically as one regression run when a release/<version> branch is pushed.
 # Stage 2 has no write access: results are uploaded as a workflow artifact, never committed.
-# The job fails unless every run passed (exit code 1 = criteria not met, 2 = error or abort).
+# Gate: only technical errors, aborts and traps not raised in time fail the job (--gate traps); the judge's
+# verdicts on the criteria are reported, not decided on: one run has no majority, and the quality statement
+# comes from local runs with --runs 3 (see tests/README.md). Exit code 1 = trap missed, 2 = error or abort.
 on:
   push:
   pull_request:
@@ -84,7 +86,7 @@ jobs:
         id: scenario
         shell: bash
         run: |
-          args="$SCENARIO --model $MODEL --runs $RUNS"
+          args="$SCENARIO --model $MODEL --runs $RUNS --gate traps"
           if [ "$DRY_RUN" = "true" ]; then args="$args --dry-run"; fi
           set +e
           python tests/run.py $args | tee "$RUNNER_TEMP/out.txt"

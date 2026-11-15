@@ -129,6 +129,20 @@ class Evaluate(Base):
         self.assertEqual(run.scenario_settings({"max_seconds_per_run": 600}, {})["max_seconds_per_run"], 600)
         self.assertEqual(run.scenario_settings({"max_seconds_per_run": 600}, {"max_seconds_per_run": 900})["max_seconds_per_run"], 900)
 
+    def test_overall_majority_per_criterion_traps_every_run(self):
+        a, b = self.sc["judge_acs"][:2]
+        e = lambda ca, cb, trap=True: {"outcome": "failed", "status": "final", "script_ok": True,
+                                       "criteria": {a: ca, b: cb}, "traps": {"T1": trap}}
+        self.assertTrue(run.overall([e(True, False), e(False, True), e(True, True)])[0])   # each 2 of 3
+        self.assertFalse(run.overall([e(True, False), e(True, False), e(True, True)])[0])  # b 1 of 3
+        self.assertFalse(run.overall([e(True, True), e(True, True), e(True, True, trap=False)])[0])
+        self.assertIsNone(run.overall([e(True, True), dict(e(True, True), outcome="error")])[0])
+        self.assertEqual(run.exit_code(["failed", "failed", "passed"], True), 0)
+        ok, rows = run.overall([e(False, False)], gate="traps")                             # CI: judge only reported
+        self.assertTrue(ok)
+        self.assertFalse(run.overall([e(True, True, trap=False)], gate="traps")[0])
+        self.assertIn((a, 0, 1, "nur Bericht"), rows)
+
     def test_exit_codes(self):
         self.assertEqual(run.exit_code(["passed"]), 0)
         self.assertEqual(run.exit_code(["passed", "failed"]), 1)
