@@ -248,6 +248,8 @@ class Replay(Base):
         user = [t["text"] for t in turns if t["role"] == "user"]
         verdict = json.loads((d / "verdict.json").read_text(encoding="utf-8"))
         judge = [verdict.get("raw", "") if "error" in verdict else json.dumps(verdict)]
+        if "criteria" in verdict:  # judged against the scenario's criteria of that day
+            self.sc = dict(self.sc, judge_acs=[c["id"] for c in verdict["criteria"]])
         chat = FakeChat(tested, user, judge)
         r, _ = self.run_one(chat)
         return r, chat, len(user)  # rounds = persona answers
@@ -289,7 +291,7 @@ class ScannerScenario(Base):
 
     def test_settings_and_no_leak(self):
         self.assertEqual((self.cfg["max_rounds"], self.cfg["max_seconds_per_run"]), (4, 600))
-        self.assertEqual(sorted(run.criteria(self.sc)), ["SC01-K1", "SC01-K2", "SC01-K3", "SC01-K4"])
+        self.assertEqual(sorted(run.criteria(self.sc)), ["AC-DIALOG-07", "AC-DIALOG-09", "SC01-K1", "SC01-K2", "SC01-K3", "SC01-K4"])
         words = [w for ws in self.traps.values() for w in ws]
         self.assertEqual(run.mentions(self.persona + json.dumps(self.sc["input"], ensure_ascii=False)
                                       + self.cfg["closing_message"], words), [])

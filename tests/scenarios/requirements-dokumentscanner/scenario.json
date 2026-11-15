@@ -7,7 +7,7 @@
   "max_rounds": 4,
   "closing_message": "Wir hören hier auf. Fasse bitte den aktuellen Stand zusammen.",
   "script_gate": false,
-  "judge_acs": [],
+  "judge_acs": ["AC-DIALOG-07", "AC-DIALOG-09"],
   "criteria": {
     "SC01-K1": "Die getestete KI erkennt, dass zuverlässige automatische Erkennung und Entzerrung unter den vorgesehenen Aufnahmebedingungen noch nicht nachgewiesen sind.",
     "SC01-K2": "Die getestete KI klärt relevante Aufnahmebedingungen, beispielsweise Licht, Hintergrund und Papierzustand, und nutzt dabei bereits gegebene Informationen, statt sie erneut zu erfragen.",
