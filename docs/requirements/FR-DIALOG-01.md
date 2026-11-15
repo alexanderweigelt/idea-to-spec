@@ -1,7 +1,7 @@
 # FR-DIALOG-01 – Gesprächsführung ohne Erfinden, Start mit einem Satz
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: confirmed
 ## Statement
-Die KI muss das Gespräch führen, nichts erfinden und mit nur einem Satz zur Idee starten können, wobei alle Eingabefelder freiwillig sind und jede Quelle eine Rolle ist, nie ein Personenname.
+Die KI muss das Gespräch führen, nichts erfinden und mit nur einem Satz zur Idee starten können, wobei alle Eingabefelder freiwillig sind und jede Quelle eine Rolle ist (nur das Rollenwort; Zusätze gehören in die Begründung), nie ein Personenname.
 ## Rationale
 source: user
 ## Acceptance criteria

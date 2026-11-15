@@ -1,7 +1,7 @@
 # FR-SPEC-04 – Einheitliches Dokumentgerüst
 Owner: REQUIREMENTS.md · Group: SPEC · Status: confirmed
 ## Statement
-Jedes Dokument muss dem Gerüst folgen, das sein Prompt vorgibt (Zuständigkeit oben, Inhalt nach Themengruppen, Katalog mit ID, Gruppe, Titel und Status draft/confirmed sowie offene Fragen am Ende, Verweise als Link, dessen sichtbarer Text nur die ID ist), ausgenommen AGENTS.md.
+Jedes Dokument muss dem Gerüst folgen, das sein Prompt vorgibt (Zuständigkeit oben, Inhalt nach Themengruppen, Katalog mit ID, Gruppe, Titel und Status draft/confirmed sowie offene Fragen am Ende, Verweise als Link, dessen sichtbarer Text nur die ID ist, auch jede Nennung einer ID im Fließtext, in Störfällen und in Themenzeilen), ausgenommen AGENTS.md.
 ## Rationale
 source: user
 ## Acceptance criteria
@@ -30,6 +30,6 @@ When man sie prüft
 Then ist sie eine Gebrauchsanweisung ohne Katalog, und Offenes steht als OQ im Fachdokument.
 ```
 ## Failure cases in real use
-- keine benannt
+- ID im Fließtext, im Störfall oder in einer Themenzeile ohne Link (Prompt-Tests 14.11.2026) → [AC-SPEC-09](#ac-spec-09)
 ## References
 [FR-SPEC-05](FR-SPEC-05.md)

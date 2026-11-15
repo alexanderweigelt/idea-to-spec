@@ -15,7 +15,7 @@ Then setzt er keine Sonderfunktion eines bestimmten Tools voraus.
 ```gherkin
 Given ein KI-Chat ohne Dateizugriff
 When man einen Prompt nutzt
-Then erhält man sein Ergebnis als Text.
+Then erhält man sein Ergebnis als Text, jede Datei mit ihrem Pfad unmittelbar vor ihrem Inhalt.
 ```
 ## Failure cases in real use
 - kein Dateizugriff → [AC-USE-03](#ac-use-03), [OQ-USE-01](../../REQUIREMENTS.md#oq-use-01)

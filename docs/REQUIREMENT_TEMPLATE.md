@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md | DESIGN.md | SECURITY.md | LEGAL.md · Group: <GROUP> ·
 ## Statement
 <one EARS sentence>
 ## Rationale
-<why; source: user | given | standard | delegated>
+<why, with links to the deciding OQs; source: user | given | standard | delegated>
 ## Acceptance criteria
 ### AC-<GROUP>-<NN>
 ```gherkin
@@ -12,6 +12,6 @@ When …
 Then …
 ```
 ## Failure cases in real use
-- <case> → <AC-ID or OQ-ID>
+- <case> → <link to the AC or OQ, visible text only the ID>
 ## References
 <ID links only, or "none">
