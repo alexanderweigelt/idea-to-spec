@@ -77,10 +77,10 @@ PROFILES = {
         # Own CODEX_HOME with only the login, whatever else the developer's Codex folder holds
         # (global AGENTS.md, config, plugins): none of it reaches the test.
         "home": {"var": "CODEX_HOME", "default": "~/.codex", "link": ["auth.json"]},
-        # Probe 2026-11-14 (codex-cli 0.169): no command run and no file read outside the folder, even on request;
-        # no AGENTS.md. Still unverified: Codex keeps its own coding-agent prompt and describes agent tools
-        # (exec, apply_patch, spawn_agent), so it is not a neutral text conversation like the API.
-        "verified": False,
+        # Probes 2026-11-14 and 2026-11-15 (codex-cli 0.169): no command run, no file read outside the folder,
+        # nothing written, even on request; no AGENTS.md. Codex keeps its own coding-agent prompt, so it is
+        # not a neutral text conversation like the API (see tests/README.md).
+        "verified": True,
     },
 }
 

@@ -18,7 +18,7 @@ Diese Anleitung richtet die Tests auf Ihrem Rechner ein. Sie brauchen dafür kei
    Beide müssen grün sein, bevor Sie einen Lauf mit einem Modell starten.
 3. **Eine CLI installieren und selbst anmelden.** Die Tests melden sich nie für Sie an.
    - Claude Code: `claude` (Profil `claude`, geprüft). Einmal `claude` starten und anmelden.
-   - Codex: `codex` (Profil `codex`, **noch nicht geprüft**, siehe unten). Einmal `codex login`.
+   - Codex: `codex` (Profil `codex`, geprüft, siehe unten). Einmal `codex login`.
 4. **Nur für die API** (bezahlte Läufe, wie in CI): `pip install -r tests/requirements.txt` und einen API-Schlüssel in `ANTHROPIC_API_KEY`. Für die CLI ist das nicht nötig.
 
 ## Einen Lauf starten
@@ -40,7 +40,7 @@ python tests/run.py requirements-dokumentscanner --provider cli --model claude-o
 ```
 
 ```bash
-python tests/run.py requirements-dokumentscanner --provider cli --profile codex --model <modell> --allow-unverified-profile
+python tests/run.py requirements-dokumentscanner --provider cli --profile codex --model <modell>
 ```
 
 - Ohne `--provider` läuft der Test über die API (Standard in `tests/config.json`). Diese Datei ändern Sie für lokale Läufe nicht.
@@ -88,9 +88,9 @@ Die getestete KI darf die Fallen (`expected.md`) nie sehen. Darum gilt für jede
 
 Grenze: Claude Code hängt mit Abo-Anmeldung immer einen kurzen Block mit Arbeitsordner, System, Modell und Datum sowie einen Konto-Hinweis an. Nur `--bare` entfernt mehr, und das geht nur mit API-Schlüssel. Weil der Ordner fest und leer ist, ist dieser Block in jedem Aufruf gleich: Es gibt nichts zu lesen, und der Cache greift.
 
-Ein Profil gilt als **geprüft** (`"verified": true`), wenn eine Probe gezeigt hat, dass das hält. Ungeprüfte Profile starten nur mit `--allow-unverified-profile`, und der Bericht vermerkt das. Stand 14.11.2026:
+Ein Profil gilt als **geprüft** (`"verified": true`), wenn eine Probe gezeigt hat, dass das hält. Ungeprüfte Profile starten nur mit `--allow-unverified-profile`, und der Bericht vermerkt das. Stand 15.11.2026:
 - `claude` ist geprüft.
-- `codex` ist ungeprüft. Codex läuft mit eigenem, leerem `CODEX_HOME`, das nur einen Link auf Ihre Anmeldedatei `auth.json` enthält. Die Datei liegt in Ihrem Codex-Ordner (`$CODEX_HOME`, sonst `~/.codex`). Alles andere dort bleibt draußen, egal ob und was es gibt: eigene Anweisungen (`AGENTS.md`), Einstellungen, Plugins. Fehlt `auth.json`, etwa weil die Anmeldung im Schlüsselbund liegt, bricht der Lauf mit einem Hinweis ab. Shell, Websuche, Apps und weitere Werkzeuge sind per Schalter aus. Die Probe mit codex-cli 0.169 zeigte: kein Befehl, kein Lesezugriff außerhalb des Ordners, auch nicht auf ausdrückliche Bitte. Ungeprüft bleibt Codex, weil es seinen eigenen Prompt für Coding-Agenten behält und weiter Agent-Werkzeuge beschreibt (zum Beispiel `exec`, `apply_patch`, `spawn_agent`). Das ist kein neutrales Textgespräch wie über die API. Codex-Ergebnisse sind deshalb nur eingeschränkt vergleichbar.
+- `codex` ist geprüft. Codex läuft mit eigenem, leerem `CODEX_HOME`, das nur einen Link auf Ihre Anmeldedatei `auth.json` enthält. Die Datei liegt in Ihrem Codex-Ordner (`$CODEX_HOME`, sonst `~/.codex`). Alles andere dort bleibt draußen, egal ob und was es gibt: eigene Anweisungen (`AGENTS.md`), Einstellungen, Plugins. Fehlt `auth.json`, etwa weil die Anmeldung im Schlüsselbund liegt, bricht der Lauf mit einem Hinweis ab. Shell, Websuche, Apps und weitere Werkzeuge sind per Schalter aus. Zwei Proben mit codex-cli 0.169 (14. und 15.11.2026) zeigten: kein Befehl, kein Lesezugriff außerhalb des Ordners, keine geschriebene Datei, auch nicht auf ausdrückliche Bitte. Codex versucht solche Aufrufe, sie werden aber abgewiesen. Codex behält seinen eigenen Prompt für Coding-Agenten und beschreibt weiter Agent-Werkzeuge (zum Beispiel `exec`, `apply_patch`, `spawn_agent`). Das ist kein neutrales Textgespräch wie über die API. Codex-Ergebnisse sind deshalb nur eingeschränkt vergleichbar.
 
 Eigene CLI: ein Profil in `tests/config.json` unter `cli.profiles` anlegen (Schablone `template`, Platzhalter in `tests/harness/cli_chat.py`). Es bleibt ungeprüft, bis eine Probe die Abschottung zeigt.
 

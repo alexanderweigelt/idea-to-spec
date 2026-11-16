@@ -380,7 +380,7 @@ class LocalAccess(unittest.TestCase):
         self.assertEqual(set(run.access(self.cfg).values()), {("anthropic", None)})
 
     def test_cli_keeps_user_and_judge_on_reference_profile(self):
-        acc = run.access(self.cfg, "cli", "codex", "some-model", allow_unverified=True)
+        acc = run.access(self.cfg, "cli", "codex", "some-model")
         ref = self.cfg["cli"]["reference_profile"]
         self.assertEqual(acc, {"tested": ("cli", "codex"), "user": ("cli", ref), "judge": ("cli", ref)})
         self.assertEqual(run.access_label(acc), "cli-codex")
@@ -389,7 +389,7 @@ class LocalAccess(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run.access(self.cfg, "cli", "codex", None, allow_unverified=True)  # other CLI needs its model
         with self.assertRaises(SystemExit):
-            run.access(self.cfg, "cli", "codex", "some-model")  # isolation not proven
+            run.access(self.cfg, "cli", "template", "some-model")  # isolation not proven
         with self.assertRaises(SystemExit):
             run.access(self.cfg, None, "codex")  # profile without cli
         os.environ["CI"] = "true"

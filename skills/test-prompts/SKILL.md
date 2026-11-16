@@ -38,7 +38,7 @@ Runner changes are checked offline first, with stored answers and no model call:
 Comparing runs across providers and models happens only locally, through a coding-agent CLI with subscription access; CI never stores results. Setup for developers (CLIs, login, isolation, ledger, offline tests): [tests/README.md](../../tests/README.md).
 
 - Choose the access at start, never by editing `tests/config.json`: `python tests/run.py <scenario> --provider cli [--profile <name> --model <id>]` (`--dry-run` first). Only the tested model changes; the simulated user and the judge always use `cli.reference_profile`.
-- A profile without proven isolation (`"verified": false`, currently `codex`) runs only with `--allow-unverified-profile`; the report marks it. Never add that switch on your own.
+- A profile without proven isolation (`"verified": false`, e.g. a new own profile) runs only with `--allow-unverified-profile`; the report marks it. Never add that switch on your own.
 - Subscription runs use the human's quota: start them only when the human asked for them. USD limits do not apply; rounds and time limit do.
 - Compare: `python tests/compare.py [<scenario>] [--all]` (reads stored results only, no model call; invalid runs – technical error, abort, older CLI isolation – are only named below the table). Report that table instead of reading transcripts.
 - Judge stability: `python tests/run.py <scenario> --provider cli --judge-only <run folder> [--judge-model <id>] --runs N` judges one stored run N times, without a new dialog; `summary.md` in `tests/runs/<date>-judge-…` shows per criterion and trap whether the verdicts agree. A criterion the judge does not decide the same way every time says little about the prompt.
