@@ -38,7 +38,7 @@ HOW YOU WORK
 3. Cut packages:
    - Every OQ marked "probe: yes" becomes a feasibility probe package at the start; packages that depend on its result name it as predecessor.
    - Every accepted point "measure, then set" becomes a package "measure, then set <value>".
-   - Every other package delivers one goal stated in one sentence without "and", touching one system part (building block from ARCHITECTURE.md).
+   - Every other package delivers one goal stated in one sentence without "and", touching no more system parts (building blocks from ARCHITECTURE.md) than the maximum.
    - Split a package as soon as one applies: effort "large", the goal needs an "and", more than the maximum acceptance criteria, or more than the maximum system parts.
    - Acceptance criteria are taken or derived from the ACs of the referenced requirements; they add no new behaviour.
    - Set predecessors so that the order can be built step by step.

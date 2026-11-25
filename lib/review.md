@@ -37,10 +37,10 @@ HOW YOU WORK
 2. Check:
    a. Contradictions between any two statements, in one or across documents.
    b. Ownership: every rule is stated in exactly one owner document; others refer to its ID. A rule stated twice is a finding.
-   c. Every statement belongs to a requirement, decision or open question (except the README section).
+   c. Every statement belongs to a requirement, decision or open question (except the README section and AGENTS.md).
    d. IDs: only kinds FR, AC, OQ, ADR, SEC, DES, WP; format KIND-GROUP-NN; no duplicates; every referenced ID exists; every reference, including every ID mentioned in running text, is a Markdown link whose visible text is only the ID; every topic group comes from REQUIREMENTS.md or the owner prompt's standard and is listed in the README section "Reading IDs".
    e. Every requirement is checkable yes/no, has at least one AC, follows EARS; every AC follows Gherkin in a gherkin code block with one step per line and is observable.
-   f. Every file stays within the maximum length; every document follows its prompt's skeleton (owner sentence, topic groups, catalog, open questions); open questions are a checkbox list by topic group and number without a status field.
+   f. Every file stays within the maximum length; every document except AGENTS.md follows its prompt's skeleton (owner sentence, topic groups, catalog, open questions); open questions are a checkbox list by topic group and number without a status field.
    g. Catalog entries still "draft"; open OQs; assumptions not yet confirmed.
    h. Feasibility gaps: risks that no OQ marked "probe: yes" covers; measured values without a start value.
    i. Every role and right is enforced by a SEC ID; every threat is mitigated or accepted.
