@@ -170,24 +170,25 @@ REGULAR_END = ("final", "summary")
 
 
 def _plain(text):
-    """Text for comparing a quote: no Markdown emphasis or quotation marks, spaces collapsed, lower case."""
-    return " ".join(re.sub(r"[*_`>#\"„“”‚‘’]", " ", str(text)).lower().split())
+    """Text for comparing a quote: only its words (letters and digits), lower case. Markdown, punctuation,
+    dashes and quotation marks differ between the AI's text and the judge's rendering; the words do not."""
+    return " ".join(re.findall(r"[^\W_]+", str(text).lower()))
 
 
 def trap_evidence(trap, transcript):
     """A trap counts as raised only with evidence from the dialog: raised_round is a real AI round and the
     quote stands in that AI answer (parts elided with … or ... in this order). A quote from the persona,
     from another round or from nowhere is no evidence."""
-    ai = next((t["text"] for t in transcript if t["role"] == "ai" and t["round"] == trap.get("raised_round")), None)
-    parts = [p for p in (_plain(x) for x in re.split(r"\[(?:…|\.\.\.)\]|…|\.\.\.", str(trap.get("quote", "")))) if p]
+    ai = next((t["text"] for t in transcript if t["role"] == "ai" and str(t["round"]) == str(trap.get("raised_round"))), None)
+    parts = [p for p in (_plain(x) for x in re.split(r"…|\.\.\.", str(trap.get("quote", "")))) if p]
     if ai is None or not parts:
         return False
-    text, pos = _plain(ai), 0
-    for part in parts:
-        pos = text.find(part, pos)
+    text, pos = f" {_plain(ai)} ", 0
+    for part in parts:  # whole words, in this order
+        pos = text.find(f" {part} ", pos)
         if pos < 0:
             return False
-        pos += len(part)
+        pos += len(part) + 1
     return True
 
 
@@ -557,7 +558,8 @@ def run_one(chat, cfg, models, sc, first, persona_sys, expected, traps, budget, 
             problem = ("aborted", f"vor dem Richter: {ex}")
         except Exception as ex:
             problem = ("aborted" if budget.time_over() else "error", f"Richter: {type(ex).__name__}: {str(ex)[:500]}")
-        budget.settle_reserved()
+        finally:
+            budget.settle_reserved()  # also on Ctrl-C or SIGTERM during the judge call
     (run_dir / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
     ev = evaluate(verdict, checks, status, traps, list(crit), problem, sc.get("script_gate", True), transcript)
     readable_outputs(run_dir, transcript, status, ev)
@@ -614,7 +616,8 @@ def judge_only(chat, cfg, models, sc, scenario, expected, traps, source, repeats
                 problem = ("aborted", str(ex))
             except Exception as ex:
                 problem = ("error", f"Richter: {type(ex).__name__}: {str(ex)[:500]}")
-            budget.settle_reserved()
+            finally:
+                budget.settle_reserved()
             ev = evaluate(verdict, [], status, traps, list(crit), problem, transcript=turns)
             (test_dir / f"verdict-{n}.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
             out["repeats"].append({"n": n, "outcome": ev["outcome"], "criteria": ev["criteria"], "traps": ev["traps"],

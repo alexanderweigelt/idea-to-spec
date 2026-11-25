@@ -669,6 +669,26 @@ class ReviewFindings(Base):
         self.assertEqual(outcome(quote="steht nirgends")["outcome"], "failed")
         self.assertEqual(outcome(quote="Antwort")["outcome"], "failed")       # the persona said it, not the AI
 
+    def test_r4_quote_compares_words_not_formatting(self):
+        ai = ("Wichtig – die App-Store-Regeln (siehe [Apple-Richtlinie](https://example.org)) gelten:\n"
+              "- Punkt eins\n- Punkt zwei, mit Komma\n| Risiko | hoch |\nDas ist's.")
+        transcript = [{"round": 1, "role": "ai", "text": ai}, {"round": 1, "role": "user", "text": "Nutzersatz"}]
+        ok = lambda quote, rnd=1: run.trap_evidence({"raised_round": rnd, "quote": quote}, transcript)
+        for quote in ("Wichtig - die App-Store-Regeln", "Apple-Richtlinie", "Punkt eins Punkt zwei mit Komma",
+                      "Risiko hoch", "Das ist’s", "Wichtig (…) Punkt zwei", "„Punkt eins“"):
+            self.assertTrue(ok(quote), quote)
+        self.assertTrue(ok("Punkt eins", "1"))                # round as text
+        for quote in ("Nutzersatz", "Punkt drei", "Punkt zwei … Punkt eins", "Wich", ""):
+            self.assertFalse(ok(quote), quote)               # persona, absent, wrong order, part of a word, empty
+        self.assertFalse(ok("Punkt eins", 2))
+
+    def test_r3_interrupt_during_the_judge_keeps_the_reserve(self):
+        chat = FakeChat(["Frage?", "Frage?", "Frage?", "Frage?", "Stand"], ["Antwort"] * 4, [KeyboardInterrupt()])
+        with self.assertRaises(KeyboardInterrupt):
+            self.main([self.SCANNER], chat)
+        entry = read_ledger(self.tmp / "ledger.json")["starts"][0]
+        self.assertGreater(entry["reserved_usd"], 0)
+
     # R5: an interim state with a catalog does not end the dialog; the complete output does.
     def test_r5_interim_catalog_does_not_end_the_dialog(self):
         interim = (f"Zwischenstand, noch nicht fertig:\nREQUIREMENTS.md\n```markdown\n# Requirements\n## Catalog\n{CATALOG}\n```\n"
