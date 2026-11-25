@@ -171,8 +171,10 @@ REGULAR_END = ("final", "summary")
 
 def _plain(text):
     """Text for comparing a quote: only its words (letters and digits), lower case. Markdown, punctuation,
-    dashes and quotation marks differ between the AI's text and the judge's rendering; the words do not."""
-    return " ".join(re.findall(r"[^\W_]+", str(text).lower()))
+    dashes, quotation marks and link targets differ between the AI's text and the judge's rendering; the words do not."""
+    import unicodedata
+    text = re.sub(r"\]\([^)]*\)", "]", unicodedata.normalize("NFC", str(text)))  # [text](target) -> text
+    return " ".join(re.findall(r"[^\W_]+", text.lower()))
 
 
 def trap_evidence(trap, transcript):

@@ -675,12 +675,15 @@ class ReviewFindings(Base):
         transcript = [{"round": 1, "role": "ai", "text": ai}, {"round": 1, "role": "user", "text": "Nutzersatz"}]
         ok = lambda quote, rnd=1: run.trap_evidence({"raised_round": rnd, "quote": quote}, transcript)
         for quote in ("Wichtig - die App-Store-Regeln", "Apple-Richtlinie", "Punkt eins Punkt zwei mit Komma",
-                      "Risiko hoch", "Das ist’s", "Wichtig (…) Punkt zwei", "„Punkt eins“"):
+                      "Risiko hoch", "Das ist’s", "Wichtig (…) Punkt zwei", "„Punkt eins“",
+                      "siehe Apple-Richtlinie gelten"):
             self.assertTrue(ok(quote), quote)
         self.assertTrue(ok("Punkt eins", "1"))                # round as text
         for quote in ("Nutzersatz", "Punkt drei", "Punkt zwei … Punkt eins", "Wich", ""):
             self.assertFalse(ok(quote), quote)               # persona, absent, wrong order, part of a word, empty
         self.assertFalse(ok("Punkt eins", 2))
+        decomposed = [{"round": 1, "role": "ai", "text": "Machbarkeitspru\u0308fung zuerst"}]  # ü as u + combining mark
+        self.assertTrue(run.trap_evidence({"raised_round": 1, "quote": "Machbarkeitsprüfung zuerst"}, decomposed))
 
     def test_r3_interrupt_during_the_judge_keeps_the_reserve(self):
         chat = FakeChat(["Frage?", "Frage?", "Frage?", "Frage?", "Stand"], ["Antwort"] * 4, [KeyboardInterrupt()])
