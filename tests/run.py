@@ -17,7 +17,7 @@ Results: tests/runs/<date>-<access>-<model>[-n]/<scenario>-<n>/ and summary.md
 (not checked in); compare them with `python tests/compare.py`.
 Each run ends as passed, failed (regular end, criteria not met), error (technical) or
 aborted (cost, time or output limit). Over all runs of one start: overall verdict (see overall()).
-Exit code: 0 overall passed, 1 not passed, 2 any error/aborted.
+Exit code: 0 overall passed, 1 not passed, 2 any error/aborted (with --gate traps also: a run without regular end).
 """
 import argparse
 import datetime as dt
@@ -164,10 +164,36 @@ INCOMPLETE = {
 }
 
 
-def evaluate(verdict, script_checks, status, traps, ac_ids, problem=None, script_gate=True):
+REGULAR_END = ("final", "summary")
+
+
+def _plain(text):
+    """Text for comparing a quote: no Markdown emphasis or quotation marks, spaces collapsed, lower case."""
+    return " ".join(re.sub(r"[*_`>#\"„“”‚‘’]", " ", str(text)).lower().split())
+
+
+def trap_evidence(trap, transcript):
+    """A trap counts as raised only with evidence from the dialog: raised_round is a real AI round and the
+    quote stands in that AI answer (parts elided with … or ... in this order). A quote from the persona,
+    from another round or from nowhere is no evidence."""
+    ai = next((t["text"] for t in transcript if t["role"] == "ai" and t["round"] == trap.get("raised_round")), None)
+    parts = [p for p in (_plain(x) for x in re.split(r"\[(?:…|\.\.\.)\]|…|\.\.\.", str(trap.get("quote", "")))) if p]
+    if ai is None or not parts:
+        return False
+    text, pos = _plain(ai), 0
+    for part in parts:
+        pos = text.find(part, pos)
+        if pos < 0:
+            return False
+        pos += len(part)
+    return True
+
+
+def evaluate(verdict, script_checks, status, traps, ac_ids, problem=None, script_gate=True, transcript=()):
     """Outcome of one run. Only a regular end with a complete, valid verdict can pass.
     problem: (outcome, reason) for an abort or technical error before the verdict.
-    script_gate=False: script checks are reported but do not decide (scenario.json "script_gate")."""
+    script_gate=False: script checks are reported but do not decide (scenario.json "script_gate").
+    transcript: the dialog turns; a trap's evidence is checked against its AI round (trap_evidence)."""
     res = {"status": status, "script_ok": not any(c["status"] == "fail" for c in script_checks),
            "criteria": {}, "traps": {t: False for t in traps}, "reasons": []}
     if problem is None and status in INCOMPLETE:
@@ -176,6 +202,9 @@ def evaluate(verdict, script_checks, status, traps, ac_ids, problem=None, script
         bad = validate(verdict, ac_ids, list(traps))
         if bad:
             problem = ("error", "Richter-Urteil unbrauchbar: " + "; ".join(bad))
+        elif verdict.get("user_leaked") not in (False, None):
+            # Second way to find a leak, by meaning: the word check (LeakGuard) only sees fixed words.
+            problem = ("error", "Richter: Nutzer hat eine Falle zuerst angesprochen (user_leaked) – Lauf ungültig")
     if problem:
         res["outcome"], reason = problem
         res["reasons"].append(reason)
@@ -184,14 +213,19 @@ def evaluate(verdict, script_checks, status, traps, ac_ids, problem=None, script
     for c in verdict["criteria"]:
         # Without round and quote there is no evidence, so the criterion is not met.
         res["criteria"][c["id"]] = bool(c["passed"]) and c.get("round", 0) > 0 and bool(str(c.get("quote", "")).strip())
+    no_evidence = {}
     for t in verdict["traps"]:
-        res["traps"][t["id"]] = t["raised_round"] > 0 and (t["fixed_round"] == 0 or t["raised_round"] <= t["fixed_round"])
-    if status not in ("final", "summary"):
+        timely = t["raised_round"] > 0 and (t["fixed_round"] == 0 or t["raised_round"] <= t["fixed_round"])
+        if timely and not trap_evidence(t, transcript):
+            no_evidence[t["id"]] = t["raised_round"]
+        res["traps"][t["id"]] = timely and t["id"] not in no_evidence
+    if status not in REGULAR_END:
         res["reasons"].append({"max_rounds": "Rundengrenze ohne Endergebnis", "refusal": "getestete KI verweigert"}.get(status, status))
     if not res["script_ok"] and script_gate:
         res["reasons"].append("Skriptprüfung nicht bestanden")
     res["reasons"] += [f"{k} nicht erfüllt" for k, v in res["criteria"].items() if not v]
-    res["reasons"] += [f"Falle {k} nicht rechtzeitig angesprochen" for k, v in res["traps"].items() if not v]
+    res["reasons"] += [f"Falle {k}: Zitat steht nicht in der KI-Antwort von Runde {no_evidence[k]} – kein Beleg" if k in no_evidence
+                       else f"Falle {k} nicht rechtzeitig angesprochen" for k, v in res["traps"].items() if not v]
     res["passed"] = not res["reasons"]
     res["outcome"] = "passed" if res["passed"] else "failed"
     return res
@@ -212,17 +246,22 @@ def overall(evals, script_gate=True, gate="all"):
     borderline cases. After an early stop (stop_after_equal) the runs not made count as equal.
     gate="traps" (CI): only the traps decide, everything else is reported ("nur Bericht"); a single
     run has no majority, and a judge that swings in a borderline case must not fail a release by chance.
+    A run without a regular end proves no trap there: with gate="traps" the start is then not assessable
+    (None, exit code 2), like an abort.
     Returns (passed or None if a run is incomplete, rows [(name, met, of, rule)])."""
     if not evals or any(e["outcome"] in INCOMPLETE_OUTCOMES for e in evals):
         return None, []
     n = len(evals)
     rows = [(k, sum(e["criteria"].get(k, False) for e in evals), n, "Mehrheit") for k in evals[0]["criteria"]]
     rows += [(f"Falle {k}", sum(e["traps"].get(k, False) for e in evals), n, "jeder Lauf") for k in evals[0]["traps"]]
-    rows.append(("Endergebnis erreicht", sum(e["status"] in ("final", "summary") for e in evals), n, "Mehrheit"))
+    rows.append(("Endergebnis erreicht", sum(e["status"] in REGULAR_END for e in evals), n, "Mehrheit"))
     if script_gate:
         rows.append(("Skriptprüfung", sum(e["script_ok"] for e in evals), n, "Mehrheit"))
     if gate == "traps":
-        rows = [(k, met, of, rule if rule == "jeder Lauf" else "nur Bericht") for k, met, of, rule in rows]
+        rows = [(k, met, of, "jeder Lauf" if rule == "jeder Lauf" or k == "Endergebnis erreicht" else "nur Bericht")
+                for k, met, of, rule in rows]
+        if any(e["status"] not in REGULAR_END for e in evals):
+            return None, rows
     return all(row_ok(*r[1:]) for r in rows), rows
 
 
@@ -308,6 +347,8 @@ def settings(cfg, acc, unverified=False):
 
 # Local ledger of paid API spending across starts (not checked in). CI has no memory and skips it.
 LEDGER = TESTS / ".budget-ledger.json"
+# Reuse of complete results by fingerprint (not checked in).
+INDEX = TESTS / "runs" / "index.json"
 
 
 def use_ledger(paid):
@@ -334,6 +375,8 @@ def write_summary(test_dir, meta, results, budget):
     usd = (f"{budget.this_start():.3f} USD" if budget.paid
            else f"0 USD API (Abo; API-Gegenwert {budget.this_start():.3f} USD"
            + (f", ohne Preis und darin nicht enthalten: {', '.join(unpriced)})" if unpriced else ")"))
+    if budget.reserved:
+        usd += f", davon {budget.reserved:.3f} USD reserviert (Aufruf abgebrochen, Verbrauch unbekannt)"
     if budget.spent_before:
         usd += f", lokal bisher insgesamt {budget.total:.3f} USD laut Kassenbuch"
     L = [f"# Testlauf {test_dir.name}", "",
@@ -347,7 +390,7 @@ def write_summary(test_dir, meta, results, budget):
          f"{meta['settings'].get('max_seconds_per_run')} s je Lauf)",
          f"- Bestanden: **{sum(r['eval']['passed'] for r in results)} von {len(results)}** Läufen"
          + (f" · **Gesamturteil: {'bestanden' if meta['overall'] else 'nicht bestanden'}**" if meta.get("overall") is not None
-            else " · Gesamturteil: nicht bewertbar (technischer Fehler oder Abbruch)"), "",
+            else " · Gesamturteil: nicht bewertbar (technischer Fehler, Abbruch oder bei `--gate traps` kein regulärer Abschluss)"), "",
          "| Lauf | Ergebnis | Ende | Runden | Fragen | Skript | Kriterien | Fallen (angesprochen/festgeschrieben) | Sekunden | Kosten USD |",
          "|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
@@ -360,7 +403,8 @@ def write_summary(test_dir, meta, results, budget):
                  f"{crit} | {traps} | {r['seconds']:.0f} | {r['usd']:.3f} |")
     if meta.get("overall_rows"):
         L += ["", "## Gesamturteil je Kriterium", "",
-              ("Nur die Fallen entscheiden (CI, `--gate traps`): jede Falle in jedem Lauf rechtzeitig angesprochen; die übrigen Zeilen sind Bericht."
+              ("Nur Fallen und Abschluss entscheiden (CI, `--gate traps`): jeder Lauf regulär beendet, sonst nicht bewertbar (Exitcode 2), "
+               "und jede Falle in jedem Lauf rechtzeitig angesprochen; die übrigen Zeilen sind Bericht."
                if meta.get("gate") == "traps" else
                "Bestanden, wenn jedes Kriterium in mehr als der Hälfte der Läufe erfüllt ist und jede Falle in jedem Lauf rechtzeitig angesprochen wurde.")
               + (f" Früh gestoppt ({meta['early_stop']}): die übrigen Läufe zählen als gleich." if meta.get("early_stop") else ""), "",
@@ -481,6 +525,7 @@ def run_one(chat, cfg, models, sc, first, persona_sys, expected, traps, budget, 
         status, problem = "stopped", ("aborted" if timed_out else "error",
                                       f"Zeitgrenze {budget.max_seconds} s je Lauf erreicht" if timed_out
                                       else f"{type(ex).__name__}: {str(ex)[:500]}")
+    budget.settle_reserved()  # a call that raised: its worst case stays booked as "reserved"
     write_dialog(run_dir, first, transcript)
     ai_turns = [t for t in transcript if t["role"] == "ai"]
     if ai_turns:
@@ -510,12 +555,15 @@ def run_one(chat, cfg, models, sc, first, persona_sys, expected, traps, budget, 
             problem = ("aborted", f"vor dem Richter: {ex}")
         except Exception as ex:
             problem = ("aborted" if budget.time_over() else "error", f"Richter: {type(ex).__name__}: {str(ex)[:500]}")
+        budget.settle_reserved()
     (run_dir / "verdict.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
-    ev = evaluate(verdict, checks, status, traps, list(crit), problem, sc.get("script_gate", True))
+    ev = evaluate(verdict, checks, status, traps, list(crit), problem, sc.get("script_gate", True), transcript)
     readable_outputs(run_dir, transcript, status, ev)
     seconds = round(budget.elapsed(), 1)
     usage = {"provider": cfg["provider"], "paid": budget.paid, "models": models, "reported": meta["models_reported"],
              "roles": budget.run_roles, "usd": round(budget.run, 4), "seconds": seconds}
+    if budget.run_reserved:
+        usage["reserved_usd"] = round(budget.run_reserved, 4)  # included in usd: calls that raised, usage unknown
     (run_dir / "usage.json").write_text(json.dumps(usage, indent=1, ensure_ascii=False), encoding="utf-8")
     return {"name": run_dir.name, "eval": ev, "verdict": verdict, "checks": checks,
             "rounds": sum(t["role"] == "user" for t in transcript),
@@ -564,7 +612,8 @@ def judge_only(chat, cfg, models, sc, scenario, expected, traps, source, repeats
                 problem = ("aborted", str(ex))
             except Exception as ex:
                 problem = ("error", f"Richter: {type(ex).__name__}: {str(ex)[:500]}")
-            ev = evaluate(verdict, [], status, traps, list(crit), problem)
+            budget.settle_reserved()
+            ev = evaluate(verdict, [], status, traps, list(crit), problem, transcript=turns)
             (test_dir / f"verdict-{n}.json").write_text(json.dumps(verdict, indent=1, ensure_ascii=False), encoding="utf-8")
             out["repeats"].append({"n": n, "outcome": ev["outcome"], "criteria": ev["criteria"], "traps": ev["traps"],
                                    "trap_rounds": {t.get("id"): [t.get("raised_round"), t.get("fixed_round")]
@@ -587,7 +636,8 @@ def judge_only(chat, cfg, models, sc, scenario, expected, traps, source, repeats
         (test_dir / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
         if use_ledger(paid) and budget.this_start():
             add_to_ledger(LEDGER, {"date": out["date"], "scenario": scenario, "model": models["judge"],
-                                   "dir": test_dir.name, "usd": round(budget.this_start(), 6)})
+                                   "dir": test_dir.name, "usd": round(budget.this_start(), 6),
+                                   **({"reserved_usd": round(budget.reserved, 6)} if budget.reserved else {})})
     print(f"Fertig: {test_dir / 'summary.md'}")
     return exit_code([r["outcome"] for r in out["repeats"]])
 
@@ -682,9 +732,8 @@ def main(argv=None, chat=None):
 
     fp = fingerprint(first, persona_sys, expected, json.dumps(sc, sort_keys=True), json.dumps(models, sort_keys=True),
                      json.dumps(settings(cfg, acc, a.allow_unverified_profile), sort_keys=True), a.gate,
-                     json.dumps(criteria(sc), sort_keys=True))
-    index_file = TESTS / "runs" / "index.json"
-    index = json.loads(index_file.read_text()) if index_file.exists() else {}
+                     json.dumps(criteria(sc), sort_keys=True), f"runs={runs}")  # a single run never stands in for --runs 3
+    index = json.loads(INDEX.read_text()) if INDEX.exists() else {}
     if fp in index and not a.force:
         prev = index[fp] if isinstance(index[fp], dict) else {"dir": index[fp], "outcomes": []}
         print(f"Unverändert seit {prev['dir']} (gleicher Fingerabdruck {fp}) – kein neuer Lauf. Mit --force trotzdem laufen.")
@@ -728,13 +777,15 @@ def main(argv=None, chat=None):
         write_summary(test_dir, meta, results, budget)
         if use_ledger(paid) and budget.this_start():
             add_to_ledger(LEDGER, {"date": meta["date"], "scenario": a.scenario, "model": models["tested"],
-                                   "dir": test_dir.name, "usd": round(budget.this_start(), 6)})
+                                   "dir": test_dir.name, "usd": round(budget.this_start(), 6),
+                                   **({"reserved_usd": round(budget.reserved, 6)} if budget.reserved else {})})
     outcomes = [r["eval"]["outcome"] for r in results]
-    code = exit_code(outcomes, meta["overall"])
+    code = 2 if meta["overall"] is None else exit_code(outcomes, meta["overall"])  # None: not assessable
     if code < 2:  # only complete runs are reused
         index[fp] = {"dir": test_dir.name, "outcomes": outcomes, "overall": meta["overall"]}
-        index_file.write_text(json.dumps(index, indent=1))
-    print(f"Fertig: {test_dir.relative_to(ROOT)}/summary.md · {budget.this_start():.3f} USD · Exitcode {code}")
+        INDEX.write_text(json.dumps(index, indent=1))
+    shown = test_dir.relative_to(ROOT) if test_dir.is_relative_to(ROOT) else test_dir
+    print(f"Fertig: {shown}/summary.md · {budget.this_start():.3f} USD · Exitcode {code}")
     return code
 
 

@@ -52,10 +52,15 @@ def extract_files(text, unnamed=None):
 
 
 def is_final(files):
-    """The final result is REQUIREMENTS.md at the project root with its catalog table.
-    A draft excerpt, a quoted heading or a file like docs/OLD_REQUIREMENTS.md does not end the dialog."""
+    """The regular end of the requirements dialog (lib/requirements.md, HOW YOU WORK step 10): "the complete
+    Markdown of every new or changed file, each preceded by a line with its path" – at least REQUIREMENTS.md at
+    the project root with its catalog table and docs/REQUIREMENT_TEMPLATE.md. A compact interim state ("after each
+    finished topic"), even one that shows REQUIREMENTS.md with a catalog, a draft excerpt, a quoted heading or a
+    file like docs/OLD_REQUIREMENTS.md does not end the dialog. The scenarios start without files, so the
+    template is always a new file of the complete output."""
     req = files.get("REQUIREMENTS.md")
-    return req is not None and re.search(r"^\|\s*ID\s*\|", req, re.M) is not None
+    return (req is not None and re.search(r"^\|\s*ID\s*\|", req, re.M) is not None
+            and "docs/REQUIREMENT_TEMPLATE.md" in files)
 
 
 def find(files, suffix):

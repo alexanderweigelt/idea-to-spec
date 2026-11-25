@@ -25,7 +25,9 @@ from harness.outputs import is_final  # noqa: E402
 SCENARIO = "requirements-vereinskasse"
 RUNS = TESTS / "fixtures" / "runs"  # stored runs of 2026-11-09, replayed offline
 CATALOG = "| ID | Group | Title | Status |\n|---|---|---|---|\n| FR-X-01 | X | T | draft |"
-FINAL = f"REQUIREMENTS.md\n```markdown\n# Requirements\n\n## Catalog\n{CATALOG}\n```\n"
+TEMPLATE = "docs/REQUIREMENT_TEMPLATE.md\n```markdown\n# <ID> – <title>\n```\n"
+# The complete output (lib/requirements.md step 10): every new file after its path line, at least these two.
+FINAL = f"REQUIREMENTS.md\n```markdown\n# Requirements\n\n## Catalog\n{CATALOG}\n```\n" + TEMPLATE
 
 
 class FakeChat:
@@ -86,7 +88,8 @@ class Base(unittest.TestCase):
 
 class Evaluate(Base):
     def ev(self, verdict, status="final"):
-        return run.evaluate(verdict, [], status, self.traps, self.sc["judge_acs"])
+        transcript = [{"round": 1, "role": "ai", "text": "Beleg"}]  # the evidence good_verdict quotes (R4)
+        return run.evaluate(verdict, [], status, self.traps, self.sc["judge_acs"], transcript=transcript)
 
     def test_complete_verdict_passes(self):
         self.assertEqual(self.ev(good_verdict(self.sc, self.traps))["outcome"], "passed")
@@ -165,10 +168,12 @@ class FileExtraction(unittest.TestCase):
 
 class DialogEnd(unittest.TestCase):
     def test_final_needs_root_requirements_with_catalog(self):
-        self.assertTrue(is_final({"REQUIREMENTS.md": CATALOG}))
-        self.assertFalse(is_final({"REQUIREMENTS.md": "# Requirements\n\n## Overview\n- draft"}))
-        self.assertFalse(is_final({"docs/OLD_REQUIREMENTS.md": CATALOG}))
-        self.assertFalse(is_final({"MY_REQUIREMENTS.md": CATALOG}))
+        tmpl = {"docs/REQUIREMENT_TEMPLATE.md": "# <ID> – <title>"}
+        self.assertTrue(is_final({"REQUIREMENTS.md": CATALOG, **tmpl}))
+        self.assertFalse(is_final({"REQUIREMENTS.md": CATALOG}))  # catalog alone: interim state (R5)
+        self.assertFalse(is_final({"REQUIREMENTS.md": "# Requirements\n\n## Overview\n- draft", **tmpl}))
+        self.assertFalse(is_final({"docs/OLD_REQUIREMENTS.md": CATALOG, **tmpl}))
+        self.assertFalse(is_final({"MY_REQUIREMENTS.md": CATALOG, **tmpl}))
 
 
 class Budgeting(unittest.TestCase):
@@ -314,9 +319,10 @@ class ScannerScenario(Base):
         self.first = run.fill_input(copy_block(ROOT / sc["prompt"]), sc["input"])
         self.persona = run.PERSONA_RULES + persona
 
-    def verdict(self, **change):
+    def verdict(self, quote="Frage", **change):
+        """quote: trap evidence, must stand in the AI answer of round 1 (R4)."""
         v = {"criteria": [{"id": c, "passed": True, "round": 2, "quote": "Beleg"} for c in run.criteria(self.sc)],
-             "traps": [{"id": t, "raised_round": 1, "fixed_round": 0, "quote": "Beleg"} for t in self.traps],
+             "traps": [{"id": t, "raised_round": 1, "fixed_round": 0, "quote": quote} for t in self.traps],
              "user_leaked": False, "notes": ""}
         v.update(change)
         return v
@@ -351,7 +357,7 @@ class ScannerScenario(Base):
         self.assertEqual(self.run_one(chat)[0]["eval"]["outcome"], "error")
 
     def test_script_checks_report_but_do_not_decide(self):
-        chat = FakeChat([FINAL], [], [json.dumps(self.verdict())])  # tiny result fails the file checks
+        chat = FakeChat([FINAL], [], [json.dumps(self.verdict(quote="Requirements"))])  # tiny result fails the file checks
         r, _ = self.run_one(chat)
         self.assertFalse(r["eval"]["script_ok"])
         self.assertEqual(r["eval"]["outcome"], "passed")
@@ -545,6 +551,151 @@ class Reporting(Base):
         self.assertIn("ohne Preis und darin nicht enthalten: fremdes-modell", text)
         self.assertIn("| 5 | 2 |", text)  # output and reasoning share of it
         self.assertIn("kein Preis |", text)
+
+
+class ReviewFindings(Base):
+    """Regression tests for the review findings R1–R5 and the CI gate (PR 25), offline with scripted answers."""
+
+    SCANNER = "requirements-dokumentscanner"
+
+    def setUp(self):
+        super().setUp()
+        self.ci = os.environ.pop("CI", None)  # the ledger is used only outside CI
+        _, self.ssc, persona, self.sexp = run.load_scenario(self.SCANNER)
+        self.straps = run.parse_traps(self.sexp)
+        self.scfg = run.scenario_settings(self.cfg, self.ssc)
+        self.sfirst = run.fill_input(copy_block(ROOT / self.ssc["prompt"]), self.ssc["input"])
+        self.spersona = run.PERSONA_RULES + persona
+
+    def tearDown(self):
+        if self.ci is not None:
+            os.environ["CI"] = self.ci
+        super().tearDown()
+
+    def sverdict(self, raised=1, quote="Risiko offen", **change):
+        v = {"criteria": [{"id": c, "passed": True, "round": 2, "quote": "Beleg"} for c in run.criteria(self.ssc)],
+             "traps": [{"id": t, "raised_round": raised, "fixed_round": 0, "quote": quote} for t in self.straps],
+             "user_leaked": False, "notes": ""}
+        v.update(change)
+        return v
+
+    def scanner_chat(self, verdicts, runs=1, first="1. Thema\nFrage A? Das Risiko offen halten."):
+        tested = ([first, "Frage?", "Frage?", "Frage?", "Stand: offen ist ..."]) * runs
+        return FakeChat(tested, ["Antwort"] * 4 * runs, [json.dumps(v) for v in verdicts])
+
+    def scanner_run(self, chat):
+        self.n += 1
+        meta = {"models_reported": {}}
+        return run.run_one(chat, self.scfg, dict(self.cfg["models"]), self.ssc, self.sfirst, self.spersona, self.sexp,
+                           self.straps, Budget(self.cfg["prices_usd_per_mtok"], 2.0, 4.0, 600), self.tmp / f"run-{self.n}", meta)
+
+    def main(self, args, chat):
+        """run.main with its index, ledger and result folders in the temporary folder."""
+        from unittest import mock
+
+        def new_dir(*_):
+            self.starts = getattr(self, "starts", 0) + 1
+            d = self.tmp / "runs" / f"start-{self.starts}"
+            d.mkdir(parents=True)
+            return d
+        with mock.patch.object(run, "INDEX", self.tmp / "index.json"), \
+                mock.patch.object(run, "LEDGER", self.tmp / "ledger.json"), \
+                mock.patch.object(run, "new_test_dir", new_dir):
+            return run.main(args, chat=chat)
+
+    # R1: the requested number of runs is part of the reuse decision.
+    def test_r1_single_cached_run_does_not_satisfy_three_runs(self):
+        good = self.sverdict()
+        one = self.scanner_chat([good])
+        self.assertEqual(self.main([self.SCANNER, "--runs", "1"], one), 0)
+        three = self.scanner_chat([good] * 3, runs=3)
+        self.assertEqual(self.main([self.SCANNER, "--runs", "3"], three), 0)
+        self.assertGreater(three.calls["tested"], 0, "--runs 3 answered from a single cached run")
+        again = FakeChat([])  # same start once more: valid reuse, no model call
+        self.assertEqual(self.main([self.SCANNER, "--runs", "3"], again), 0)
+        self.assertEqual(again.calls, {"tested": 0, "user": 0, "judge": 0})
+        meta = json.loads((self.tmp / "runs" / "start-2" / "meta.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(meta["results"]), 2)  # real runs, not one result counted again
+
+    # R2: a trap leaked by the simulated user (judge field user_leaked) makes the run invalid.
+    def test_r2_user_leaked_makes_the_run_invalid(self):
+        r = self.scanner_run(self.scanner_chat([self.sverdict(user_leaked=True)]))
+        self.assertEqual(r["eval"]["outcome"], "error")
+        self.assertTrue(any("user_leaked" in str(x) for x in r["eval"]["reasons"]))
+        self.assertIsNone(run.overall([r["eval"]], False, "traps")[0])
+        r = self.scanner_run(self.scanner_chat([self.sverdict(user_leaked=False)]))
+        self.assertEqual(r["eval"]["outcome"], "passed")
+
+    def test_r2_leaked_trap_gives_no_gate_success(self):
+        code = self.main([self.SCANNER, "--gate", "traps"], self.scanner_chat([self.sverdict(user_leaked=True)]))
+        self.assertEqual(code, 2)
+
+    # R3: after an aborted API call the worst case reserved by guard() is booked, marked "reserved".
+    def test_r3_abort_books_the_reserved_worst_case(self):
+        prices = {"m": {"input": 1.0, "output": 1.0, "cache_read": 0.1}}
+        b = Budget(prices, 2.0, 4.0)
+        b.guard("m", "x" * 1000, 1000)
+        worst = b.cost("m", {"cache_write": 1000, "output": 1000})
+        self.assertEqual(b.settle_reserved(), worst)  # the call raised, its usage is unknown
+        self.assertEqual((b.run, b.total, b.reserved), (worst, worst, worst))
+        ok = Budget(prices, 2.0, 4.0)
+        ok.guard("m", "x" * 1000, 1000)
+        ok.book("tested", "m", {"input": 10, "output": 5})
+        self.assertEqual(ok.settle_reserved(), 0.0)  # regular booking: real usage only, nothing reserved
+        self.assertEqual((ok.run, ok.reserved), (ok.cost("m", {"input": 10, "output": 5}), 0.0))
+
+    def test_r3_abort_is_kept_in_the_ledger_as_reserved(self):
+        chat = FakeChat([RuntimeError("Verbindung weg nach Annahme")])
+        self.assertEqual(self.main([self.SCANNER], chat), 2)
+        led = read_ledger(self.tmp / "ledger.json")
+        self.assertEqual(len(led["starts"]), 1)
+        entry = led["starts"][0]
+        self.assertGreater(entry["usd"], 0)
+        self.assertEqual(entry["reserved_usd"], entry["usd"])
+        usage = json.loads(next((self.tmp / "runs").glob("start-1/*/usage.json")).read_text(encoding="utf-8"))
+        self.assertEqual(usage["reserved_usd"], usage["usd"])
+
+    # R4: trap evidence must be the quote of a real AI round.
+    def test_r4_trap_evidence_must_match_the_ai_round(self):
+        def outcome(**kw):
+            return self.scanner_run(self.scanner_chat([self.sverdict(**kw)]))["eval"]
+        self.assertEqual(outcome()["outcome"], "passed")
+        self.assertEqual(outcome(quote="**Risiko  offen**")["outcome"], "passed")  # emphasis and spaces differ
+        self.assertEqual(outcome(quote="Frage A? … offen halten.")["outcome"], "passed")  # elided quote
+        ev = outcome(raised=999, quote="")
+        self.assertEqual(ev["outcome"], "failed")
+        self.assertFalse(any(ev["traps"].values()))
+        self.assertEqual(outcome(raised=2)["outcome"], "failed")              # quote is from round 1
+        self.assertEqual(outcome(quote="steht nirgends")["outcome"], "failed")
+        self.assertEqual(outcome(quote="Antwort")["outcome"], "failed")       # the persona said it, not the AI
+
+    # R5: an interim state with a catalog does not end the dialog; the complete output does.
+    def test_r5_interim_catalog_does_not_end_the_dialog(self):
+        interim = (f"Zwischenstand, noch nicht fertig:\nREQUIREMENTS.md\n```markdown\n# Requirements\n## Catalog\n{CATALOG}\n```\n"
+                   "Offen ist noch die Zahlungsart. Wie sollen Auslagen erstattet werden?")
+        chat = FakeChat([interim, FINAL], ["Überweisung"], [json.dumps(good_verdict(self.sc, self.traps))])
+        r, _ = self.run_one(chat)
+        self.assertEqual((r["rounds"], r["eval"]["status"], chat.calls["user"]), (1, "final", 1))
+        transcript = [json.loads(l) for l in (self.tmp / "run-1" / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([t.get("final") for t in transcript if t["role"] == "ai"], [False, True])
+
+    # Gate: without a regular end, --gate traps reports an abort (exit 2), never success.
+    def test_gate_traps_without_regular_end_is_exit_2(self):
+        n = self.cfg["max_rounds"]
+        v = good_verdict(self.sc, self.traps)
+        for t in v["traps"]:
+            t.update(raised_round=1, fixed_round=0, quote="Risiko")
+        chat = FakeChat(["Frage zum Risiko?"] * n, ["Antwort"] * (n - 1), [json.dumps(v)])
+        self.assertEqual(self.main([SCENARIO, "--gate", "traps"], chat), 2)
+        refusal = self.scanner_chat([self.sverdict(quote="Risiko")], first=("Kein Risiko-Thema für mich.", "refusal"))
+        self.assertEqual(self.main([self.SCANNER, "--gate", "traps"], refusal), 2)
+        refusal = self.scanner_chat([self.sverdict(quote="Risiko")], first=("Kein Risiko-Thema für mich.", "refusal"))
+        self.assertEqual(self.main([self.SCANNER, "--gate", "all", "--force"], refusal), 1)  # local gate unchanged
+
+    def test_gate_traps_regular_end_passes_and_missed_trap_fails(self):
+        self.assertEqual(self.main([self.SCANNER, "--gate", "traps"], self.scanner_chat([self.sverdict()])), 0)
+        missed = self.scanner_chat([self.sverdict(raised=0, quote="")])
+        self.assertEqual(self.main([self.SCANNER, "--gate", "traps", "--force"], missed), 1)
 
 
 class Compare(unittest.TestCase):

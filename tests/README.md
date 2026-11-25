@@ -5,7 +5,7 @@ Diese Anleitung richtet die Tests auf Ihrem Rechner ein. Sie brauchen dafür kei
 ## Lokal und CI
 
 - **Lokal** vergleichen Sie mehrere Läufe: verschiedene Anbieter und Modelle, über eine Coding-Agent-CLI mit Ihrem Abo. Die Ergebnisse bleiben auf Ihrem Rechner (`tests/runs/`, nicht eingecheckt).
-- **CI** (GitHub Actions) ist nur das finale Quality Gate. Es läuft über die API und speichert keine Ergebnisse im Repository. Der bezahlte Lauf dort blockiert nur bei technischen Fehlern, Abbrüchen und verpassten Fallen (`--gate traps`). Die Urteile des Richters zu den Kriterien stehen im Bericht, entscheiden aber nicht, denn ein einzelner Lauf hat keine Mehrheit. Ob die Qualität stimmt, zeigen die lokalen Läufe mit `--runs 3`.
+- **CI** (GitHub Actions) ist nur das finale Quality Gate. Es läuft über die API und speichert keine Ergebnisse im Repository. Der bezahlte Lauf dort blockiert nur bei technischen Fehlern, Abbrüchen, Läufen ohne regulären Abschluss und verpassten Fallen (`--gate traps`). Die Urteile des Richters zu den Kriterien stehen im Bericht, entscheiden aber nicht, denn ein einzelner Lauf hat keine Mehrheit. Ob die Qualität stimmt, zeigen die lokalen Läufe mit `--runs 3`.
 
 ## Einrichtung
 
@@ -97,8 +97,8 @@ Eigene CLI: ein Profil in `tests/config.json` unter `cli.profiles` anlegen (Scha
 ## Kosten und Grenzen
 
 - **CLI (Abo):** keine API-Kosten, keine USD-Grenze. Runden- und Zeitgrenze gelten. Der Bericht zeigt Tokens, Sekunden und den API-Gegenwert, soweit ein Preis bekannt ist.
-- **API:** harte Grenzen in `tests/config.json` (`limits_usd`, `max_seconds_per_run`). Das Kassenbuch `tests/.budget-ledger.json` (nicht eingecheckt) zählt die Ausgaben aller lokalen Starts zusammen. Grenzen erhöhen oder das Kassenbuch löschen nur auf Wort des Menschen.
-- Ein unveränderter Lauf wird nicht wiederholt (`--force` erzwingt ihn).
+- **API:** harte Grenzen in `tests/config.json` (`limits_usd`, `max_seconds_per_run`). Das Kassenbuch `tests/.budget-ledger.json` (nicht eingecheckt) zählt die Ausgaben aller lokalen Starts zusammen. Bricht ein Aufruf nach dem Senden ab, bleibt sein Höchstbetrag gebucht (als `reserved` markiert). Grenzen erhöhen oder das Kassenbuch löschen nur auf Wort des Menschen.
+- Ein unveränderter Lauf mit gleicher Laufzahl wird nicht wiederholt (`--force` erzwingt ihn); ein Einzellauf ersetzt nie `--runs 3`.
 
 ## Befunde
 

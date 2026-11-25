@@ -2,7 +2,9 @@
 
 Worst case of one call: every input byte is one uncached token written to the cache, plus the
 full max_tokens as output. A token is never shorter than one byte, so this is an upper bound,
-not an estimate. Unpaid access (local CLI with subscription) books tokens and time but has no
+not an estimate. If a call raises after guard() (e.g. the connection breaks after the provider
+accepted the request), its real usage is unknown: settle_reserved() books that worst case as
+"reserved", so it still counts against the limits and the local ledger. Unpaid access (local CLI with subscription) books tokens and time but has no
 USD limit; its cost is shown as API equivalent where a price is known.
 """
 import time
@@ -24,6 +26,9 @@ class Budget:
         self.run = 0.0
         self.by_role = {}
         self.run_roles = {}
+        self.reserved = 0.0     # worst cases booked for calls that raised (usage unknown), this start
+        self.run_reserved = 0.0  # the same, this run
+        self.pending = 0.0      # worst case of the call guarded last and not yet booked
         self.started = time.monotonic()
 
     def this_start(self):
@@ -31,7 +36,9 @@ class Budget:
 
     def start_run(self):
         self.run = 0.0
+        self.run_reserved = 0.0
         self.run_roles = {}
+        self.pending = 0.0
         self.started = time.monotonic()
 
     def elapsed(self):
@@ -70,8 +77,10 @@ class Budget:
             raise BudgetExceeded(f"Lauf-Grenze {self.per_run} USD: bisher {self.run:.3f}, nächster Aufruf bis {worst:.3f}")
         if self.total + worst > self.per_test:
             raise BudgetExceeded(f"Gesamtgrenze {self.per_test} USD: bisher {self.total:.3f}, nächster Aufruf bis {worst:.3f}")
+        self.pending = worst
 
     def book(self, role, model, usage):
+        self.pending = 0.0
         c = self.cost(model, usage)
         self.run += c
         self.total += c
@@ -82,6 +91,15 @@ class Budget:
             for k in ("input", "output", "cache_write", "cache_read", "reasoning", "seconds"):
                 r[k] += usage.get(k, 0)
             r["usd"] += c
+        return c
+
+    def settle_reserved(self):
+        """After a call that raised: book its worst case from guard() as "reserved". Returns the amount (0 if none)."""
+        c, self.pending = self.pending, 0.0
+        self.run += c
+        self.total += c
+        self.reserved += c
+        self.run_reserved += c
         return c
 
 
