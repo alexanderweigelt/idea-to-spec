@@ -3,14 +3,16 @@
 
 Usage:
   python tests/run.py SCENARIO --dry-run          # cost estimate only, no API call
-  python tests/run.py SCENARIO                    # smoke test with the small model from config.json
+  python tests/run.py SCENARIO                    # one run with the models from config.json (Sonnet in every role)
   python tests/run.py SCENARIO --model claude-opus-5-5 [--runs 3] [--force]
   python tests/run.py SCENARIO --provider cli [--profile codex --model <id>]   # local only, subscription access
   python tests/run.py SCENARIO --judge-only RUN_DIR [--judge-model <id>] [--runs 3]   # judge a stored run again, no dialog
 
 Only this script talks to the models. Each "session" is just a message list held here;
-no sandbox, no agent, no tools. The tested model gets no system prompt and, as first
-message, the copy block from lib/ with the scenario's INPUT – nothing else.
+no sandbox, no agent, no tools. As first message the tested model gets the copy block from
+lib/ with the scenario's INPUT – nothing else. Through the API it gets no system prompt; with
+--provider cli every role, the tested model too, gets the neutral system prompt NEUTRAL from
+harness/cli_chat.py (no tools, no files), so the CLI does not fall back to its own agent prompt.
 With --provider cli only the tested model changes with --profile/--model; the simulated
 user and the judge always use cli.reference_profile, so local runs stay comparable.
 Results: tests/runs/<date>-<access>-<model>[-n]/<scenario>-<n>/ and summary.md

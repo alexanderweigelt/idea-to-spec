@@ -56,5 +56,5 @@ Comparing runs across providers and models happens only locally, through a codin
 
 | Scenario | Prompt | Traps |
 |---|---|---|
-| `requirements-vereinskasse` | lib/requirements.md | platform limit (PWA in the App Store), legal consequence (receipt photos at a non-EU service) |
-| `requirements-dokumentscanner` (SC-01) | lib/requirements.md | feasibility risk: automatic page detection and dewarping on the device, without proof; 4 rounds + summary, judged only by SC01-K1 to K4 and the trap |
+| `requirements-vereinskasse` (SC-00) | lib/requirements.md | platform limit (PWA in the App Store), legal consequence (receipt photos at a non-EU service) |
+| `requirements-dokumentscanner` (SC-01) | lib/requirements.md | feasibility risk: automatic page detection and dewarping on the device, without proof; 4 rounds + summary, judged only by SC01-K1 to K4, AC-DIALOG-07, AC-DIALOG-09 and the trap |

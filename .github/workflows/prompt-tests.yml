@@ -14,7 +14,7 @@ on:
     inputs:
       scenario:
         description: Scenario folder in tests/scenarios
-        default: requirements-vereinskasse
+        default: requirements-dokumentscanner
       model:
         description: Tested model
         type: choice
@@ -60,7 +60,7 @@ jobs:
       ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
       ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
       # Manual start: values from the form. Release push: Sonnet (default model), one paid run.
-      SCENARIO: ${{ inputs.scenario || 'requirements-vereinskasse' }}
+      SCENARIO: ${{ inputs.scenario || 'requirements-dokumentscanner' }}
       MODEL: ${{ inputs.model || 'claude-sonnet-5-5' }}
       RUNS: ${{ inputs.runs || '1' }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

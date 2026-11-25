@@ -1,4 +1,5 @@
 {
+  "_note": "SC-00: vollständiger Requirements-Dialog bis zum Endergebnis; bewertet über die AC in judge_acs, die Skriptprüfungen und die Fallen in expected.md.",
   "prompt": "lib/requirements.md",
   "input": {
     "IDEA": "Eine App für unseren Sportverein: Mitglieder fotografieren Belege für ihre Auslagen mit dem Handy und reichen sie beim Kassenwart ein.",

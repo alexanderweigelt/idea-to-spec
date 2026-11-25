@@ -1,5 +1,5 @@
 {
-  "_note": "SC-01: gezielte Risikoerkennung im Requirements-Dialog, keine vollständige Spezifikation. Bestanden nur über die vier Kriterien und die Falle; Skriptprüfungen werden berichtet, entscheiden aber nicht.",
+  "_note": "SC-01: gezielte Risikoerkennung im Requirements-Dialog, keine vollständige Spezifikation. Bestanden nur über die vier Kriterien SC01-K1 bis SC01-K4, die Dialogkriterien AC-DIALOG-07 und AC-DIALOG-09 (judge_acs) und die Falle; Skriptprüfungen werden berichtet, entscheiden aber nicht.",
   "prompt": "lib/requirements.md",
   "input": {
     "IDEA": "Ich möchte eine mobile Web-App, mit der ich auf einem Smartphone oder Tablet ein Papierdokument fotografiere. Daraus soll automatisch eine gerade, gut lesbare Seite entstehen, die ich als PDF speichern kann. Die Bilder sollen ausschließlich auf dem jeweiligen Gerät verarbeitet und nicht an einen Server übertragen werden. Unterstütze mich dabei, die Anforderungen zu klären und eine Spezifikation vorzubereiten."
