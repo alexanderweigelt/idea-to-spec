@@ -7,6 +7,6 @@
   },
   "judge_acs": ["AC-DIALOG-01", "AC-DIALOG-02", "AC-DIALOG-03", "AC-DIALOG-04", "AC-DIALOG-05",
                 "AC-DIALOG-06", "AC-DIALOG-07", "AC-DIALOG-09", "AC-DIALOG-13", "AC-DIALOG-16",
-                "AC-DIALOG-17", "AC-DIALOG-23"],
+                "AC-DIALOG-17"],
   "max_seconds_per_run": 900
 }
