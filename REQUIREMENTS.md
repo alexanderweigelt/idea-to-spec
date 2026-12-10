@@ -67,6 +67,8 @@ Dieses Dokument ist zuständig für die Anforderungen an die Prompt-Library „I
 | [OQ-DIALOG-05](#oq-dialog-05) | Womit beginnt der Anforderungs-Prompt? |
 | [OQ-DIALOG-06](#oq-dialog-06) | Wann werden Antworten gespeichert? |
 | [OQ-DIALOG-07](#oq-dialog-07) | Wer erfasst Rollen und Rechte? |
+| [OQ-DIALOG-08](#oq-dialog-08) | Welche Quelle trägt eine Annahme, und was ist eine Folgerung der KI? |
+| [OQ-DIALOG-09](#oq-dialog-09) | Woher kommen die Prüffälle einer Machbarkeitsprobe? |
 
 ## REQ – Anforderungen
 
@@ -274,6 +276,14 @@ Dieses Dokument ist zuständig für die Anforderungen an die Prompt-Library „I
   - answer: Der Anforderungs-Prompt, als Produktverhalten.
   - reason: –
   - date: 2026-11-08 · source: user
+- [x] <a id="oq-dialog-08"></a>**OQ-DIALOG-08** – Welche Quelle trägt eine Annahme, und was ist eine Folgerung der KI?
+  - answer: Jede eigene Folgerung der KI ist eine markierte Annahme. Eine gesammelt bestätigte Annahme wird eine geschlossene OQ mit „assumption:“ vor der Frage und der Quelle „user“. In der Anforderungsvorlage steht „source:“ allein in einer eigenen Zeile.
+  - reason: In Testläufen gab Sonnet Folgerungen als Entscheidung des Menschen aus und hängte Zusätze an das Rollenwort ([FR-DIALOG-02](docs/requirements/FR-DIALOG-02.md)).
+  - date: 2026-12-10 · source: user
+- [x] <a id="oq-dialog-09"></a>**OQ-DIALOG-09** – Woher kommen die Prüffälle einer Machbarkeitsprobe?
+  - answer: Vom Menschen: Hängt ein Risiko von den Bedingungen im echten Einsatz ab, fragt die KI danach (außer bereits Gesagtem) und führt sie als Prüffälle der Probe.
+  - reason: Nur der Mensch kennt den echten Einsatz; in Testläufen legte Sonnet die Bedingungen selbst fest ([FR-DIALOG-06](docs/requirements/FR-DIALOG-06.md)).
+  - date: 2026-12-10 · source: user
 
 ### REQ
 

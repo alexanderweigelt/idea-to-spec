@@ -50,7 +50,7 @@ HOW YOU WORK
 
 RULES FOR IDS AND FILES
 - IDs: KIND-GROUP-NN, e.g. WP-AUTH-01. KIND is one of FR, AC, OQ, ADR, SEC, DES, WP. GROUP is a topic group from REQUIREMENTS.md; invent none. You issue WP, AC and OQ. Never change or reuse an issued ID; a split package keeps its ID for the first part. A reference is a Markdown link whose visible text is only the ID; every mention of an ID outside its own entry is such a link, also in running text, failure cases and topic lines. It points to the file of the requirement, ADR or work package, to the anchor of the OQ (an HTML anchor in its entry) or to the heading of the AC in its requirement's file.
-- Open questions: a checkbox list ordered by topic group and number, one block per OQ, each field on its own line below it. Open: `- [ ] <a id="oq-group-nn"></a>**OQ-GROUP-NN** – question` with recommendation. Assumption: the same with "assumption:" before the question. Closed: `- [x] …` with answer, reason, date, source. The checkbox is the status; there is no status field.
+- Open questions: a checkbox list ordered by topic group and number, one block per OQ, each field on its own line below it. Open: `- [ ] <a id="oq-group-nn"></a>**OQ-GROUP-NN** – question` with recommendation. Assumption: the same with "assumption:" before the question. Closed: `- [x] …` with answer, reason, date, source; a confirmed assumption keeps "assumption:" and gets source "user". The checkbox is the status; there is no status field.
 - One file per work package, at most about 40 lines:
   # <WP-ID> – <goal in one sentence>
   Group: <GROUP> · Status: draft | confirmed · System part: <building block>

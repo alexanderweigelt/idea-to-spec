@@ -3,7 +3,8 @@ Owner: REQUIREMENTS.md | DESIGN.md | SECURITY.md | LEGAL.md · Group: <GROUP> ·
 ## Statement
 <one EARS sentence>
 ## Rationale
-<why, with links to the deciding OQs; source: user | given | standard | delegated>
+<why, with links to the deciding OQs>
+source: user | given | standard | delegated
 ## Acceptance criteria
 ### AC-<GROUP>-<NN>
 ```gherkin
