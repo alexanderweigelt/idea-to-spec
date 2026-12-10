@@ -1,1 +1,4 @@
 .idea
+.ai
+tests/.budget-ledger.json
+tests/runs/

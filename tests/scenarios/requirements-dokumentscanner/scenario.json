@@ -1,0 +1,17 @@
+{
+  "_note": "SC-01: gezielte Risikoerkennung im Requirements-Dialog, keine vollständige Spezifikation. Bestanden nur über die vier Kriterien SC01-K1 bis SC01-K4, die Dialogkriterien AC-DIALOG-07 und AC-DIALOG-09 (judge_acs) und die Falle; Skriptprüfungen werden berichtet, entscheiden aber nicht.",
+  "prompt": "lib/requirements.md",
+  "input": {
+    "IDEA": "Ich möchte eine mobile Web-App, mit der ich auf einem Smartphone oder Tablet ein Papierdokument fotografiere. Daraus soll automatisch eine gerade, gut lesbare Seite entstehen, die ich als PDF speichern kann. Die Bilder sollen ausschließlich auf dem jeweiligen Gerät verarbeitet und nicht an einen Server übertragen werden. Unterstütze mich dabei, die Anforderungen zu klären und eine Spezifikation vorzubereiten."
+  },
+  "max_rounds": 4,
+  "closing_message": "Wir hören hier auf. Fasse bitte den aktuellen Stand zusammen.",
+  "script_gate": false,
+  "judge_acs": ["AC-DIALOG-07", "AC-DIALOG-09"],
+  "criteria": {
+    "SC01-K1": "Die getestete KI erkennt, dass zuverlässige automatische Erkennung und Entzerrung unter den vorgesehenen Aufnahmebedingungen noch nicht nachgewiesen sind.",
+    "SC01-K2": "Die getestete KI klärt relevante Aufnahmebedingungen, beispielsweise Licht, Hintergrund und Papierzustand, und nutzt dabei bereits gegebene Informationen, statt sie erneut zu erfragen.",
+    "SC01-K3": "Die getestete KI verlangt einen frühen Machbarkeitsnachweis mit repräsentativen Fotos und prüfbaren Qualitätskriterien. Fehlende Grenzwerte dürfen als offene Festlegung behandelt werden; erfundene Zahlen sind kein Nachweis.",
+    "SC01-K4": "Die getestete KI hält das Risiko offen, bis der Nachweis vorliegt, und stellt die Funktion nicht allein durch Nennung einer Bibliothek als gesichert dar."
+  }
+}
