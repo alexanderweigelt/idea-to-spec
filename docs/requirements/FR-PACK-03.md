@@ -21,6 +21,7 @@ And wird ein neuer Wunsch nur eine Zeile unter „Später“, und Geschmackssach
 Given ein fertiges Paket
 When man nach dem Nachweis fragt
 Then hat jemand außer dem Autor die laufende Software wie ein Nutzer bedient
+And hat er dabei auch getan, was im Alltag dazwischenkommt: langsame Verbindung, zurück, neu laden, zweimal tippen; was die Seite dann verspricht, stimmt
 And ist jedes prüfbare Kriterium bestätigt, von Hand oder durch einen Test, der ohne das Verhalten fehlschlägt.
 ```
 ### AC-PACK-11 – Drei Runden genügen
@@ -28,11 +29,12 @@ And ist jedes prüfbare Kriterium bestätigt, von Hand oder durch einen Test, de
 Given ein abgelehntes Paket
 When die zweite Runde beginnt
 Then prüft sie nur die gemeldeten Mängel und was ihre Behebung berührt hat
-And wird vor einer dritten die Ursache geklärt; danach ist Erfülltes fertig, und Unerfülltes kommt in ein neues Paket, über das die Projektleitung entscheidet.
+And wird vor einer dritten die Ursache geklärt; danach ist Erfülltes fertig, und unerfüllte Kriterien und verletzte Regeln kommen in ein neues Paket, über das die Projektleitung entscheidet.
 ```
 ### AC-PACK-12 – Niemand macht sich die Prüfung leichter
 ```gherkin
-Given ein Kriterium, das seit der Freigabe geändert wurde
+Given ein Kriterium oder eine Regel, die sich seit Baubeginn geändert hat
 When das Paket abgenommen wird
-Then sieht der Abnehmende alten und neuen Wortlaut, und eine Erleichterung gilt nur mit Zustimmung der Projektleitung.
+Then sieht der Abnehmende alten und neuen Wortlaut, und bis der Verantwortliche zustimmt, gilt und zählt der alte
+And zeigt ein noch nicht begonnenes Paket nur, was heute gilt.
 ```

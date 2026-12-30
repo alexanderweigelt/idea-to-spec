@@ -2,7 +2,7 @@
 
 - Topic: Ausleihe
 - Source: delegated
-- Approved: project-lead (seal uaoftk)
+- Approved: project-lead (seal hjqhxg)
 
 ## Statement
 
@@ -11,6 +11,16 @@ Wenn ein Mitglied eine eigene Reservierung vor dem Öffnungstag zurücknimmt, mu
 ## Why
 
 Sonst bleibt ein Gegenstand liegen, den andere brauchen.
+
+## Cases
+
+- Joins later: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Leaves early: cannot happen – wer nicht mehr Mitglied ist, meldet sich nicht mehr an
+- Comes back: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Two at once: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Interrupted or repeated: [Leer, geklappt, schiefgegangen (UI-STATE-01)](../../DESIGN.md#ui-state-01--leer-geklappt-schiefgegangen)
+- Corrected later: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Unusual day or amount: cannot happen – zurücknehmen geht an jedem Tag davor
 
 ## Acceptance criteria
 

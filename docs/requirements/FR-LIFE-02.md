@@ -14,6 +14,8 @@ source: delegated
 Given ein Kriterium oder eine Bauregel, die nach der Abnahme geändert wurde
 When das Prüfskript läuft
 Then nennt es den alten und neuen Wortlaut als offen, bis ein neues Paket ihn umsetzt; das fertige wird nicht wieder geöffnet
+And zählt als gebaut nur, was ein Baupaket mit vereinbartem Wortlaut geliefert hat, nicht ein Versuch und nicht ein Vorschlag
+And fragt es nach, wenn sich nur die Aussage geändert hat und kein Kriterium
 And übernimmt ein noch nicht fertiges Paket die neue Fassung, ohne dass sie als Mangel zählt.
 ```
 ### AC-LIFE-06 – Ein Mensch oder Agent beurteilt den Sinn

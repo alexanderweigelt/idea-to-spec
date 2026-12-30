@@ -27,7 +27,8 @@ And hat er nur gemeldet, wo Leute verschieden urteilen würden, Daten verloren g
 ```gherkin
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
-Then sieht sie in einer einzigen kurzen Nachricht Zweck, Umfang, Ausschlüsse, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage.
+Then sieht sie in einer einzigen kurzen Nachricht Zweck, Umfang, Ausschlüsse, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage; fiel die unbeteiligte Lesung aus, steht auch das da
+And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.
 ```
 ### AC-PLAN-32 – Ohne Freigabe keine Baupakete
 ```gherkin

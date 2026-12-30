@@ -14,16 +14,16 @@ You work for a developer and a tester who know nothing but the package. How to c
 3. **Write each package** from docs/templates/WORK_PACKAGE.md into docs/packages. Under "Criteria" write only `### <ID>`; the script inserts the wording and all rules that apply. If a rule fits several packages badly, its subject narrows "Applies to". Each criterion goes into the package after which it is fully met for the first time. Do not describe how to build.
 4. **Say what is still missing.** Everything a reader of criteria and rules would expect but this package does not deliver, with the package that does. A rule applies to all this package builds, even if its own criterion comes later. Only what is named under "Exceptions" with a reason does not apply.
 5. **Can it really be done?** For each package, using only what is finished before it: can it be built, and can every criterion be checked with available devices, data and access? What nobody can check here goes under "Unchecked" and into a clarifying package that says what is missing, who checks it and when it is passed.
-6. **Look once at the whole cut.** Merge what you would try out in one go or what has no visible benefit alone. Separate two things only if each is useful by itself and not tried in one go. Then stop improving.
+6. **Look once at the whole cut.** Merge what you would try out in one go or what has no visible benefit alone. Separate only what is useful by itself. Then stop improving.
 7. **If there are several packages,** the last one has the kind `stage`: somebody uninvolved tries all flows from start to end, together with what was built before.
 
 **Special packages**
 
-- **Changed criterion or rule:** a new package. Never touch a finished one. For a rule, name it under "Renews" and describe in "Check" how to see that all places are renewed.
+- **Changed criterion or rule:** an unfinished package takes it over by itself, a finished one needs a new package. For a rule, name it under "Renews" and describe in "Check" how to see that all places are renewed.
 - **Removal:** kind `remove`. It says in a checkable way what disappears, what stays, and what happens to the data as the project lead decided.
 - **Open question** only a trial or a certain person can answer: kind `clarify`. If the answer decides which packages follow, its goal says that these are created with this skill afterwards.
 - **Wish across several topics:** its packages are released only together; say so in their goals.
-- **Held or wrongly cut:** read "Held because". Cut anew without changing a criterion. If a promise or solution does not hold, the subject changes it first. Then set it to `ready`.
+- **Held or wrongly cut:** read "Held because". If the plan does not hold, its subject changes it first; work then goes on where it was held. Wrongly cut: cut anew without changing a criterion, `ready`, round 0.
 
 **Check.** Run the script until nothing is left to fix and every open point has a package. Read only the first package whole, as the developer, then as the tester: what would you have to ask? Is a rule superfluous, or one of those "not inserted" missing? Solve it at its source. In the others read only your own lines.
 

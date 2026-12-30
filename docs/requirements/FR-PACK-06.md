@@ -14,7 +14,7 @@ source: user, delegated (Grenzen)
 Given ein Agent oder Mensch mit einer Aufgabe
 When er die AGENTS.md im Hauptordner liest
 Then weiß er, welche Dokumente er dafür braucht und welche nicht
-And wiederholt sie keine Regel, die dort steht.
+And wiederholt sie keine Regel, die dort steht, und keinen Stand, der mit dem nächsten Paket veraltet, etwa „noch ist nichts gebaut“.
 ```
 ### AC-PACK-21 – Der Ablauf steht fest
 ```gherkin
