@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds the spec structure to a project. Never overwrites anything, so it can run again.
+// Adds the spec structure to a project. Overwrites nothing but the check script, which belongs to the skills, so it can run again.
 // Usage: node setup.mjs <project folder> [de|en]
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -20,7 +20,7 @@ const copy = (from) => {
     if (entry.isDirectory()) { copy(path); continue; }
     const name = relative(source, path);
     const target = join(root, name);
-    if (existsSync(target)) { console.log(`kept   ${name}`); continue; }
+    if (existsSync(target) && name !== join('scripts', 'spec-check.mjs')) { console.log(`kept   ${name}`); continue; }
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(path, target);
     console.log(`added  ${name}`);

@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
 Die Skills müssen immer nur die nächste Etappe planen, das ist der kleinste Teil, den jemand sinnvoll nutzen kann, und dürfen die folgende erst beginnen, wenn alle Pakete der laufenden abgeschlossen sind, auch die Prüfungen durch Menschen.
 ## Rationale
-Wer alles vorab plante, kam nie zum Bauen. Eine Etappe hat höchstens 5 Umsetzungspakete (Startwert). Braucht sie mehr, ist sie zu groß, und ein Teil wandert in eine spätere. Eine Etappe ist keine Bündelung von Paketen: Diese werden weiter einzeln nacheinander gelöst und abgenommen.
+Wer alles vorab plante, kam nie zum Bauen. Eine Etappe hat etwa 5 Umsetzungspakete, ab 6 offenen folgt ein Hinweis (Startwerte), damit ein Agent noch teilen kann. Eine Etappe ist keine Bündelung von Paketen: Diese werden weiter einzeln nacheinander gelöst und abgenommen.
 source: delegated
 ## Acceptance criteria
 ### AC-FLOW-16
@@ -23,6 +23,12 @@ Then beschreibt es nur, was diese Etappe braucht.
 Given eine Etappe mit offenen Paketen
 When jemand die nächste planen will
 Then nennt der Skill die offenen Pakete und beginnt sie nicht.
+```
+### AC-FLOW-19
+```gherkin
+Given eine Etappe mit mehr als 8 offenen Umsetzungspaketen
+When das Prüfskript läuft
+Then meldet es einen Fehler mit Ausweg: zusammenlegen oder in der gemeinsamen Prüfung Umfang nach „Later“ verschieben.
 ```
 ## Failure cases in real use
 - Entscheidung würde eine spätere Etappe verbauen → [FR-DIALOG-05](FR-DIALOG-05.md)

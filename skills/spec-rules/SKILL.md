@@ -9,12 +9,12 @@ Needs: `docs/work-packages/`. Uses: `ARCHITECTURE.md`, `CONTRIBUTING.md`, build 
 
 ## Start
 
-Run `node scripts/spec-check.mjs`. If there are no packages, name `spec-packages` and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop; if `OUTDATED`, resolve that first. Read the overview documents of all disciplines; what they settle holds.
+Run `node scripts/spec-check.mjs`. If there are no packages, name `spec-packages` and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop; if `OUTDATED`, resolve that first. Read the overview documents of all disciplines.
 
 ## Write
 
 1. Start from `assets/AGENTS.md` in this skill's folder. English, whatever the project language is.
-2. Branches, merging and acceptance: take them from the repository. Ask only for what is missing, at most 3 questions, each with 2–4 numbered options and a marked recommendation. When agents work autonomously, another agent than the author may accept. If the project is delegated, choose: one branch and pull request per package, accepted by another agent.
+2. Branches, merging and acceptance: take them from the repository. Ask only for what is missing, at most 3 questions, each with 2–4 numbered options and a marked recommendation. When agents work autonomously, another agent than the author may accept; a fresh session counts. If the project is delegated, choose: one branch and pull request per package, accepted by another agent.
 3. Commands: only those that exist in the build files or `ARCHITECTURE.md`. For a missing one write `not defined yet, the first package adds it here`. Never invent one.
 4. Add a rule only if an agent would go wrong without it and no script or linter checks it. A damage that happened once is no reason for a rule, a repeated one is.
 5. Link documents instead of repeating them, including security rules. Each rule has one place.
@@ -23,8 +23,8 @@ Run `node scripts/spec-check.mjs`. If there are no packages, name `spec-packages
 
 ## Tidy up existing files
 
-List what to merge, replace or delete, with the reason in a few words, and change it after the human agrees. If the project is delegated, change it and report. At a limit, replace a rule instead of adding one or shorten the documents. Never raise a limit or suggest it.
+List what to merge, replace or delete and why, and change it after the human agrees. If the project is delegated, change it and report. At a limit, replace a rule instead of adding one; if other documents are too long, that is for `spec-review`. Never raise a limit or suggest it.
 
 ## End
 
-Run the script: at most 4 KB per file and 12 KB together. Read the root file as an agent without prior knowledge: is it clear what to read for one package, and what not? Planning ends here. Say which package to build first.
+Run the script: at most 4 KB per file and 12 KB together. Is it clear to an agent without prior knowledge what to read for one package? Say which package to build first.

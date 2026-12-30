@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
 Wenn beim Scheitern der Gegenmaßnahme zum größten Risiko in der laufenden Etappe nichts bliebe, das den vereinbarten Nutzen bringt, muss ein Versuch unter echten Bedingungen sie belegen, bevor irgendetwas weiter geplant oder gebaut wird, sonst wird weitergeplant.
 ## Rationale
-Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Dass nur ein technischer Weg scheitert, ist kein Grund zum Halt; ein anderes Ziel zählt nicht als Rest und braucht eine neue Entscheidung. Den Versuch macht ein umsetzender Agent oder ein Mensch, auch mit Wegwerfcode. Die Halteregel ist delegated. Andere Fragen, die nur ein Versuch klärt, werden Klärungspakete ohne Halt; alle übrigen werden entschieden, angenommen oder nach „Later“ verschoben.
+Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Dass nur ein technischer Weg scheitert, ist kein Grund zum Halt; ein anderes Ziel zählt nicht als Rest und braucht eine neue Entscheidung. Den Versuch macht ein umsetzender Agent, auch mit Wegwerfcode, oder ein Mensch, nachdem ein Agent alles vorbereitet hat. Die Halteregel ist delegated. Andere Fragen, die nur ein Versuch klärt, werden Klärungspakete ohne Halt, alle übrigen nicht.
 source: user
 ## Acceptance criteria
 ### AC-WP-13
@@ -52,9 +52,7 @@ Then fragt er sofort, auch bei „entscheide selbst“, ob dieser Rest dem Mensc
 ```gherkin
 Given ein Versuch, den nur ein Mensch machen kann
 When das Prüfskript läuft
-Then zeigt es ihn mit seiner Aufgabe als „wartet auf einen Menschen“ und nicht als bereit.
+Then zeigt es ihn als „wartet auf einen Menschen“, mit Aufgabe und dem Hinweis auf die Vorbereitung durch Agenten.
 ```
-## Failure cases in real use
-- Problem ist dokumentiert, Gegenmaßnahme aber nie erprobt → [AC-WP-23](#ac-wp-23)
 ## References
 [FR-DIALOG-06](FR-DIALOG-06.md), [FR-FLOW-08](FR-FLOW-08.md), [FR-WP-06](FR-WP-06.md)

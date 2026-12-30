@@ -19,7 +19,7 @@ source: user
 ```gherkin
 Given ein Skill, dem etwas in einem fremden Fach auffällt
 When er es festhält
-Then trägt er im fremden Dokument nur eine offene Frage mit Empfehlung ein und ändert dessen Inhalt nicht.
+Then trägt er dort nur eine offene Frage mit Empfehlung ein; Fehler des Prüfskripts in fremden Dokumenten behebt die gemeinsame Prüfung.
 ```
 ### AC-FLOW-13
 ```gherkin

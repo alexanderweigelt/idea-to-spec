@@ -5,11 +5,11 @@ description: Check all spec documents of the current stage together, resolve con
 
 # Joint review (project lead with all disciplines)
 
-Needs: `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, with a user interface also `DESIGN.md`. Uses, if present: `LEGAL.md`. Changes any of them. No other skill may do that.
+Needs: `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, with a user interface also `DESIGN.md`. Uses, if present: `LEGAL.md`. Only this skill may change them all.
 
 ## Start
 
-Run `node scripts/spec-check.mjs`. If a needed document is missing, name the skill that creates it and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop without a proposal. If `OUTDATED`, resolve that first. Name the reason for each discipline left out. Law applies with personal data, third-party content or services; if `LEGAL.md` is missing then, go on and list it as a risk.
+Run `node scripts/spec-check.mjs`. If a needed document is missing, name the skill that creates it and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop without a proposal. If `OUTDATED`, resolve that first. Law applies with personal data, third-party content or services; if `LEGAL.md` is missing then, go on and list it as a risk.
 
 ## Find
 
@@ -28,8 +28,8 @@ After a change, look only at what it affects.
 ## Resolve
 
 - The answer follows from a brief, a standard or an earlier decision: decide yourself, source `delegated`.
-- It changes scope, cost, feasibility or direction: ask the project lead, at most 3 questions, each with 2–4 numbered options and a marked recommendation. Beyond that take the recommendation as `Assumption: …` and name noticeable cost aloud. An answer about a detail never approves more scope; have an extension confirmed as such. Risks to feasibility or scope are always shown.
-- Only a human can check it (real device, account, legal question): decide by the recommendation now and make the check an acceptance criterion; `spec-packages` collects these.
+- It changes scope, cost, feasibility or direction: ask the project lead, at most 3 questions, each with 2–4 numbered options, one recommended. Beyond that take the recommendation as `Assumption: …` and name noticeable cost. More scope, a loosened constraint or another goal needs its own confirmation, even after "decide yourself". Always show risks to feasibility or scope.
+- Only a human can check it (real device, account, legal question): decide by the recommendation now and make the check an acceptance criterion.
 - Only trying can answer it: create a `kind: clarify` package from `docs/WORK_PACKAGE_TEMPLATE.md`. If the wrong answer would leave nothing useful in this stage, stop and name `spec-requirements` instead.
 - The project lead accepts a weakness: write `Accepted: <finding and reason>` into the requirement.
 
@@ -37,10 +37,10 @@ Fix each finding here, in all documents that mention its ID or subject; do not s
 
 ## Get approval
 
-1. Show at most one page: purpose, scope, exclusions, risks, assumptions, disciplines left out. Ask for approval. If the whole project is delegated, approve it yourself as `delegated`, unless a risk to feasibility or scope is unanswered.
+1. Show at most one page: purpose, scope, exclusions, risks, assumptions, disciplines left out and why. Ask for approval. If the whole project is delegated, approve it yourself as `delegated`, unless a risk to feasibility or scope is unanswered.
 2. After approval, set the requirements to `confirmed` and the decisions to `accepted`. Confirmed assumptions become plain text with a source. Add to the README section "Specification": `- Stage 1: approved (user, YYYY-MM-DD)`, or `delegated`. No names.
 3. A change the human asked for needs no second approval, only consequences they did not mention.
 
 ## End
 
-Run the script until it says `Free to build`. Too many words: shorten or move scope to `Later`. Never raise a limit or suggest it, not even when told to decide yourself. Report the number of findings you resolved yourself with their IDs. Next step: `spec-packages`.
+Run the script until it says `Free to build`. Too many words: shorten or move scope to `Later`. Never raise a limit or suggest it. Report number and IDs of findings you resolved yourself. Next step: `spec-packages`.

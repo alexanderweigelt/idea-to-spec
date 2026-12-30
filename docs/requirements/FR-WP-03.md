@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
 Jedes Umsetzungspaket muss genau eine neue Sache liefern, die ein Mensch danach in der einfachsten geeigneten Umgebung ausprobieren kann, mit allem, was sie braucht, einschließlich ihrer Tests.
 ## Rationale
-Teilen nach Zahlen erzeugte Pakete von rund 35 Zeilen Code; in einem anderen Projekt umfasste ein Paket fast das ganze Feature. Den Zuschnitt verantwortet der Agent, denn viele Pakete kann kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete, ihr Ergebnis ist eine Antwort.
+Teilen nach Zahlen erzeugte Pakete von rund 35 Zeilen Code. Den Zuschnitt verantwortet der Agent, denn viele Pakete kann kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete, ihr Ergebnis ist eine Antwort.
 source: delegated
 ## Acceptance criteria
 ### AC-WP-10
@@ -20,9 +20,9 @@ Then ist es in das Paket aufgegangen, das es braucht.
 ```
 ### AC-WP-12
 ```gherkin
-Given ein Paket mit zwei Dingen, die sich unabhängig voneinander ausprobieren und nutzen lassen
+Given zwei Dinge
 When die Pakete fertig geschnitten sind
-Then ist es geteilt.
+Then stehen sie nur dann in zwei Paketen, wenn jedes für sich einen Nutzen bringt und man sie nicht in einem Zug ausprobiert.
 ```
 ### AC-WP-19
 ```gherkin
@@ -36,9 +36,5 @@ Given fertig geschnittene Pakete
 When der Skill dem Menschen berichtet
 Then nennt er nur Anzahl, Reihenfolge in Kurzform und das erste Paket und verlangt keine Bestätigung des Zuschnitts.
 ```
-## Failure cases in real use
-- Paket nur für eine Schicht, Einstellung oder Messung → [AC-WP-11](#ac-wp-11)
-- Paket umfasst fast das ganze Feature → [AC-WP-12](#ac-wp-12)
-- falscher Zuschnitt fällt erst beim Bauen auf → [AC-RULES-09](FR-RULES-01.md#ac-rules-09)
 ## References
 [FR-RULES-01](FR-RULES-01.md), [FR-WP-02](FR-WP-02.md)

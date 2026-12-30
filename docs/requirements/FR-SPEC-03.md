@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
 Wenn sich nach der Freigabe etwas ändert, muss nur das Betroffene geändert, erneut geprüft und freigegeben werden.
 ## Rationale
-Ändern ist der Normalfall. Ein Auftrag zur Änderung gilt als Freigabe genau dieser Änderung (delegated). Ob sich Satz oder Kriterien seit dem Abschluss geändert haben, liest das Skript aus Git. Früher machte jede Änderung die ganze Freigabe ungültig und öffnete fertige Pakete.
+Ändern ist der Normalfall. Ein Auftrag zur Änderung gilt als Freigabe genau dieser Änderung (delegated). Das Skript vergleicht mit Git; ein geänderter Satz gilt für alle Kriterien der Anforderung.
 source: user
 ## Acceptance criteria
 ### AC-SPEC-06
@@ -32,9 +32,9 @@ Then legt sie diese Folgen vor und behandelt sie nicht als freigegeben.
 ```
 ### AC-SPEC-33
 ```gherkin
-Given eine Anforderung, deren Satz oder Kriterien nach dem Abschluss ihrer Pakete geändert wurden
+Given ein Kriterium, das selbst oder dessen Anforderungssatz nach dem Abschluss seiner Pakete geändert wurde
 When das Prüfskript läuft
-Then führt es sie als „ohne Paket“, bis ein neues Paket sie nennt, oder sagt, dass es das ohne vollständige Git-Geschichte nicht prüfen kann.
+Then führt es nur dieses Kriterium als „ohne Paket“, bis ein neues Paket es nennt, oder sagt, dass es das ohne vollständige Git-Geschichte nicht prüfen kann.
 ```
 ## References
 [FR-REQ-02](FR-REQ-02.md), [FR-SPEC-02](FR-SPEC-02.md)

@@ -28,13 +28,13 @@ Then erfindet er keinen, sondern benennt die Lücke.
 ```gherkin
 Given ein Paket nach zwei Review-Runden ohne Abnahme
 When ein Agent in AGENTS.md nachliest
-Then fordert sie ihn auf, keine dritte Runde zu starten, sondern die Ursache zu klären.
+Then verlangt sie, statt einer dritten Runde die Ursache zu klären und im Paket festzuhalten.
 ```
 ### AC-RULES-11
 ```gherkin
-Given eine Abnahme, die Mängel offen lässt
+Given eine Abnahme, bei der jemand die laufende App wie ein Mensch bedient und gezielt Fehler gesucht hat
 When der nächste Agent das Paket liest, auch ohne Pull Request
-Then stehen dort genau die noch offenen Mängel; ein behobener ist gelöscht, und mit offenen Mängeln ist das Paket nicht „done“.
+Then stehen dort genau die offenen Mängel, und mit ihnen ist das Paket nicht „done“.
 ```
 ## References
 [FR-RULES-01](FR-RULES-01.md), [FR-WP-02](FR-WP-02.md)

@@ -30,7 +30,5 @@ Given eine Entscheidungsfrage des Anforderungs-Skills mit einem nötigen Fachbeg
 When man sie liest
 Then erklärt ein Halbsatz den Begriff.
 ```
-## Failure cases in real use
-- neues Thema taucht auf → [AC-DIALOG-19](#ac-dialog-19)
 ## References
 [FR-DIALOG-02](FR-DIALOG-02.md)

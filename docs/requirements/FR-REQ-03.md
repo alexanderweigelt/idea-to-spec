@@ -30,7 +30,5 @@ Given Vorgaben, die zusammen kaum einen Weg lassen
 When der Skill sie vorlegt
 Then zeigt er, welche einzelne Lockerung welchen Weg öffnet, und deutet keine selbst um.
 ```
-## Failure cases in real use
-- Umfang wächst über das Projekt hinaus → [FR-SPEC-10](FR-SPEC-10.md)
 ## References
 [FR-DIALOG-02](FR-DIALOG-02.md), [FR-FLOW-08](FR-FLOW-08.md)

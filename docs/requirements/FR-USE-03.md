@@ -16,7 +16,7 @@ Then läuft das Prüfskript ohne Fehler.
 ```gherkin
 Given ein Projekt mit eigenem README oder eigenen Dokumenten
 When der Skill die Struktur anlegt
-Then ist der vorhandene Inhalt erhalten.
+Then ist der vorhandene Inhalt erhalten, und nur das Prüfskript wird durch das aktuelle ersetzt.
 ```
 ## References
 [FR-RULES-01](FR-RULES-01.md), [FR-SPEC-07](FR-SPEC-07.md), [FR-SPEC-09](FR-SPEC-09.md)

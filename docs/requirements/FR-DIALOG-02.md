@@ -43,7 +43,6 @@ When noch etwas offen ist
 Then setzt die KI ihre Empfehlung als markierte Annahme und nennt jede mit spürbaren Kosten sofort im Gespräch.
 ```
 ## Failure cases in real use
-- Folgerung als Entscheidung des Menschen ausgegeben → [AC-DIALOG-25](#ac-dialog-25)
 - Alarm nach der letzten Frage → [FR-DIALOG-06](FR-DIALOG-06.md)
 ## References
 [FR-DIALOG-01](FR-DIALOG-01.md), [FR-SPEC-08](FR-SPEC-08.md)

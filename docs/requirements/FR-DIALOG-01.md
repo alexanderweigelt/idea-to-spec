@@ -17,8 +17,5 @@ Given ein Ergebnisdokument
 When man jede Aussage prüft
 Then ist jede eine Entscheidung mit Quelle (user, given, standard oder delegated, nie ein Personenname), eine markierte Annahme oder eine offene Frage.
 ```
-## Failure cases in real use
-- sehr vage Idee → [AC-DIALOG-01](#ac-dialog-01)
-- Name trotz Regel in der Datei → [AC-SPEC-23](FR-SPEC-09.md#ac-spec-23)
 ## References
 [FR-DIALOG-02](FR-DIALOG-02.md)

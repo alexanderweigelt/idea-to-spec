@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: RULES · Status: draft
 ## Statement
 Ein eigener Skill muss als letzter Schritt und als einzige zuständige Stelle alle AGENTS.md des Zielprojekts anlegen und pflegen: eine im Hauptordner und je eine in Ordnern, die eigene Regeln brauchen.
 ## Rationale
-Anerkannte Mittel statt eigener Regeldokumente. AGENTS.md ist agentenneutral und englisch. Branch-, Merge- und Abnahmeregeln fragt der Skill beim Projekt ab; bei autonomer Arbeit darf auch ein anderer Agent als der Autor abnehmen.
+Anerkannte Mittel statt eigener Regeldokumente. AGENTS.md ist agentenneutral und englisch. Branch-, Merge- und Abnahmeregeln fragt der Skill beim Projekt ab; bei autonomer Arbeit darf auch ein anderer Agent als der Autor abnehmen, dafür genügt eine frische Sitzung.
 source: user
 ## Acceptance criteria
 ### AC-RULES-01
@@ -23,6 +23,12 @@ Then schlägt er vor, was zusammengelegt, ersetzt oder gestrichen wird, und änd
 Given ein Paket, das sich beim Bauen als zu klein oder zu groß erweist
 When der umsetzende Agent in AGENTS.md nachliest
 Then erlaubt sie ihm, es selbst neu zu schneiden, ohne den Menschen zu fragen.
+```
+### AC-RULES-12
+```gherkin
+Given alle Umsetzungspakete einer Etappe sind fertig
+When ein Agent in AGENTS.md nachliest
+Then steht dort die Folge: ein unbeteiligter Agent probiert einmal die ganze Funktion gegen die Kriterien aus, Lücken werden höchstens ein weiteres Paket, dann Prüfung durch Menschen, Veröffentlichung, nächste Etappe.
 ```
 ## Failure cases in real use
 - Projekt hat noch keine Arbeitspakete → [FR-USE-01](FR-USE-01.md)
