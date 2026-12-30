@@ -1,8 +1,9 @@
 # FR-USE-05 – Fertig heißt: Andere können damit arbeiten
 Owner: REQUIREMENTS.md · Group: USE · Status: draft
 ## Statement
-Ein Skill darf erst als fertig gelten, wenn mit ihm an einem echten Projekt eine Etappe entstanden ist, deren Pakete alle Kriterien aus [Zweck (FR-SCOPE-01)](FR-SCOPE-01.md) erfüllen, auch für eine spätere Änderung.
+Ein Skill darf erst als fertig gelten, wenn andere an einem echten Projekt mit seinen Ergebnissen ohne Rückfragen gearbeitet haben.
 ## Rationale
+Maßstab sind alle Kriterien des [Zwecks (FR-SCOPE-01)](FR-SCOPE-01.md), auch für eine spätere Änderung.
 Eine laufende Funktion allein genügt nicht: In den Proben lief sie, aber kein Paket wurde fertig.
 source: delegated
 ## Acceptance criteria

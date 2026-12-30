@@ -21,5 +21,11 @@ Given ein Skill, dem etwas in einem fremden Fach auffällt
 When er es festhält
 Then trägt er dort nur eine offene Frage mit Empfehlung ein; Fehler des Prüfskripts in fremden Dokumenten behebt die gemeinsame Prüfung.
 ```
+### AC-FLOW-20 – Gestaltung vor der Entscheidung sehen
+```gherkin
+Given eine festgelegte Gestaltung
+When der Design-Skill sie dem Menschen vorstellt
+Then zeigt er die wichtigste Ansicht als Wegwerfseite außerhalb des Projekts, nicht nur Text und Farbwerte.
+```
 ## Failure cases in real use
 - offene Fragen in fremden Fächern lösen Folgerunden aus → [Gemeinsame Prüfung vor den Arbeitspaketen (FR-SPEC-01)](FR-SPEC-01.md)

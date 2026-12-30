@@ -118,6 +118,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Skills nach offenem Standard](docs/requirements/FR-USE-02.md) | FR-USE-02 | draft |
 | [Fehlende Voraussetzungen werden erkannt](docs/requirements/FR-USE-01.md) | FR-USE-01 | draft |
 | [Struktur im Zielprojekt anlegen und pflegen](docs/requirements/FR-USE-03.md) | FR-USE-03 | draft |
+| [Gemeinsame Planungsregeln stehen einmal im Projekt](docs/requirements/FR-USE-06.md) | FR-USE-06 | draft |
 | [Nur nötige Regeln](docs/requirements/FR-USE-04.md) | FR-USE-04 | draft |
 
 ## Open questions

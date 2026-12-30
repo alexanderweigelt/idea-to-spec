@@ -1,8 +1,9 @@
 # FR-SCOPE-01 – Zweck
 Owner: REQUIREMENTS.md · Group: SCOPE · Status: draft
 ## Statement
-Die Skills müssen die Verantwortlichen eines Webprojekts von einem Vertrag oder einer groben Idee in Etappen zu einer Spezifikation ohne Widersprüche und zu Arbeitspaketen führen, die ein Entwickler oder KI-Agent ohne Rückfragen umsetzen und prüfen kann, und beides über die ganze Lebenszeit des Projekts änderbar halten.
+Die Skills müssen von einem Vertrag oder einer groben Idee zu Arbeitspaketen führen, die ein Entwickler oder KI-Agent ohne Rückfragen umsetzen und prüfen kann.
 ## Rationale
+Der Weg führt in Etappen über eine Spezifikation ohne Widersprüche. Sie bleibt über die ganze Lebenszeit des Projekts änderbar.
 Das oberste Ziel, an dem sich alle anderen Anforderungen messen. Frühere Projekte endeten in der Planung oder zeigten beim Bauen gravierende Probleme.
 source: user
 ## Acceptance criteria

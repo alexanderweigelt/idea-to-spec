@@ -13,3 +13,5 @@ Chosen option: "{{option}}", because {{reason}}.
 ### Consequences
 - Good, because {{…}}
 - Bad, because {{…}}
+
+No rebuild: {{only if it replaces a decision and nothing built has to change: why}}

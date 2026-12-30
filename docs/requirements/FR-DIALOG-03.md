@@ -1,7 +1,7 @@
 # FR-DIALOG-03 – Form der Fragen
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Wenn die KI fragt, muss sie zuerst die offenen Themen als kurze nummerierte Liste nennen und dann höchstens 3 Fragen je Runde stellen, die wichtigsten zuerst, jede mit 2–4 nummerierten Möglichkeiten, markierter Empfehlung und kurzer Begründung.
+Wenn die KI fragt, muss sie wenige, wichtige und leicht zu beantwortende Fragen stellen.
 ## Rationale
 Der Mensch antwortet mit einer Nummer oder eigenem Text.
 source: user

@@ -1,7 +1,7 @@
 # FR-DIALOG-06 – Alarme sofort
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Wenn ein Befund Machbarkeit oder Umfang gefährdet, muss die KI ihn dem Menschen sofort vorlegen, auch wenn die Höchstzahl an Fragen erreicht ist, und jede Erweiterung des Umfangs eigens bestätigen lassen.
+Wenn ein Befund Machbarkeit oder Umfang gefährdet, muss die KI ihn dem Menschen sofort vorlegen, auch nach der letzten erlaubten Frage.
 ## Rationale
 source: user
 ## Acceptance criteria

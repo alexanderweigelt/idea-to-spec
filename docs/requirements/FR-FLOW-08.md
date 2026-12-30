@@ -1,8 +1,9 @@
 # FR-FLOW-08 – Planen in Etappen
 Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Die Skills müssen immer nur die nächste Etappe planen, das ist der kleinste Teil, den jemand sinnvoll nutzen kann, und dürfen die folgende erst beginnen, wenn alle Pakete der laufenden abgeschlossen sind, auch die Prüfungen durch Menschen.
+Die Skills dürfen immer nur die nächste Etappe planen und die folgende erst beginnen, wenn die laufende fertig ist.
 ## Rationale
+Eine Etappe ist der kleinste Teil, den jemand sinnvoll nutzen kann. Fertig ist sie, wenn alle ihre Pakete abgeschlossen sind, auch die Prüfungen durch Menschen.
 Wer alles vorab plante, kam nie zum Bauen. Eine einzelne Änderung braucht keine neue Etappe ([Was eine Änderung mit Paketen macht (FR-SPEC-11)](FR-SPEC-11.md)). Eine Etappe hat etwa 5 Umsetzungspakete, ab 6 offenen folgt ein Hinweis (Startwerte), damit ein Agent noch teilen kann. Eine Etappe ist keine Bündelung von Paketen: Diese werden weiter einzeln nacheinander gelöst und abgenommen.
 source: delegated
 ## Acceptance criteria

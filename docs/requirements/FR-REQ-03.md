@@ -1,8 +1,9 @@
 # FR-REQ-03 – Themen der Anforderungsklärung
 Owner: REQUIREMENTS.md · Group: REQ · Status: draft
 ## Statement
-Der Anforderungs-Skill muss zuerst für das ganze Vorhaben Ziel mit zentralem Nutzen, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse und das größte Risiko klären und erst, wenn kein Versuch mehr aussteht, für die nächste Etappe Abläufe, Rollen und Rechte und Qualitätsziele, wobei eine Vorgabe vor dem Standard und der Standard vor der Frage gilt.
+Der Anforderungs-Skill muss zuerst den Rahmen des ganzen Vorhabens klären und danach die Einzelheiten der nächsten Etappe.
 ## Rationale
+Zum Rahmen gehören Ziel und zentraler Nutzen, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse und das größte Risiko. Zu den Einzelheiten gehören Abläufe, Rollen und Rechte und Qualitätsziele. Sie folgen erst, wenn kein Versuch mehr aussteht. Eine Vorgabe geht vor dem Standard, der Standard vor der Frage.
 Eine Vorgabe ist ein Lastenheft, ein Wunsch wie „kein Konto“ oder, welche Geräte der Mensch zum Prüfen hat. Scheitert ein Versuch, wären ausführliche Anforderungen umsonst. Kleine Projekte lassen weg, was nicht zutrifft.
 source: user
 ## Acceptance criteria

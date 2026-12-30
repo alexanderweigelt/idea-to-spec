@@ -1,8 +1,9 @@
 # FR-DIALOG-02 – Nur Wichtiges und begrenzt fragen, Rest als Annahme
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Die KI muss nur fragen, was weder Vorgaben noch Standards beantworten und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert, je Etappe höchstens 9 Fragen im Anforderungs-Skill und höchstens 3 in jedem weiteren, und alles andere, auch jede eigene Folgerung, als markierte Annahme setzen.
+Die KI darf nur fragen, was keine Vorgabe und kein Standard beantwortet und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert.
 ## Rationale
+Alles andere wird eine markierte Annahme, auch jede eigene Folgerung. Je Etappe stellt der Anforderungs-Skill höchstens 9 Fragen, jeder weitere höchstens 3.
 Ein simulierter Lauf stellte 100 Fragen. Die Grenzen sind Startwerte (delegated) und gelten je Skill, damit jeder sie ohne gemeinsamen Zähler einhält. Zusammen sind es höchstens 30 je Etappe.
 source: user
 ## Acceptance criteria

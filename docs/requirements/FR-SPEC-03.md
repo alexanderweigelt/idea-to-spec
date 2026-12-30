@@ -1,8 +1,9 @@
 # FR-SPEC-03 – Ändern ist der Normalfall, ein Weg für alle Fächer
 Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Wenn sich in irgendeinem Fach etwas ändert, auch mitten in einer Etappe oder nach der Veröffentlichung, muss das zuständige Fach die Änderung an ihrer Stelle einarbeiten und nur das Betroffene angepasst, geprüft und freigegeben werden.
+Wenn sich in irgendeinem Fach etwas ändert, muss das zuständige Fach es an seiner Stelle einarbeiten und nur das Betroffene anpassen.
 ## Rationale
+Das gilt auch mitten in einer Etappe und nach der Veröffentlichung.
 Die Spezifikation lebt so lange wie das Produkt: Anforderungen kommen hinzu, fallen weg oder wandern, Design, Sicherheit und Architektur ändern sich. Ein Auftrag zur Änderung gilt als Freigabe genau dieser Änderung (delegated). Für Pakete gibt es [eine Tabelle je nach Stand (FR-SPEC-11)](FR-SPEC-11.md).
 source: user
 ## Acceptance criteria

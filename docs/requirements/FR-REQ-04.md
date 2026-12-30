@@ -1,8 +1,9 @@
 # FR-REQ-04 – Ein Vertrag als bindender Einstieg
 Owner: REQUIREMENTS.md · Group: REQ · Status: draft
 ## Statement
-Wenn die Projektleitung einen Vertrag oder ein Lastenheft übergibt, muss der Anforderungs-Skill daraus die Anforderungen bilden und jede geschuldete Leistung sichtbar halten, bis sie erbracht oder ausdrücklich erlassen ist.
+Wenn die Projektleitung einen Vertrag oder ein Lastenheft übergibt, muss der Anforderungs-Skill die Anforderungen daraus bilden.
 ## Rationale
+Jede geschuldete Leistung bleibt sichtbar, bis sie erbracht oder ausdrücklich erlassen ist.
 Ohne Vertrag führt der Skill von der groben Idee aus mit Rückfragen ([Gesprächsführung ohne Erfinden, Start mit einem Satz (FR-DIALOG-01)](FR-DIALOG-01.md)). Ein Vertrag bindet auch gegenüber dem Kunden, deshalb reicht „entscheide selbst“ hier nie.
 source: user
 ## Acceptance criteria
@@ -10,7 +11,9 @@ source: user
 ```gherkin
 Given ein übergebener Vertrag
 When der Skill die erste Etappe festlegt
-Then steht jede geschuldete Leistung mit ihrer Vertragsstelle in einer Anforderung oder unter „Later“, Fristen und Abnahmebedingungen unter den Vorgaben, und die Projektleitung hat die Zuordnung gesehen.
+Then steht jede geschuldete Leistung mit ihrer Vertragsstelle in einer Anforderung oder unter „Later“
+And stehen Fristen und Abnahmebedingungen unter den Vorgaben
+And hat die Projektleitung die Zuordnung gesehen.
 ```
 ### AC-REQ-12 – Nur nach Lücken fragen
 ```gherkin

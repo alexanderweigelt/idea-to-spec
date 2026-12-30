@@ -1,9 +1,9 @@
 # FR-USE-03 – Struktur im Zielprojekt anlegen und pflegen
 Owner: REQUIREMENTS.md · Group: USE · Status: draft
 ## Statement
-Der Anforderungs-Skill muss im Zielprojekt die Dokumentordner, Vorlagen für jedes Format, das Prüfskript und die README-Abschnitte „IDs lesen“ und „Specification“ anlegen, ohne Vorhandenes zu überschreiben.
+Der Anforderungs-Skill muss im Zielprojekt die Dokumentordner, Vorlagen, Planungsregeln, Prüfskript und README-Abschnitte anlegen, ohne Vorhandenes zu überschreiben.
 ## Rationale
-Die Vorlagen enthalten Gerüst und Form: Zuständigkeit oben, Katalog, offene Fragen am Ende, Verweise in Worten mit Link, Etappe und Status je Anforderung. Für AGENTS.md ist allein [Eigener Skill für Agentenregeln (FR-RULES-01)](FR-RULES-01.md) zuständig.
+Die README-Abschnitte heißen „IDs lesen“ und „Specification“. Die Vorlagen enthalten Gerüst und Form: Zuständigkeit oben, Katalog, offene Fragen am Ende, Verweise in Worten mit Link, Etappe und Status je Anforderung. Für AGENTS.md ist allein [Eigener Skill für Agentenregeln (FR-RULES-01)](FR-RULES-01.md) zuständig.
 source: user
 ## Acceptance criteria
 ### AC-USE-05 – Neues Projekt ist sofort prüfbar
@@ -16,7 +16,7 @@ Then läuft das Prüfskript ohne Fehler.
 ```gherkin
 Given ein Projekt mit eigenem README oder eigenen Dokumenten
 When der Skill die Struktur anlegt
-Then ist der vorhandene Inhalt erhalten, und nur das Prüfskript wird durch das aktuelle ersetzt.
+Then ist der vorhandene Inhalt erhalten, und nur das Prüfskript und die gemeinsamen Planungsregeln werden durch die aktuellen ersetzt.
 ```
 ### AC-USE-13 – README für Neue
 ```gherkin

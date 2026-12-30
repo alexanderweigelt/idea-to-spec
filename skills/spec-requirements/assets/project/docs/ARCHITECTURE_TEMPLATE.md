@@ -13,9 +13,9 @@ Owner: software architect. Structure, technology and operation, after arc42. Goa
 ## 6. Runtime View
 {{only flows that are not obvious}}
 ## 7. Deployment View
-{{where it runs, how it gets there, configuration, backup}}
+{{how to start it locally; where it runs, how it gets there and back, configuration, backup}}
 ## 8. Crosscutting Concepts
-{{data model, error handling, and how the acceptance criteria are tested}}
+{{data with fields and limits, error handling, how the acceptance criteria are tested; later one line per trap found while building}}
 ## 9. Architecture Decisions
 <!-- spec-check:decisions -->
 <!-- /spec-check:decisions -->

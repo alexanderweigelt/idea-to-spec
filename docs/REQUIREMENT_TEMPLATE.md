@@ -6,13 +6,11 @@ Owner: REQUIREMENTS.md | DESIGN.md | SECURITY.md | LEGAL.md · Group: <GROUP> ·
 <why; the answer to a question goes here, the question disappears>
 source: user | given | standard | delegated
 ## Acceptance criteria
-### AC-<GROUP>-<NN>
+### AC-<GROUP>-<NN> – <what is checked, in a few words>
 ```gherkin
 Given …
 When …
 Then …
 ```
 ## Failure cases in real use
-- <case> → <link to the AC or OQ, visible text only the ID; leave the section out if empty>
-## References
-<ID links only, or "none">
+- <case> → <link in words with the ID; leave the section out if empty>

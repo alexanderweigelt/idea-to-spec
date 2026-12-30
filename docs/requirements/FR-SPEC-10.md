@@ -1,8 +1,9 @@
 # FR-SPEC-10 – Textgrenze bremst das Planen, nie das Bauen
 Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Die Fachdokumente, Anforderungen und Entscheidungen dürfen beim Planen zusammen höchstens 5.000 Wörter je begonnener Etappe umfassen, und eine Überschreitung beim Bauen darf kein Paket sperren, sondern geht von der nächsten Etappe ab.
+Beim Planen dürfen die Fachdokumente zusammen höchstens 5.000 Wörter je begonnener Etappe umfassen.
 ## Rationale
+Anforderungen und Entscheidungen zählen mit. Beim Bauen sperrt eine Überschreitung kein Paket; sie fehlt dann der nächsten Etappe.
 Die gescheiterten Anläufe hatten 21.000 bis 118.000 Wörter. In der vierten Probe war nach dem ersten Paket die Grenze erreicht, und die Abnahme kürzte deshalb ihre Mängel. Pakete und AGENTS.md haben eigene Grenzen ([Inhalt eines Arbeitspakets und Abdeckung (FR-WP-02)](FR-WP-02.md), [Agentenregeln bleiben klein (FR-RULES-02)](FR-RULES-02.md)); Erzeugtes und Vorlagen zählen nicht, Dateien in Unterordnern schon. Startwert.
 source: delegated
 ## Acceptance criteria

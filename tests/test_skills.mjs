@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +21,7 @@ Wenn jemand einen Gegenstand einträgt, muss die Liste ihn anzeigen.
 Grund.
 ${source}
 ## Acceptance criteria
-### AC-LOAN-0${n}
+### AC-LOAN-0${n} – Steht in Liste ${n}
 \`\`\`gherkin
 Given eine leere Liste
 When jemand „Bohrmaschine“ einträgt
@@ -38,6 +38,8 @@ covers: [${covers}]${human ? `\nhuman: [${human}]` : ''}
 # WP-LOAN-0${n} – Jemand trägt etwas ein
 ## Goal
 Eintragen und in der Liste sehen.
+## What applies
+Der Speicher ist der Browser.
 ${more}`;
 const adr = `---
 status: accepted
@@ -45,7 +47,7 @@ decision-makers: delegated
 ---
 # ADR-STACK-01 – Browser-Speicher
 ## Context and Problem Statement
-Siehe [FR-LOAN-01](../requirements/FR-LOAN-01.md#ac-loan-01).
+Siehe FR-LOAN-01 und [Steht in Liste 1 (AC-LOAN-01)](../requirements/FR-LOAN-01.md#ac-loan-01).
 ## Considered Options
 - Browser
 - Server
@@ -59,6 +61,11 @@ const good = {
   'SECURITY.md': '# Security\n\n## Catalog\n<!-- spec-check:catalog -->\n<!-- /spec-check:catalog -->\n## Open questions\n',
   [`${W}1.md`]: wp(1, { status: 'done' }), [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01' }), [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-02' }),
 };
+
+const run = (dir, ...args) => spawnSync('node', [join(dir, 'scripts/spec-check.mjs'), ...args], { encoding: 'utf8' });
+const text = (dir, file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), 'utf8')));
+// The script always writes "title" (ID). For matching, the ID is enough.
+const bare = (out) => out.replace(/"[^"\n]*" \(((?:FR|DES|SEC|AC|ADR|OQ|WP)-[A-Z]+-\d+)\)/g, '$1');
 
 // Sets up a project like the skill does, adds the files, runs the check.
 function check(files = good, { approved = true, edit = {}, prepare } = {}) {
@@ -77,9 +84,9 @@ function check(files = good, { approved = true, edit = {}, prepare } = {}) {
     }
     for (const [name, fn] of Object.entries(edit)) change(name, fn);
     prepare?.(dir);
-    const r = spawnSync('node', [join(dir, 'scripts/spec-check.mjs')], { encoding: 'utf8' });
+    const r = run(dir);
     const read = (f) => readFileSync(join(dir, f), 'utf8');
-    return { code: r.status, out: r.stdout + r.stderr, requirements: read('REQUIREMENTS.md'), packages: files[`${W}1.md`] ? read('WORK_PACKAGES.md') : '' };
+    return { code: r.status, raw: r.stdout + r.stderr, out: bare(r.stdout + r.stderr), requirements: read('REQUIREMENTS.md'), read: Object.fromEntries(Object.keys(files).map((f) => [f, existsSync(join(dir, f)) ? read(f) : ''])), packages: files[`${W}1.md`] ? read('WORK_PACKAGES.md') : '' };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const fails = (message, files, options) => {
@@ -113,28 +120,47 @@ test('setup: a new project passes the check, existing files stay as they are', (
   assert.ok(once.startsWith('# Mine\nText\n'));
   assert.equal(readFileSync(join(dir, 'REQUIREMENTS.md'), 'utf8'), 'mine');
   assert.notEqual(readFileSync(join(dir, 'scripts/spec-check.mjs'), 'utf8'), 'old');
+  // The shared planning rules are renewed, additions of the project stay, also in a file without marks.
+  const rules = 'docs/PLANNING_RULES.md';
+  const shared = readFileSync(join(dir, rules), 'utf8');
+  writeFileSync(join(dir, rules), `${shared.replace('## Talk', '## Old')}\nOur own rule.\n`);
+  execFileSync('node', [setup, dir, 'de']);
+  assert.equal(readFileSync(join(dir, rules), 'utf8'), `${shared}\nOur own rule.\n`);
+  writeFileSync(join(dir, rules), 'Our own rule.\n');
+  execFileSync('node', [setup, dir, 'de']);
+  assert.equal(readFileSync(join(dir, rules), 'utf8'), `${shared}\nOur own rule.\n`);
   rmSync(dir, { recursive: true });
 });
 
+test('shared planning rules: once in the project, not in the skills', () => {
+  for (const name of names) {
+    const skill = readFileSync(join(skills, name, 'SKILL.md'), 'utf8');
+    assert.match(skill, /Read `docs\/PLANNING_RULES\.md`/, name);
+    assert.doesNotMatch(skill, /OUTDATED|PLANNING BLOCKED|numbered options|at most \d questions|raise a limit|decide yourself"|OQ-GROUP/i, name);
+  }
+  fails(/PLANNING_RULES\.md: \d+ bytes, at most 4096/, {}, { prepare: (dir) => text(dir, 'docs/PLANNING_RULES.md', (t) => t + 'x'.repeat(4000)) });
+  assert.match(check(good, { prepare: (dir) => rmSync(join(dir, 'docs/PLANNING_RULES.md')) }).out, /missing: docs\/PLANNING_RULES\.md, which spec-requirements sets up/);
+});
+
 test('good documents: catalogs, ready, blocked and free IDs are computed', () => {
-  const { code, out, requirements, packages } = check();
+  const { code, out, raw, requirements, packages } = check();
   assert.equal(code, 0, out);
-  assert.match(out, /Free to build/);
+  assert.match(out, /Ready for new packages/);
   assert.match(out, /Ready \(1\)\n {2}WP-LOAN-02/);
-  assert.match(out, /Blocked \(1\)\n {2}WP-LOAN-03 .* ← WP-LOAN-02/);
+  assert.match(raw, /Blocked \(1\)\n {2}"Jemand trägt etwas ein" \(WP-LOAN-03\) ← "Jemand trägt etwas ein" \(WP-LOAN-02\)/);
   assert.match(out, /Next free IDs: .*FR-LOAN-03.*WP-…-04/);
-  assert.match(requirements, /\| \[FR-LOAN-01\]\(docs\/requirements\/FR-LOAN-01\.md\) \| Titel 1 \| 1 \| confirmed \|/);
-  assert.match(packages, /WP-LOAN-03.*blocked by WP-LOAN-02/);
+  assert.match(requirements, /\| \[Titel 1\]\(docs\/requirements\/FR-LOAN-01\.md\) \| FR-LOAN-01 \| 1 \| confirmed \| yes \|/);
+  assert.match(packages, /WP-LOAN-03 .*blocked by \[Jemand trägt etwas ein \(WP-LOAN-02\)\]\(docs\/work-packages\/WP-LOAN-02\.md\)/);
 });
 
 test('the filled templates pass the check', () => {
   const t = (n) => readFileSync(join(skills, 'spec-requirements/assets/project/docs', n), 'utf8');
-  const fill = (text) => text.replace(/\{\{[^}]*\}\}/g, 'Text');
+  const fill = (text) => text.replace(/\(\[\{\{[^\n]*\n/g, '\n').replace(/\{\{[^}]*\}\}/g, 'Text');
   const requirement = fill(t('REQUIREMENT_TEMPLATE.md').replace('{{FR-GROUP-NN}}', 'FR-LOAN-01').replace('{{AC-GROUP-NN}}', 'AC-LOAN-01').replace('{{1}}', '1')
     .replace('{{draft | confirmed}}', 'confirmed').replace(/source: .*/, 'source: user'));
   const decision = fill(t('DECISION_TEMPLATE.md').replace(/status: .*/, 'status: accepted').replace(/decision-makers: .*/, 'decision-makers: user').replace('{{ADR-GROUP-NN}}', 'ADR-STACK-01'));
   const pack = fill(t('WORK_PACKAGE_TEMPLATE.md').replace(/status: .*/, 'status: open').replace(/kind: .*/, 'kind: trial').replace('{{1}}', '1').replace(/needs: .*/, 'needs: []')
-    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace(/human: .*/, 'human: [user]').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
+    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace(/human: .*/, 'human: [user]').replace(/round: .*\n/, '').replace(/urgent: .*\n/, '').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
   const { out } = check({ [`${R}1.md`]: requirement, 'docs/decisions/ADR-STACK-01.md': decision, [`${W}1.md`]: pack, 'ARCHITECTURE.md': fill(t('ARCHITECTURE_TEMPLATE.md')),
     'DESIGN.md': fill(t('DESIGN_TEMPLATE.md')), 'SECURITY.md': fill(t('SECURITY_TEMPLATE.md')),
     'docs/requirements/DES-LOAN-01.md': fr(3).replace('FR-LOAN-03', 'DES-LOAN-01').replace('REQUIREMENTS.md', 'DESIGN.md'),
@@ -153,13 +179,14 @@ test('faulty requirements', () => {
   fails(/needs "source/, { [`${R}2.md`]: fr(2, { source: 'source: Erika' }) });
   fails(/needs "source/, { [`${R}2.md`]: fr(2, { source: '' }) });
   fails(/AC-LOAN-01 is already defined/, { [`${R}2.md`]: fr(2).replace('### AC-LOAN-02', '### AC-LOAN-01') });
+  fails(/add a short title/, { [`${R}2.md`]: fr(2).replace(/ – Steht.*/, '') });
   fails(/AC-LOAN-02 needs a gherkin block/, { [`${R}2.md`]: fr(2).replace('Then ', 'Dann ') });
   fails(/not a Gherkin step/, { [`${R}2.md`]: fr(2).replace('Then ', 'Und noch etwas\nThen ') });
   fails(/has no acceptance criterion/, { [`${R}2.md`]: fr(2).split('### AC')[0] });
   fails(/one sentence/, { [`${R}2.md`]: fr(2).replace('## Rationale', 'Noch einer.\n## Rationale') });
   fails(/section "Review" does not belong/, { [`${R}2.md`]: fr(2, { more: '## Review\nRunde 1\n' }) });
-  fails(/lines, at most 40/, { [`${R}2.md`]: fr(2, { more: `## References\n${'- x\n'.repeat(30)}` }) });
-  fails(/placeholder/, { [`${R}2.md`]: fr(2, { more: '## References\n{{links}}\n' }) });
+  fails(/lines, at most 40/, { [`${R}2.md`]: fr(2, { more: `## Failure cases in real use\n${'- x\n'.repeat(30)}` }) });
+  fails(/placeholder/, { [`${R}2.md`]: fr(2, { more: '## Failure cases in real use\n{{links}}\n' }) });
   fails(/belongs to stage 2/, { [`${R}2.md`]: fr(2, { stage: 2 }) });
   fails(/file name must be an ID/, { 'docs/requirements/NFR-1.md': fr(2) });
   fails(/group AUTH is not explained/, { 'docs/requirements/FR-AUTH-01.md': fr(3).replace('FR-LOAN-03', 'FR-AUTH-01') });
@@ -172,18 +199,17 @@ test('checks only a human can do', () => {
   assert.equal(code, 0, out);
   assert.match(out, /Not checked by a human \(1\)\n {2}AC-LOAN-01/);
   assert.match(out, /Stage 1 is not finished/);
-  assert.doesNotMatch(out, /Ready/);
-  assert.match(packages, /WP-LOAN-01\.md.*done, not checked by a human: AC-LOAN-01/);
+  assert.doesNotMatch(out, /^Ready \(/m);
+  assert.match(packages, /WP-LOAN-01\.md.*done; not checked by a human: \[Steht in Liste 1 \(AC-LOAN-01\)\]/);
   assert.match(packages, /WP-LOAN-04\.md.*waits for a human/);
   const closed = human({ status: 'done', more: `${human().split('---\n').pop().split('sehen.\n')[1]}## Result\nPassed: geprüft.\n` });
   assert.match(check({ ...done, [`${W}4.md`]: closed }, { prepare: commitAll }).out, /Stage 1 is finished/);
-  const later = (edit) => check({ ...done, [`${W}4.md`]: closed }, { prepare: (dir) => { commitAll(dir); edit(dir); commitAll(dir); } }).out;
-  const text = (dir, file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), 'utf8')));
+  const later = (edit) => check({ ...done, [`${W}4.md`]: closed }, { prepare: (dir) => { run(dir); edit(dir); } }).out;
   const newer = (dir) => {
     text(dir, `${R}1.md`, (t) => t.replace('in der Liste.', 'ganz oben.'));
     writeFileSync(join(dir, `${W}5.md`), wp(5, { status: 'done' }));
   };
-  assert.match(later(newer), /AC-LOAN-01 \(changed after the check[\s\S]*Stage 1 is not finished/);
+  assert.match(later(newer), /AC-LOAN-01 changed after the check[\s\S]*Stage 1 is not finished/);
   const again = later((dir) => { newer(dir); writeFileSync(join(dir, `${W}6.md`), human().replace('WP-LOAN-04', 'WP-LOAN-06')); });
   assert.deepEqual(errorsOf(again), []);
   assert.match(again, /Not checked by a human \(1\)\n {2}AC-LOAN-01\n/);
@@ -196,6 +222,11 @@ test('checks only a human can do', () => {
   fails(/only in a package of kind clarify or trial/, { [`${W}3.md`]: wp(3, { human: 'user' }) });
   fails(/names the role that checks/, { [`${W}4.md`]: human({ human: 'AC-LOAN-01' }) });
   fails(/must name the criteria a human checks/, { [`${W}4.md`]: human({ covers: '' }) });
+  // The human accepts the risk instead; an agent cannot.
+  const risk = (role) => check({ ...done, [`${W}4.md`]: closed.replace('Passed: geprüft.', `- Risk accepted (${role}): AC-LOAN-01 – kein Gerät`) });
+  assert.match(risk('user').out, /Never checked, risk accepted \(1\)\n {2}AC-LOAN-01[\s\S]*Stage 1 is finished/);
+  assert.match(risk('user').packages, /never checked, risk accepted: \[Steht in Liste 1/);
+  assert.match(risk('delegated').out, /ERROR .*a human accepts the risk/);
   // Only the human checks it: covered without a build package. Several roles are fine.
   assert.doesNotMatch(check({ ...good, [`${W}2.md`]: wp(2), [`${W}4.md`]: human({ covers: 'AC-LOAN-02', human: 'user, lawyer', more: '## Passed when\n- AC-LOAN-02 – ja\n' }) }).out, /Needs a package|ERROR/);
 });
@@ -204,72 +235,146 @@ test('a package promises single criteria, each criterion needs one', () => {
   const two = fr(1).replace(/### AC-LOAN-01[\s\S]*/, (part) => `${part}${part.replace('AC-LOAN-01', 'AC-LOAN-11').replace('Liste.', 'Liste der zweiten Reise.')}`);
   const files = { ...good, [`${R}1.md`]: two, [`${W}1.md`]: wp(1, { status: 'done', covers: 'AC-LOAN-01' }), [`${W}3.md`]: wp(3, { covers: 'AC-LOAN-11' }) };
   assert.doesNotMatch(check(files).out, /Needs a package|ERROR/);
-  assert.match(check({ ...files, [`${W}3.md`]: wp(3, { covers: 'AC-LOAN-01' }) }).out, /Needs a package \(1\)\n {2}FR-LOAN-01: AC-LOAN-11\n/);
-  const later = (from, to) => check({ ...files, [`${W}3.md`]: wp(3, { status: 'done', covers: 'AC-LOAN-11' }) }, { prepare: (dir) => { commitAll(dir); writeFileSync(join(dir, `${R}1.md`), two.replace(from, to)); } }).out;
-  assert.match(later('zweiten Reise', 'dritten Reise'), /FR-LOAN-01: AC-LOAN-11 \(changed after WP-LOAN-03\)\n/);
-  assert.match(later('muss die Liste', 'muss jede Liste'), /FR-LOAN-01: AC-LOAN-01 \(changed after WP-LOAN-01\), AC-LOAN-11 \(changed/);
+  assert.match(check({ ...files, [`${W}3.md`]: wp(3, { covers: 'AC-LOAN-01' }) }).out, /Needs a package \(1\)\n {2}AC-LOAN-11\n/);
+  const later = (from, to) => check({ ...files, [`${W}3.md`]: wp(3, { status: 'done', covers: 'AC-LOAN-11' }) }, { prepare: (dir) => { run(dir); writeFileSync(join(dir, `${R}1.md`), two.replace(from, to)); } }).out;
+  assert.match(later('zweiten Reise', 'dritten Reise'), /Needs a package \(1\)\n {2}AC-LOAN-11 changed after it was built in WP-LOAN-03\..*--same AC-LOAN-11/);
+  assert.match(later('muss die Liste', 'muss jede Liste'), /Needs a package \(2\)\n {2}AC-LOAN-01 changed .*--same FR-LOAN-01`\n {2}AC-LOAN-11 changed/);
   assert.match(check({ ...files, [`${R}1.md`]: two.replace('confirmed', 'draft') }).out, /WP-LOAN-03 .*FR-LOAN-01 \(draft\)/);
 });
 
-test('no "Free to build" while there are errors', () => {
+test('no new packages while there are errors', () => {
   const { out } = check({ ...good, 'AGENTS.md': 'x'.repeat(5000) });
-  assert.match(out, /Not free to build, missing: 1 error/);
+  assert.match(out, /Not ready for new packages, missing: repair of 1 error/);
 });
 
-test('words: a reserve until the stage has packages, generated ones are measured', () => {
-  const long = { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(5300)}`) } };
-  assert.equal(check(good, long).code, 0);
+test('words: too much text stops the planning, never the building', () => {
+  const long = { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(5000)}`) } };
+  const during = check(good, long);
+  assert.equal(during.code, 0);
+  assert.match(during.out, /NOTE 5\d\d\d words .*at most 5000\. Largest: REQUIREMENTS\.md[\s\S]*/);
   const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
   const { code, out } = check(unbuilt, long);
   assert.equal(code, 1);
-  assert.match(out, /at most 5000 until the stage has packages/);
-  assert.match(out, /\(\d\d generated\)/);
+  assert.match(out, /ERROR specification: 5\d\d\d words .*move scope to Later/);
+  const count = (files) => Number(check(files).out.match(/(\d+) of 5000 words/)[1]);
+  assert.equal(count(good), count({ ...good, [`${W}4.md`]: wp(4), 'AGENTS.md': 'Regeln für alle.' }));
+  assert.equal(count({ ...good, 'docs/requirements/alt/notiz.md': 'wort '.repeat(50) }), count(good) + 50);
 });
 
 test('a requirement changed after its package was finished needs a new one', () => {
-  const commit = (dir) => { git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x'); };
-  const run = (edit, files = good) => check(files, { prepare: (dir) => { git(dir, 'init', '-q'); commit(dir); edit(dir); } }).out;
-  const change = (dir, from, to, file = `${R}2.md`) => writeFileSync(join(dir, file), readFileSync(join(dir, file), 'utf8').replace(from, to));
   const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }) };
-  assert.match(run((dir) => change(dir, 'in der Liste.', 'ganz oben.'), done), /Needs a package \(1\)\n {2}FR-LOAN-02: AC-LOAN-02 \(changed after WP-LOAN-02\)/);
-  assert.match(run((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); commit(dir); change(dir, '.\n', '!\n', `${W}2.md`); commit(dir); }, done), /changed after WP-LOAN-02/);
-  assert.doesNotMatch(run((dir) => { change(dir, 'Grund.', 'Anderer Grund.'); change(dir, '„Bohrmaschine“', '"Bohrmaschine"'); }, done), /Needs a package/);
-  assert.doesNotMatch(run((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); change(dir, 'open', 'done', `${W}2.md`); }), /Needs a package/);
-  assert.doesNotMatch(run((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); writeFileSync(join(dir, `${W}4.md`), wp(4, { covers: 'FR-LOAN-02' })); }, done), /Needs a package/);
-  assert.match(check(done).out, /Could not check whether requirements changed/);
+  const after = (edit, files = done) => check(files, { prepare: (dir) => { run(dir); edit(dir); } });
+  const change = (dir, from, to, file = `${R}2.md`) => text(dir, file, (t) => t.replace(from, to));
+  const { out, read } = after((dir) => change(dir, 'in der Liste.', 'ganz oben.'));
+  assert.match(out, /Needs a package \(1\)\n {2}AC-LOAN-02 changed after it was built in WP-LOAN-02/);
+  assert.match(read[`${W}2.md`], /abgenommen wurde[\s\S]*in der Liste\./);
+  assert.doesNotMatch(after((dir) => { change(dir, 'Grund.', 'Anderer Grund.'); change(dir, '„Bohrmaschine“', '"Bohrmaschine"'); }).out, /Needs a package/);
+  assert.doesNotMatch(after((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); writeFileSync(join(dir, `${W}4.md`), wp(4, { covers: 'FR-LOAN-02' })); }).out, /Needs a package/);
+  // Same meaning, confirmed by someone else: the finished package takes over the wording.
+  const same = after((dir) => { change(dir, 'in der Liste.', 'nun in der Liste.'); run(dir, '--same', 'AC-LOAN-02'); });
+  assert.doesNotMatch(same.out, /Needs a package|ERROR/);
+  assert.match(same.read[`${W}2.md`], /nun in der Liste\./);
+  const both = (id) => after((dir) => { change(dir, 'muss die Liste', 'muss jede Liste'); run(dir, '--same', id); }).out;
+  assert.match(both('AC-LOAN-02'), /Needs a package/);
+  assert.doesNotMatch(both('FR-LOAN-02'), /Needs a package/);
+  // A criterion added later is not covered by the finished package.
+  assert.match(after((dir) => text(dir, `${R}2.md`, (t) => t + t.split('## Acceptance criteria\n')[1].replace('AC-LOAN-02', 'AC-LOAN-12'))).out, /Needs a package \(1\)\n {2}AC-LOAN-12\n/);
+});
+
+test('a package can be read and checked on its own', () => {
+  const { read, out } = check({ ...good, [`${R}2.md`]: fr(2).replace(/### AC[\s\S]*/, (part) => part + part.replace('AC-LOAN-02 – Steht in Liste 2', 'AC-LOAN-12 – Steht oben')), [`${W}2.md`]: wp(2, { covers: 'AC-LOAN-02' }), [`${W}3.md`]: wp(3, { covers: 'AC-LOAN-12' }) });
+  assert.deepEqual(errorsOf(out), []);
+  const text2 = read[`${W}2.md`];
+  assert.match(text2, /### \[Titel 2 \(FR-LOAN-02\)\]\(\.\.\/requirements\/FR-LOAN-02\.md\)\nWenn jemand einen Gegenstand/);
+  assert.match(text2, /#### AC-LOAN-02 – Steht in Liste 2\n```gherkin\nGiven eine leere Liste\n/);
+  assert.match(text2, /Nur dort ändern; bei Abweichung gilt die Anforderung/);
+  assert.match(text2, /- Nicht in diesem Paket, sondern in \[Jemand trägt etwas ein \(WP-LOAN-03\)\]\(WP-LOAN-03\.md\): Steht oben\n/);
+  assert.doesNotMatch(text2, /AC-LOAN-12 –/);
+  fails(/"What applies" is empty/, { [`${W}3.md`]: wp(3).replace(/## What applies\n.*\n/, '') });
+  // An edit in the copy is undone, one in the source arrives in the package.
+  const again = check(good, { prepare: (dir) => { run(dir); text(dir, `${W}2.md`, (t) => t.replace('in der Liste.', 'nirgends.')); text(dir, `${R}2.md`, (t) => t.replace('in der Liste.', 'ganz oben.')); } });
+  assert.match(again.read[`${W}2.md`], /ganz oben\./);
+  assert.doesNotMatch(again.read[`${W}2.md`], /nirgends/);
+  assert.match(again.out, /Renewed by this run: docs\/work-packages\/WP-LOAN-02\.md\n/);
+});
+
+test('a bare ID becomes a link with words', () => {
+  const { read } = check({ ...good, [`${R}2.md`]: fr(2, { more: '## Failure cases in real use\n- gilt auch (FR-LOAN-01) → [AC-LOAN-01](FR-LOAN-01.md), nicht `FR-LOAN-01`, siehe [Titel (FR-LOAN-01)](FR-LOAN-01.md)\n' }) });
+  assert.match(read[`${R}2.md`], /auch \(\[Titel 1 \(FR-LOAN-01\)\]\(FR-LOAN-01\.md\)\) → \[Steht in Liste 1 \(AC-LOAN-01\)\]\(FR-LOAN-01\.md\), nicht `FR-LOAN-01`, siehe \[Titel \(FR-LOAN-01\)\]/);
+  assert.match(read['docs/decisions/ADR-STACK-01.md'], /Siehe \[Titel 1 \(FR-LOAN-01\)\]\(\.\.\/requirements\/FR-LOAN-01\.md\)/);
+});
+
+test('a criterion of an open package that was changed after its confirmation is shown', () => {
+  const after = (fn) => check(good, { prepare: (dir) => { run(dir); commitAll(dir); text(dir, `${R}2.md`, fn); commitAll(dir); } }).out;
+  assert.match(after((t) => t.replace('in der Liste.', 'irgendwo.')), /Changed since the package was cut.*\(1\)\n {2}AC-LOAN-02, for WP-LOAN-02/);
+  assert.match(after((t) => t.replace('AC-LOAN-02', 'AC-LOAN-12')), /AC-LOAN-02 was removed: Steht in Liste 2, for WP-LOAN-02/);
+  assert.doesNotMatch(after((t) => t.replace('Grund.', 'Anderer.')), /Changed since/);
+  // The project lead agreed: the requirement went through draft again.
+  const agreed = check(good, { prepare: (dir) => {
+    run(dir); commitAll(dir);
+    text(dir, `${R}2.md`, (t) => t.replace('in der Liste.', 'irgendwo.').replace('confirmed', 'draft')); commitAll(dir);
+    text(dir, `${R}2.md`, (t) => t.replace('draft', 'confirmed')); commitAll(dir);
+  } }).out;
+  assert.doesNotMatch(agreed, /Changed since/);
+});
+
+test('rounds of acceptance come to an end', () => {
+  const state = (status, round, defects = '') => check({ ...good, [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', more: defects && `## Open defects\n${defects}\n` }).replace('status: open', `status: ${status}\nround: ${round}`) }).out;
+  assert.match(state('open', 1), /Begun \(1\)\n {2}WP-LOAN-02: being built, round 1/);
+  assert.match(state('review', 1), /WP-LOAN-02: waits for acceptance, round 1[\s\S]*WP-LOAN-03 ← WP-LOAN-02/);
+  assert.match(state('open', 1, '- Meldung fehlt'), /rejected in round 1/);
+  assert.match(state('open', 2, '- Meldung fehlt'), /stopped after two rounds: find the cause/);
+  assert.match(state('open', 2, '- Cause: Uhr falsch\n- Meldung fehlt'), /one last round/);
+  assert.match(state('open', 3, '- Meldung fehlt'), /move the unmet criteria into a new package/);
+  assert.match(state('review', 4), /ERROR .*round must be a number up to 3/);
+  assert.match(check({ ...good, [`${W}2.md`]: wp(2, { status: 'review' }) }).out, /ERROR .*"round: 1" is missing/);
+});
+
+test('changes to something already built', () => {
+  const over = { ...good, 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'superseded by ADR-STACK-02'), 'docs/decisions/ADR-STACK-02.md': adr.replace('ADR-STACK-01', 'ADR-STACK-02') };
+  assert.match(check(over).out, /Needs a package \(1\)\n {2}ADR-STACK-02 replaces ADR-STACK-01/);
+  assert.doesNotMatch(check({ ...over, 'docs/decisions/ADR-STACK-02.md': `${over['docs/decisions/ADR-STACK-02.md']}No rebuild: nur die Begründung ist neu.\n` }).out, /Needs a package/);
+  assert.doesNotMatch(check({ ...over, [`${W}4.md`]: wp(4).replace('Browser.', 'Server, siehe ADR-STACK-02.') }).out, /Needs a package|ERROR/);
+  const urgent = check({ ...good, [`${W}4.md`]: wp(4).replace('status: open', 'status: open\nurgent: fremde Zugriffe') }, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, '') } });
+  assert.match(urgent.out, /Ready \(1\)\n {2}WP-LOAN-04, URGENT: fremde Zugriffe; may be published/);
+  assert.ok(urgent.packages.indexOf('WP-LOAN-04') < urgent.packages.indexOf('WP-LOAN-01'));
+  assert.match(check({ ...good, [`${R}2.md`]: '' }, { prepare: (dir) => rmSync(join(dir, `${R}2.md`)) }).out, /FR-LOAN-02 does not exist; take it out of "covers"/);
+});
+
+test('finished criteria without a test are named', () => {
+  assert.match(check(good, { prepare: commitAll }).out, /NOTE no test names these criteria .*: AC-LOAN-01$/m);
+  assert.doesNotMatch(check({ ...good, 'a.test.js': "test('AC-LOAN-01')" }, { prepare: commitAll }).out, /no test names/);
 });
 
 test('each missing precondition alone keeps the stage from being built', () => {
   const without = (...files) => Object.fromEntries(Object.entries(good).filter(([f]) => !files.includes(f) && !f.includes('work-packages')));
-  const state = (files, options) => check(files, options).out.split('\n').find((l) => /ree to build/.test(l));
-  const only = (reason) => `Not free to build, missing: ${reason}`;
-  assert.equal(state(without()), 'Free to build');
+  const state = (files, options) => check(files, options).out.split('\n').find((l) => /eady for new packages/.test(l));
+  const only = (reason) => `Not ready for new packages, missing: ${reason}`;
+  assert.equal(state(without()), 'Ready for new packages');
   assert.equal(state(without(), { approved: false }), only('approval in README.md'));
   assert.equal(state(without('SECURITY.md')), only('SECURITY.md'));
   assert.equal(state(without('docs/decisions/ADR-STACK-01.md')), only('ARCHITECTURE.md'));
-  assert.equal(state({ ...without(), 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'proposed') }), only('proposed ADR-STACK-01'));
-  assert.equal(state({ ...without(), [`${R}2.md`]: fr(2, { status: 'draft' }) }), only('drafts FR-LOAN-02'));
-  assert.equal(state(without(), { edit: { 'REQUIREMENTS.md': (t) => `${t}- OQ-LOAN-01 – Wie lange? Recommendation: 14 Tage.\n` } }), only('open questions'));
+  assert.equal(state({ ...without(), 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'proposed') }), only('consent to the proposed ADR-STACK-01'));
+  assert.equal(state({ ...without(), [`${R}2.md`]: fr(2, { status: 'draft' }) }), only('consent to the drafts FR-LOAN-02'));
+  assert.equal(state(without(), { edit: { 'REQUIREMENTS.md': (t) => `${t}- OQ-LOAN-01 – Wie lange? Recommendation: 14 Tage.\n` } }), only('answers to the open questions'));
   assert.equal(state({ ...without(), [`${W}1.md`]: wp(1, { kind: 'trial', more: '## Passed when\nx\n' }) }, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, 'Evidence: trial: WP-LOAN-01') } }), only('answer to the biggest risk'));
 });
 
 test('a stage is finished only with everything covered and the full history', () => {
   const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done' }) };
   assert.match(check(done, { prepare: commitAll }).out, /Stage 1 is finished/);
-  assert.match(check({ ...done, [`${W}2.md`]: wp(2, { status: 'dropped', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done', needs: '' }) }, { prepare: commitAll }).out, /Needs a package \(1\)\n {2}FR-LOAN-02[\s\S]*is not finished/);
+  assert.match(check({ ...done, [`${W}2.md`]: wp(2, { status: 'dropped', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done', needs: '' }) }, { prepare: commitAll }).out, /Needs a package \(1\)\n {2}AC-LOAN-02[\s\S]*is not finished/);
   assert.match(check({ ...done, [`${R}2.md`]: fr(2, { status: 'draft' }) }, { prepare: commitAll }).out, /is not finished/);
   fails(/needs WP-LOAN-01, which was dropped/, { [`${W}1.md`]: wp(1, { status: 'dropped' }) });
   const shallow = check(done, { prepare: (dir) => { commitAll(dir); commitAll(dir); writeFileSync(join(dir, '.git/shallow'), git(dir, 'rev-parse', 'HEAD')); } }).out;
-  assert.match(shallow, /cannot be told without the full Git history/);
   assert.match(shallow, /Next free IDs: unknown/);
 });
 
 test('faulty links and texts', () => {
-  fails(/dead link FR-LOAN-09\.md/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-09.md)\n' }) });
-  fails(/dead anchor/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-01.md#ac-loan-07)\n' }) });
-  fails(/FR-LOAN-09 does not exist/, { [`${R}2.md`]: fr(2, { more: '## References\nFR-LOAN-09\n' }) });
+  fails(/dead link FR-LOAN-09\.md/, { [`${R}2.md`]: fr(2, { more: '## Failure cases in real use\n[x](FR-LOAN-09.md)\n' }) });
+  fails(/dead anchor/, { [`${R}2.md`]: fr(2, { more: '## Failure cases in real use\n[x](FR-LOAN-01.md#ac-loan-07)\n' }) });
+  fails(/FR-LOAN-09 does not exist/, { [`${R}2.md`]: fr(2, { more: '## Failure cases in real use\nFR-LOAN-09\n' }) });
   fails(/Gherkin belongs only/, { [`${W}3.md`]: wp(3, { more: '```gherkin\nGiven x\n```\n' }) });
-  fails(/6\d\d\d words \(\d+ generated\), at most 6000;.*Largest: REQUIREMENTS\.md/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(6000)}`) } });
   fails(/AGENTS\.md: 5000 bytes/, { 'AGENTS.md': 'x'.repeat(5000) });
   fails(/all files together/, { 'AGENTS.md': 'x'.repeat(4000), 'a/AGENTS.md': 'x'.repeat(4000), 'b/AGENTS.md': 'x'.repeat(4000), 'c/AGENTS.md': 'x'.repeat(4000) });
   fails(/not an arc42 section/, {}, { edit: { 'ARCHITECTURE.md': (t) => `${t}\n## 5. Ordner\n` } });
@@ -292,15 +397,15 @@ test('a trial says whether it passed', () => {
   fails(/must begin with "Passed: " or "Failed: "/, trial('Fertig.'));
   assert.equal(check({ ...good, ...trial('Passed: geht.') }).code, 0);
   const failed = trial('Failed: geht nicht.');
-  assert.match(risk('trial: WP-LOAN-03', failed), /PLANNING BLOCKED: WP-LOAN-03 failed; spec-requirements must agree[\s\S]*Not free to build, missing: answer to the biggest risk/);
-  assert.doesNotMatch(risk('fallback: FR-LOAN-01', failed), /BLOCKED|Not free/);
+  assert.match(risk('trial: WP-LOAN-03', failed), /PLANNING BLOCKED: WP-LOAN-03 failed; spec-requirements must agree[\s\S]*Not ready for new packages, missing: answer to the biggest risk/);
+  assert.doesNotMatch(risk('fallback: FR-LOAN-01', failed), /BLOCKED|Not ready/);
 });
 
 test('planning is blocked without a valid answer to the biggest risk', () => {
   const trial = { [`${W}3.md`]: wp(3, { kind: 'trial', status: 'done', more: '## Passed when\nx\n## Result\nPassed: geht.\n' }) };
   for (const ok of ['none: alles erprobt', 'proven: [Test](https://example.org)', 'fallback: [FR-LOAN-01](docs/requirements/FR-LOAN-01.md)']) assert.doesNotMatch(risk(ok), /BLOCKED/, ok);
   assert.doesNotMatch(risk('trial: WP-LOAN-03', trial), /BLOCKED/);
-  for (const bad of ['noch keiner, siehe AC-LOAN-01', 'proven: bekannt', 'fallback: FR-LOAN-09', 'trial: WP-LOAN-02', 'none:', '']) assert.match(risk(bad), /PLANNING BLOCKED: "Evidence: .*is not valid/, bad);
+  for (const bad of ['noch keiner, siehe AC-LOAN-01', 'proven: bekannt', 'fallback: FR-LOAN-09', 'trial: WP-LOAN-02', 'none:', '']) assert.match(risk(bad), /PLANNING BLOCKED: `Evidence: .*is not valid/, bad);
   assert.match(check(good, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, '') } }).out, /PLANNING BLOCKED: .*has no line/);
   assert.match(check({}, { approved: false }).out, /PLANNING BLOCKED/);
   const { out, packages } = check({ ...good, [`${W}4.md`]: wp(4, { kind: 'trial', human: 'user', more: '## Passed when\nx\n' }) });
@@ -313,27 +418,34 @@ test('planning is blocked without a valid answer to the biggest risk', () => {
   assert.match(risk('trial: WP-LOAN-04', open({ human: ' ' })), /an agent must carry out WP-LOAN-04[\s\S]*Ready \(1\)/);
   assert.match(risk('trial: WP-LOAN-04', open({}, '## Result\nPassed: geht.\n')), /WP-LOAN-04 has a result, set "status: done"/);
   assert.match(risk('proven: [WP-LOAN-03](docs/work-packages/WP-LOAN-03.md)', { [`${W}3.md`]: trial[`${W}3.md`].replace('Passed: geht', 'Failed: nein') }), /WP-LOAN-03 failed/);
-  assert.match(risk('trial: WP-LOAN-04', { ...open(), [`${W}3.md`]: wp(3, { kind: 'clarify', more: '## Passed when\nx\n' }) }), /WP-LOAN-03 .* ← the biggest risk/);
+  assert.match(risk('trial: WP-LOAN-04', { ...open(), [`${W}3.md`]: wp(3, { kind: 'clarify', more: '## Passed when\nx\n' }) }), /WP-LOAN-03, clarify ← the biggest risk/);
   fails(/is not named under "## Biggest risk"/, open());
   fails(/needs WP-LOAN-02, which waits for this trial/, open({ needs: 'WP-LOAN-02' }));
   fails(/names the role/, { [`${W}4.md`]: wp(4, { kind: 'trial', human: 'AC-LOAN-01', more: '## Passed when\nx\n' }) });
 });
 
-test('words in subfolders count', () => {
-  fails(/6\d\d\d words.*Largest: docs\/work-packages\/WP-LOAN-01\/anleitung\.md/, { 'docs/work-packages/WP-LOAN-01/anleitung.md': 'wort '.repeat(6000) });
-});
-
 test('an outdated copy is noticed without changing the repository', () => {
   const remote = mkdtempSync(join(tmpdir(), 'remote-'));
-  const prepare = (ahead) => (dir) => {
+  const prepare = (ahead, name = String(ahead)) => (dir) => {
     git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x');
-    git(dir, 'init', '-q', '--bare', '-b', 'main', join(remote, String(ahead))); git(dir, 'remote', 'add', 'origin', join(remote, String(ahead)));
+    git(dir, 'init', '-q', '--bare', '-b', 'main', join(remote, name)); git(dir, 'remote', 'add', 'origin', join(remote, name));
     git(dir, 'push', '-q', 'origin', 'main');
     if (ahead) { git(dir, 'commit', '-qm', 'y', '--allow-empty'); git(dir, 'push', '-q', 'origin', 'main'); git(dir, 'reset', '-q', '--hard', 'HEAD~1'); }
   };
   assert.match(check(good, { prepare: prepare(1) }).out, /OUTDATED: .*default branch/);
   assert.doesNotMatch(check(good, { prepare: prepare(0) }).out, /OUTDATED|Could not compare/);
   assert.match(check(good, { prepare: (dir) => { git(dir, 'init', '-q'); git(dir, 'commit', '-qm', 'x', '--allow-empty'); } }).out, /Could not compare/);
+  // A package being built on another branch, seen here or not yet fetched
+  const other = (fetched) => (dir) => {
+    prepare(0, `other-${fetched}`)(dir); git(dir, 'checkout', '-qb', 'feature');
+    text(dir, `${W}2.md`, (t) => t.replace('status: open', 'status: review\nround: 1')); git(dir, 'commit', '-qam', 'x'); git(dir, 'push', '-qf', 'origin', 'feature');
+    git(dir, 'checkout', '-q', 'main'); git(dir, 'branch', '-qD', 'feature');
+    if (!fetched) { git(dir, 'update-ref', '-d', 'refs/remotes/origin/feature'); rmSync(join(dir, '.git/logs'), { recursive: true }); git(dir, 'gc', '-q', '--prune=now'); }
+  };
+  const seen = check(good, { prepare: other(true) }).out;
+  assert.match(seen, /on another branch, do not begin \(1\)\n {2}WP-LOAN-02 on branch feature: waits for acceptance, round 1/);
+  assert.doesNotMatch(seen, /^Ready \(/m);
+  assert.match(check(good, { prepare: other(false) }).out, /Could not see what is being built on 1 other branch\(es\), e\.g\. feature/);
   rmSync(remote, { recursive: true });
 });
 
@@ -350,8 +462,8 @@ test('faulty packages', () => {
   fails(/waits for itself/, { [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-03' }) });
   const { code, out } = check({ ...good, [`${W}2.md`]: wp(2) });
   assert.equal(code, 0);
-  assert.match(out, /Needs a package \(1\)\n {2}FR-LOAN-02/);
-  assert.match(out, /^Free to build/m);
+  assert.match(out, /Needs a package \(1\)\n {2}AC-LOAN-02/);
+  assert.match(out, /^Ready for new packages/m);
   fails(/is done, but has open defects/, { [`${W}1.md`]: wp(1, { status: 'done', more: '## Open defects\n- Meldung bleibt stehen\n' }) });
   assert.equal(check({ ...good, [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01', more: '## Open defects\n- Meldung bleibt stehen\n' }) }).code, 0);
   fails(/section "Protokoll"/, { [`${W}3.md`]: wp(3, { more: '## Protokoll\n' }) });
@@ -381,7 +493,7 @@ test('stages, approval and open questions', () => {
 test('a changed requirement blocks only its own packages', () => {
   const { code, out } = check({ ...good, [`${R}1.md`]: fr(1, { status: 'draft' }) });
   assert.equal(code, 0, out);
-  assert.match(out, /Not free to build, missing: drafts FR-LOAN-01/);
+  assert.match(out, /Not ready for new packages, missing: consent to the drafts FR-LOAN-01/);
   assert.match(out, /Ready \(1\)\n {2}WP-LOAN-02/);
   assert.match(out, /WP-LOAN-03 .*FR-LOAN-01 \(draft\)/);
 });

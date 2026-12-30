@@ -16,23 +16,27 @@ source: delegated
 ```gherkin
 Given ein Kriterium, das nach dem Abschluss seiner Pakete geändert wurde
 When das Prüfskript läuft
-Then führt es nur dieses als „ohne Paket“, bis ein neues es nennt oder jemand anderes als der Autor der Änderung sie im fertigen Paket als gleichbedeutend bestätigt.
+Then führt es dieses Kriterium als „ohne Paket“
+And endet das, sobald ein neues Paket es nennt oder jemand anderes als der Autor der Änderung sie als gleichbedeutend bestätigt.
 ```
 ### AC-SPEC-38 – Gebautes wird gestrichen oder verschoben
 ```gherkin
 Given eine gestrichene oder verschobene Funktion, die schon gebaut ist
 When die Änderung eingearbeitet ist
-Then verlangt ihr Kriterium das Fehlen der Funktion und nennt den Verbleib ihrer Daten; erst nach dem Rückbau entfällt die Anforderung oder wird zur Zeile unter „Later“.
+Then verlangt ihr Kriterium, dass die Funktion fehlt, und nennt den Verbleib ihrer Daten
+And entfällt die Anforderung erst nach dem Rückbau oder wird dann eine Zeile unter „Later“.
 ```
 ### AC-SPEC-39 – Umbau ohne geändertes Kriterium
 ```gherkin
-Given eine geänderte Vorgabe ohne Kriterium, etwa eine ersetzte Architekturentscheidung oder eine Farbe, die Gebautes betrifft
+Given eine geänderte Vorgabe ohne Kriterium, die Gebautes betrifft, etwa eine ersetzte Architekturentscheidung oder eine Farbe
 When das Fach sie einarbeitet
-Then legt es das Umbaupaket an, das sie nennt, dazu den Verbleib der Daten und die Kriterien, die danach erneut zu prüfen sind, auch durch Menschen, und das Skript meldet eine ersetzte Entscheidung ohne Paket oder Vermerk „kein Umbau“.
+Then legt es ein Umbaupaket an, das die Vorgabe, den Verbleib der Daten und die erneut zu prüfenden Kriterien nennt
+And meldet das Skript eine ersetzte Entscheidung ohne Paket oder Vermerk „no rebuild“.
 ```
 ### AC-SPEC-40 – Änderung nach der Veröffentlichung
 ```gherkin
 Given eine Änderung an schon Veröffentlichtem
 When ihr Paket entsteht
-Then gehört es zur laufenden Etappe, und ist die letzte schon fertig, wird sie dafür wieder geöffnet; behebt es eine Gefahr, steht es an erster Stelle und darf vorab veröffentlicht werden.
+Then gehört es zur laufenden Etappe; ist diese schon fertig, wird sie wieder geöffnet
+And steht es an erster Stelle und darf vorab veröffentlicht werden, wenn es eine Gefahr behebt.
 ```

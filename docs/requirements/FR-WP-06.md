@@ -1,34 +1,39 @@
 # FR-WP-06 – Was der Bauende nicht prüfen kann, sperrt das Bauen nicht
 Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Abnahmekriterien, die nur ein Mensch (z. B. Konto, echtes Gerät, Rechtsklärung) oder eine hier fehlende Umgebung prüfen kann, müssen je Etappe in höchstens einem offenen Klärungspaket stehen, auf das kein Umsetzungspaket wartet und ohne dessen Abschluss die Etappe nicht fertig ist.
+Ein Kriterium, das der Bauende nicht prüfen kann, darf kein Umsetzungspaket aufhalten.
 ## Rationale
-In der ersten Probe hing daran alles. Hängt eine Bauentscheidung an einer solchen Prüfung, gilt bis dahin die Empfehlung. Bliebe beim Scheitern kein Nutzen, gilt [Riskantes sofort erproben (FR-WP-04)](FR-WP-04.md). Was eine Adresse braucht, wird an einer Testadresse geprüft; sie ist keine Veröffentlichung.
+Gemeint sind Prüfungen, die nur ein Mensch kann, etwa mit einem Konto, einem echten Gerät oder bei Rechtsfragen, und Prüfungen in einer Umgebung, die hier fehlt. In der ersten Probe hielt so eine Prüfung alles auf. Hängt eine Bauentscheidung daran, gilt bis dahin die Empfehlung. Würde ein Scheitern den ganzen Nutzen kosten, ist vorher ein [Versuch (FR-WP-04)](FR-WP-04.md) nötig. Was eine Adresse braucht, wird an einer Testadresse geprüft; das ist noch keine Veröffentlichung.
 source: delegated
 ## Acceptance criteria
 ### AC-WP-24 – Eigenes Paket für solche Prüfungen
 ```gherkin
 Given ein solches Kriterium, auch wenn es sich erst beim Bauen zeigt
 When es erkannt ist
-Then steht es im Klärungspaket für Menschen, mit Rolle, Erfolgskriterium und Vorbereitung durch Agenten, und zusätzlich im Umsetzungspaket, das etwas dafür baut.
+Then steht es im einen offenen Klärungspaket der Etappe, mit Rolle, Erfolgskriterium und Vorbereitung durch Agenten
+And steht es zusätzlich im Umsetzungspaket, das etwas dafür baut
+And wartet kein Umsetzungspaket auf das Klärungspaket.
 ```
 ### AC-WP-25 – Ungeprüftes bleibt sichtbar
 ```gherkin
-Given ein Kriterium, das in einem Umsetzungspaket und im Klärungspaket für Menschen steht
-When man das Umsetzungspaket in der Übersicht liest, auch nach „done“
-Then nennt sie es dort mit Titel als noch nicht von einem Menschen geprüft.
+Given ein solches Kriterium in einem Umsetzungspaket
+When man die Übersicht der Pakete liest, auch nach „done“
+Then steht das Kriterium dort mit Titel als noch nicht geprüft.
 ```
 ### AC-WP-26 – Etappe erst nach der Prüfung fertig
 ```gherkin
-Given ein offenes Klärungspaket für Menschen oder ein Kriterium, das sich nach dessen Abschluss geändert hat
+Given ein ungeprüftes Kriterium oder eines, das sich nach der Prüfung geändert hat
 When das Prüfskript läuft
-Then zeigt es sie als ungeprüft und die Etappe als nicht fertig, sodass sie nicht veröffentlicht wird und die nächste nicht beginnt.
+Then nennt es die Etappe nicht fertig
+And wird sie weder veröffentlicht noch die nächste begonnen.
 ```
 ### AC-WP-39 – Risiko bewusst annehmen
 ```gherkin
 Given ein Kriterium, das der Mensch nicht prüfen kann oder will
 When er die Folgen kennt und das Risiko ausdrücklich annimmt
-Then steht es mit Rolle und Grund als „ungeprüft, Risiko angenommen“ im Paket und bleibt so sichtbar, und die Etappe kann fertig werden; ein Agent nimmt es nie selbst an.
+Then steht es mit Rolle und Grund als „Risiko angenommen“ im Klärungspaket und bleibt in der Übersicht sichtbar
+And kann die Etappe fertig werden
+And nimmt ein Agent ein solches Risiko nie selbst an.
 ```
 ## Failure cases in real use
 - Mensch findet einen Mangel → [Was eine Änderung mit Paketen macht (FR-SPEC-11)](FR-SPEC-11.md)

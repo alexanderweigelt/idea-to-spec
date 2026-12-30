@@ -24,13 +24,13 @@ Owner: UI/UX. Appearance and accessibility, in the design.md format. Behaviour i
 ## Colors
 ## Typography
 ## Layout
-{{screens of this stage, small and large, navigation}}
+{{each screen of this stage from top to bottom, small and large, navigation}}
 ## Elevation & Depth
 ## Shapes
 ## Motion & Micro-interaction
 ## Voice & Content Strategy
 ## Components
-{{each component with its states: empty, loading, error, success}}
+{{each component with its states and wording: empty, loading, error, success}}
 ## Do's and Don'ts
 ## Accessibility
 {{WCAG 2.2 AA, or why it does not apply; what needs special attention here}}

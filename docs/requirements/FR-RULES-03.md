@@ -1,7 +1,7 @@
 # FR-RULES-03 – Agentenregeln begrenzen Tests und Abnahme
 Owner: REQUIREMENTS.md · Group: RULES · Status: draft
 ## Statement
-Die AGENTS.md müssen die Prüfbefehle des Projekts nennen, je Paket nur die passenden Tests verlangen, die volle Testreihe einmal vor einer Veröffentlichung, und festlegen, was ein Mangel ist und wie [jede Abnahme zu einem Ende kommt (FR-WP-07)](FR-WP-07.md), mit Halt nach zwei Runden.
+Die AGENTS.md müssen die Prüfbefehle nennen, die Tests je Paket begrenzen und regeln, wie [jede Abnahme zu einem Ende kommt (FR-WP-07)](FR-WP-07.md).
 ## Rationale
 Ersetzt „alle Prüfungen für jedes Paket“; ein voller Lauf dauerte zuletzt fast zwei Stunden.
 source: user

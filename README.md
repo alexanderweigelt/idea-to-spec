@@ -10,7 +10,7 @@ Geplant wird in Etappen: immer nur der kleinste Teil, den jemand sinnvoll nutzen
 
 | Schritt | Skill | Wofür |
 |---|---|---|
-| 1 | [spec-requirements](skills/spec-requirements/SKILL.md) | klärt Ziel und Anforderungen, legt die Projektstruktur an, lässt das größte Risiko sofort erproben |
+| 1 | [spec-requirements](skills/spec-requirements/SKILL.md) | führt vom Vertrag oder der groben Idee zu Anforderungen, legt die Projektstruktur an, lässt das größte Risiko sofort erproben |
 | 2 | Recht (folgt) | nur bei personenbezogenen Daten, fremden Inhalten oder Diensten Dritter |
 | 3 | [spec-design](skills/spec-design/SKILL.md) | nur mit Benutzeroberfläche: Gestaltung und Barrierefreiheit |
 | 4 | [spec-architecture](skills/spec-architecture/SKILL.md) | entscheidet Aufbau, Technik und Betrieb |
@@ -19,7 +19,7 @@ Geplant wird in Etappen: immer nur der kleinste Teil, den jemand sinnvoll nutzen
 | 7 | [spec-packages](skills/spec-packages/SKILL.md) | schneidet Arbeitspakete, jedes eine Sache zum Ausprobieren |
 | 8 | [spec-rules](skills/spec-rules/SKILL.md) | schreibt kurze Regeln für die Agenten, die danach bauen (AGENTS.md) |
 
-Die Skills sind noch nicht erprobt. Bis der Satz vollständig ist, liegen die abgelösten Prompts in [lib/](lib/README.md). Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).
+Die Skills sind in dieser Fassung noch nicht erprobt. Bis der Satz vollständig ist, liegen die abgelösten Prompts in [lib/](lib/README.md). Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Installieren
 

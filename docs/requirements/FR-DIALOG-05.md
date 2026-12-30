@@ -1,8 +1,9 @@
 # FR-DIALOG-05 – Fachprüfung vor dem Festschreiben
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Bevor ein Skill einen Wunsch oder eine Entscheidung festschreibt, muss er sie in seinem Fach prüfen (machbar, Kosten, Aufwand des Menschen, Störfälle, Widersprüche, einfacherer Weg) und nur Befunde melden, die Umfang, Kosten, Aufwand des Menschen oder Machbarkeit spürbar ändern, die wichtigsten zuerst und mit Empfehlung.
+Bevor ein Skill etwas festschreibt, muss er es in seinem Fach prüfen und spürbare Befunde mit Empfehlung melden.
 ## Rationale
+Geprüft werden Machbarkeit, Kosten, Aufwand des Menschen, Störfälle, Widersprüche und ein einfacherer Weg.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-13 – Widersprüche ungefragt melden

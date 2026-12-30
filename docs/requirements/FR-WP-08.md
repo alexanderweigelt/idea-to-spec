@@ -9,8 +9,9 @@ source: delegated
 ### AC-WP-36 – Begonnene Pakete sind sichtbar
 ```gherkin
 Given ein Paket, das auf einem anderen Branch in Arbeit ist
-When das Prüfskript auf dem gemeinsamen Branch läuft
-Then nennt es Branch, Stand (in Arbeit, wartet auf Abnahme, abgelehnt) und Runde aus der Paketdatei dort, damit es niemand ein zweites Mal beginnt, oder dass es das nicht prüfen konnte.
+When das Prüfskript läuft
+Then nennt es Branch, Stand und Runde, damit niemand es ein zweites Mal beginnt
+And sagt es, wenn es das nicht prüfen konnte.
 ```
 ### AC-WP-37 – Bestätigte Fallen festhalten
 ```gherkin

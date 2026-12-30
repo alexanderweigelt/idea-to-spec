@@ -1,8 +1,9 @@
 # FR-SPEC-01 – Gemeinsame Prüfung vor den Arbeitspaketen
 Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Bevor die Pakete einer Etappe entstehen, muss ein Prüf-Skill ihre Widersprüche, Lücken und offenen Fragen aller Fächer mit ID auflisten und in allen betroffenen Dokumenten lösen, und zwar gemeinsam mit der Projektleitung, was Umfang, Kosten, Machbarkeit oder Richtung ändert, und sonst selbst, statt sie an die Fach-Skills zurückzugeben.
+Bevor die Pakete einer Etappe entstehen, muss ein Prüf-Skill Widersprüche, Lücken und offene Fragen aller Fächer finden und lösen.
 ## Rationale
+Was Umfang, Kosten, Machbarkeit oder Richtung ändert, entscheidet die Projektleitung, den Rest der Skill. Er gibt nichts an die Fach-Skills zurück.
 Früher brauchten 12 Befunde vier Fachläufe, und jeder Lauf erzeugte neue Fragen. Nur hier darf ein Skill Inhalte mehrerer Fächer ändern. Alle Fachverantwortlichen können teilnehmen.
 source: user
 ## Acceptance criteria

@@ -11,7 +11,7 @@ Owner: security. The only place for threats, measures and security rules.
 |---|---|
 | {{what can happen, where}} | {{link to a SEC or FR requirement, or accepted because …}} |
 ## Rules for the code
-{{rules for the chosen technology that agents get wrong otherwise}}
+- {{a rule agents get wrong with this technology}} ([{{source}}]({{link}}))
 ## Catalog
 <!-- spec-check:catalog -->
 <!-- /spec-check:catalog -->
