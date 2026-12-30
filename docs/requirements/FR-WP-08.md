@@ -13,6 +13,12 @@ When das Prüfskript läuft
 Then nennt es Branch, Stand und Runde, damit niemand es ein zweites Mal beginnt
 And sagt es, wenn es das nicht prüfen konnte.
 ```
+### AC-WP-45 – Ergebnis der Abnahme kommt an
+```gherkin
+Given eine beendete Abnahme, auch eine Ablehnung
+When der Nächste mit einer frischen Kopie beginnt
+Then findet er Stand und Mängel dort, weil sie gesichert hat, wer abgenommen hat.
+```
 ### AC-WP-37 – Bestätigte Fallen festhalten
 ```gherkin
 Given eine beim Bauen bestätigte Erkenntnis, ohne die der Nächste in dieselbe Falle liefe

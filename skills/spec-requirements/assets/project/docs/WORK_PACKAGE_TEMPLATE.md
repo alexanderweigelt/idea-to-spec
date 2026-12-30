@@ -12,8 +12,8 @@ human: [{{only if no agent can check it: the role; else leave the line out}}]
 # {{WP-GROUP-NN}} – {{what a person can do afterwards; for clarify and trial: the question}}
 ## Goal
 {{what a person tries out and sees; for clarify: why the answer matters; with a human: first line what they do, second what an agent prepares}}
-## What applies
-- Not yet: {{what a chosen rule demands but another package brings, and what is there until then}} ([{{title}} ({{WP-GROUP-NN}})]({{link}}))
+## Not yet
+- {{what a chosen rule demands but another package brings, and what is there until then}} ([{{title}} ({{WP-GROUP-NN}})]({{link}}))
 ## Open defects
 - {{found in acceptance: what is violated, in words, and the steps to see it; delete it when fixed, leave the section out if empty}}
 ## Passed when

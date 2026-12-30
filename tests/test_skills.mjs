@@ -293,7 +293,7 @@ test('a package can be read and checked on its own', () => {
   assert.match(text2, /\*\*Nur zum Teil\.\*\*.*\n- Steht oben: kommt mit \[Jemand trägt etwas ein \(WP-LOAN-03\)\]\(WP-LOAN-03\.md\)\n\nDie ganze Anforderung:\nWenn jemand/);
   assert.doesNotMatch(text2, /AC-LOAN-12 –/);
   fails(/the line "applies: .* is missing/, { [`${W}3.md`]: wp(3).replace(/applies: .*\n/, '') });
-  fails(/holds only "- Not yet: …"/, { [`${W}3.md`]: wp(3, { more: '## What applies\n- Farben wie in DESIGN.md.\n' }) });
+  fails(/written by hand under "What applies"/, { [`${W}3.md`]: wp(3, { more: '## What applies\n- Farben wie in DESIGN.md.\n' }) });
   // An edit in the copy is undone, one in the source arrives in the package.
   const again = check(good, { prepare: (dir) => { run(dir); text(dir, `${W}2.md`, (t) => t.replace('in der Liste.', 'nirgends.')); text(dir, `${R}2.md`, (t) => t.replace('in der Liste.', 'ganz oben.')); } });
   assert.match(again.read[`${W}2.md`], /ganz oben\./);
@@ -307,13 +307,13 @@ const bar = design('## Colors\n### Farbe der Knöpfe\nKnöpfe sind `primary`, Te
 const security = doc('Security', '', '## Rules for the code\n### Eingaben\nWert < 5.');
 const ruled = { ...good, 'DESIGN.md': bar, 'SECURITY.md': security,
   [`${W}1.md`]: wp(1, { status: 'done', applies: 'ADR-STACK-01, DESIGN.md#farbe-der-knöpfe, SECURITY.md#eingaben' }),
-  [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01', applies: 'DESIGN.md#statusleiste, DESIGN.md#farbe-der-knöpfe', more: '## What applies\n- Not yet: Löschen (WP-LOAN-03).\n' }) };
+  [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01', applies: 'DESIGN.md#statusleiste, DESIGN.md#farbe-der-knöpfe', more: '## Not yet\n- Löschen (WP-LOAN-03).\n' }) };
 test('a package chooses rules, the script adds their wording', () => {
   const { code, out, read } = check(ruled);
   assert.equal(code, 0, out);
   assert.doesNotMatch(out, /Needs a package/);
   const text2 = read[`${W}2.md`];
-  assert.match(text2, /## What applies\n- Not yet: Löschen .*\n<!-- spec-check:rules -->[\s\S]*### \[Statusleiste\]\(\.\.\/\.\.\/DESIGN\.md#statusleiste\)\nZeigt „2 offen“, siehe \[Regel\]\(\.\.\/\.\.\/SECURITY\.md#eingaben\)/);
+  assert.match(text2, /## Not yet\n- Löschen [\s\S]*## Acceptance criteria\n[\s\S]*## What applies\n<!-- spec-check:rules -->[\s\S]*### \[Statusleiste\]\(\.\.\/\.\.\/DESIGN\.md#statusleiste\)\nZeigt „2 offen“, siehe \[Regel\]\(\.\.\/\.\.\/SECURITY\.md#eingaben\)/);
   assert.match(text2, /Werte: `colors\.primary` = #112233; `typography\.body` = fontSize 1rem/);
   assert.match(read[`${W}1.md`], /### \[Browser-Speicher \(ADR-STACK-01\)\]\(\.\.\/decisions\/ADR-STACK-01\.md\)\nChosen option/);
   assert.match(check({ ...ruled, [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02' }) }).out, /Needs a package \(1\)\n {2}the rule "Statusleiste" \(DESIGN\.md#statusleiste\): choose it/);
@@ -321,6 +321,10 @@ test('a package chooses rules, the script adds their wording', () => {
   bad(/"DESIGN\.md#leiste" is no rule; there are DESIGN\.md#farbe-der-knöpfe, DESIGN\.md#statusleiste/, { [`${W}3.md`]: wp(3, { applies: 'DESIGN.md#leiste' }) });
   bad(/"Colors" has text outside a "### title"/, { 'DESIGN.md': bar.replace('### Farbe der Knöpfe\n', '') });
   bad(/"Statusleiste" has \d+ words, at most 120/, { 'DESIGN.md': bar.replace('Zeigt', 'wort '.repeat(120)) });
+  // Every value of the head reaches a package, and older packages get the new order.
+  bad(/no rule names `colors\.text`, so no package gets the value/, { 'DESIGN.md': bar.replace('  primary:', '  text: "#000000"\n  primary:') });
+  const old = check({ ...ruled, [`${W}2.md`]: ruled[`${W}2.md`].replace('## Not yet', '## What applies\n<!-- spec-check:rules -->\nalt\n<!-- /spec-check:rules -->\n\n## Not yet') });
+  assert.equal(old.read[`${W}2.md`], text2);
   bad(/two sections are called "Statusleiste"/, { 'DESIGN.md': bar.replace('Farbe der Knöpfe', 'Statusleiste') });
 });
 
@@ -343,6 +347,7 @@ test('nothing unchecked is published, nothing is cut before outsiders have read 
   const code = (files) => { let c; check(files, { prepare: (dir) => { c = run(dir, '--release'); } }); return c; };
   const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done' }) };
   assert.equal(code(done).status, 0);
+  assert.match(check(good, { approved: false, prepare: (dir) => text(dir, 'README.md', (t) => `${t}- Stage 1: ready for reading\n`) }).out, /missing: .*reading by two outsiders, the next step of spec-review/);
   assert.match(code(good).stdout, /NOT FREE TO PUBLISH/);
   const human = wp(4, { kind: 'clarify', human: 'user', covers: 'AC-LOAN-01', more: '## Passed when\n- AC-LOAN-01 – ja\n' });
   assert.equal(code({ ...done, [`${W}4.md`]: human }).status, 1);

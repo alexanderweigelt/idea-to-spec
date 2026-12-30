@@ -21,9 +21,10 @@ Then erkennt er das aus REQUIREMENTS.md und setzt markierte Annahmen, statt zu f
 And gibt er die Etappe mit Quelle „delegated“ frei
 And fragt er nur noch bei Alarmen und ob der Rest reicht, falls das größte Risiko eintritt.
 ```
-### AC-DIALOG-32 – Vorgaben bleiben auch dann bestehen
+### AC-DIALOG-32 – Vorgaben, Umfang und Kriterien bleiben auch dann bestehen
 ```gherkin
-Given eine Empfehlung, die eine Vorgabe lockert oder das Ziel ändert, etwa eine fertige App statt einer eigenen
-When der Mensch „entscheide selbst“ gesagt hat
-Then bleibt sie eine Empfehlung, bis er sie eigens bestätigt.
+Given eine Empfehlung, die eine Vorgabe lockert, ein Kriterium erleichtert, etwas Neues hinzufügt, auch nur eine Anzeige, oder das Ziel ändert
+When der Mensch „entscheide selbst“ gesagt hat, auch für das ganze Vorhaben
+Then bleibt sie eine Empfehlung, bis er sie eigens bestätigt
+And steht Neues bis dahin unter „Later“.
 ```

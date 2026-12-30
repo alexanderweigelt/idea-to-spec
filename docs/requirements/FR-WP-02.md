@@ -21,6 +21,20 @@ When man es liest
 Then steht dort der volle Wortlaut jedes versprochenen Kriteriums und jeder gewählten [Vorgabe (FR-SPEC-13)](FR-SPEC-13.md)
 And hat das Prüfskript ihn aus den Quellen eingesetzt, nicht der Skill abgeschrieben.
 ```
+### AC-WP-43 – Zuerst, was zu tun ist
+```gherkin
+Given ein beliebiges Arbeitspaket
+When man es von oben liest
+Then kommen Ziel, was noch nicht gilt, offene Mängel und Kriterien
+And stehen die Vorgaben zum Nachschlagen am Ende.
+```
+### AC-WP-44 – Vorgabe gilt sofort
+```gherkin
+Given eine gewählte Vorgabe, zu der ein Kriterium erst in einem späteren Paket steht
+When jemand das Paket abnimmt
+Then prüft er sie an allem, was dieses Paket baut, außer das Paket nennt sie unter „Not yet“
+And sagt das Paket das selbst.
+```
 ### AC-WP-29 – Kriterium im richtigen Paket
 ```gherkin
 Given ein Kriterium, das mehrere Funktionen braucht

@@ -22,11 +22,15 @@ Owner: UI/UX. Appearance and accessibility, in the design.md format. Behaviour i
 ## Overview
 {{character of the product, target devices; leave out sections that stay empty, keep the order}}
 ## Colors
-<!-- From here to Accessibility: every rule under its own short title, at most 120 words. Packages choose rules by title. Name values of the head in backticks, the script adds them. -->
+<!-- From here to Accessibility: every rule under its own short title, at most 120 words. Packages choose rules by title. Name every value of the head in backticks in at least one rule, the script adds it there. -->
 ### {{Colors in use}}
-{{which color for what: `primary` marks what can be tapped}}
+`text` on `surface`; `primary` {{marks what can be tapped}}; `error` {{only for errors, always with words}}
 ## Typography
+### {{Text sizes}}
+`body` {{for everything that is read}}
 ## Layout
+### {{Page}}
+`md` {{between blocks and at the edge}}
 ### {{screen}}
 {{from top to bottom, small and large, order of lists, what it shows first and when it is empty}}
 ## Elevation & Depth

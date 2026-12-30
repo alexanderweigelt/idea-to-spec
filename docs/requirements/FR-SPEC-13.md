@@ -22,7 +22,8 @@ Then nennt es jeden Abschnitt und jede geltende Entscheidung, die kein Paket gew
 ```gherkin
 Given ein Abschnitt aus DESIGN.md, der einen Wert nur beim Namen nennt, etwa eine Farbe
 When das Prüfskript ihn ins Paket einsetzt
-Then steht der Wert selbst dabei.
+Then steht der Wert selbst dabei
+And meldet das Skript jeden Wert, den kein Abschnitt nennt, weil er sonst in keinem Paket ankommt.
 ```
 ### AC-SPEC-49 – Geänderte Vorgabe erreicht Gebautes
 ```gherkin

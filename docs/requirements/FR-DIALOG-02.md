@@ -17,7 +17,8 @@ Then stellt sie dazu keine Frage.
 ```gherkin
 Given ein offener Punkt ohne Einfluss auf Umfang, Kosten, Machbarkeit oder Prüfbarkeit
 When die KI ihn behandelt
-Then setzt sie eine markierte Annahme statt einer Frage.
+Then setzt sie eine markierte Annahme statt einer Frage
+And lässt sie ganz weg, was [dem Bauenden freisteht (FR-SPEC-01)](FR-SPEC-01.md).
 ```
 ### AC-DIALOG-05 – Annahmen gesammelt bestätigen
 ```gherkin

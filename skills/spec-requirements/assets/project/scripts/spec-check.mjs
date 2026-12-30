@@ -26,7 +26,7 @@ const DESIGN = ['Overview', 'Colors', 'Typography', 'Layout', 'Elevation & Depth
 const SECTIONS = {
   requirement: ['Statement', 'Rationale', 'Acceptance criteria', 'Failure cases in real use'],
   decision: ['Context and Problem Statement', 'Decision Drivers', 'Considered Options', 'Decision Outcome', 'Pros and Cons of the Options', 'More Information'],
-  package: ['Goal', 'What applies', 'Open defects', 'Acceptance criteria', 'Passed when', 'Result'],
+  package: ['Goal', 'Not yet', 'Open defects', 'Acceptance criteria', 'What applies', 'Passed when', 'Result'],
 };
 // Sections that tell the builder something: all of their text sits under "### title", so that a package can choose it.
 const RULES = {
@@ -218,9 +218,9 @@ for (const file of list('docs/work-packages')) {
   if (!['build', 'clarify', 'trial'].includes(p.kind)) fail(file, 'kind must be build, clarify or trial');
   if (!(p.stage >= 1 && p.stage <= stage)) fail(file, `stage must be a number up to ${stage}`);
   if (!section(text, 'Goal')) fail(file, 'Goal is empty');
-  onlySections(file, text, p.kind === 'build' ? SECTIONS.package.slice(0, 4) : SECTIONS.package);
+  onlySections(file, text, p.kind === 'build' ? SECTIONS.package.slice(0, 5) : SECTIONS.package);
   if (p.kind === 'build' && p.live && front(text, 'applies') === undefined) fail(file, 'the line "applies: [DESIGN.md#…, ARCHITECTURE.md#…, SECURITY.md#…, ADR-GROUP-01]" is missing; it chooses the rules this package needs');
-  if (p.live) for (const l of section(byHand(text), 'What applies').split('\n')) if (l.trim() && !/^- Not yet: \S/.test(l)) fail(file, `"${l.slice(0, 60)}" is written by hand under "What applies", which holds only "- Not yet: …"; put it into the document responsible, under a "### title", and choose that in "applies"`);
+  if (p.live) for (const l of section(byHand(text), 'What applies').split('\n')) if (l.trim()) fail(file, `"${l.slice(0, 60)}" is written by hand under "What applies", which the script fills. What another package brings goes under "## Not yet", all else into the document responsible, under a "### title" chosen in "applies"`);
   if (p.status === 'done' && p.defects) fail(file, 'is done, but has open defects; delete a defect only when it is fixed');
   // What the package promises: single criteria, or all criteria of a requirement
   // A finished package promised what a requirement held at that time, not what was added later.
@@ -351,8 +351,10 @@ const values = new Map(); // names in the head of DESIGN.md → values
     }
   }
 }
+for (const list of values.values()) list.forEach((v, i) => { list[i] = v.replace(/\{([\w.-]+)\}/g, (all, name) => values.get(name)?.join(', ') ?? all); });
+const named = (text) => [...values.keys()].filter((name) => [...text.matchAll(/`\{?([\w.-]+)\}?`/g)].some(([, x]) => name === x || (name.split('.').length === 2 && name.endsWith(`.${x}`))));
 const withValues = (text) => {
-  const used = [...values.keys()].filter((name) => [...text.matchAll(/`\{?([\w.-]+)\}?`/g)].some(([, x]) => name === x || (name.split('.').length === 2 && name.endsWith(`.${x}`))));
+  const used = named(text);
   return used.length ? `${text}\n\n${readme.match(/^## IDs lesen/m) ? 'Werte' : 'Values'}: ${used.map((name) => `\`${name}\` = ${values.get(name).join(', ')}`).join('; ')}` : text;
 };
 for (const file of ['DESIGN.md', 'ARCHITECTURE.md', 'SECURITY.md', 'LEGAL.md'].filter(existsSync)) {
@@ -372,6 +374,11 @@ for (const file of ['DESIGN.md', 'ARCHITECTURE.md', 'SECURITY.md', 'LEGAL.md'].f
       rulebook.set(ref, { title: called, file, text: file === 'DESIGN.md' ? withValues(text) : text });
     }
   }
+}
+{
+  const all = [...rulebook].filter(([, r]) => r.file === 'DESIGN.md').map(([, r]) => r.text).join('\n');
+  const lost = [...values.keys()].filter((name) => name.split('.').length === 2 && !named(all).includes(name));
+  if (lost.length) fail('DESIGN.md', `no rule names ${lost.map((name) => `\`${name}\``).join(', ')}, so no package gets the value; name it in the rule that uses it, or delete it`);
 }
 for (const [id, d] of decisions) if (d.status === 'accepted') rulebook.set(id, { title: d.title, file: d.file, text: section(read(d.file), 'Decision Outcome').split(/^### /m)[0].trim() });
 const called = (ref) => (REF.test(ref) && !ref.startsWith('ADR-') ? `"${rulebook.get(ref)?.title ?? 'removed or renamed'}" (${ref})` : ref);
@@ -405,26 +412,7 @@ const differs = (p, ac) => {
 };
 for (const id of same) if (!requirements.has(id) && !owner.has(id) && !REF.test(id)) fail('--same', `${id} is no requirement, criterion or rule`);
 const ruleArea = (blocks, done) => `<!-- spec-check:rules -->\n_${done ? say('The rules as they were when this was accepted. The current ones are behind the links.', 'Die Vorgaben, wie sie bei der Abnahme galten. Die aktuellen stehen hinter den Links.')
-  : say('Copied by the check script from the linked places. Change it only there; if the two differ, the source holds.', 'Vom Prüfskript von den verlinkten Stellen übernommen. Nur dort ändern; bei Abweichung gilt die Quelle.')}_\n\n${blocks.join('\n\n')}\n<!-- /spec-check:rules -->`;
-for (const [, p] of kept) {
-  if (p.status === 'done' && p.ruleCopy) {
-    for (const ref of same.filter((x) => p.ruleCopy.has(x))) if (rulebook.has(ref)) p.ruleCopy.set(ref, ruleBlock(ref)); else p.ruleCopy.delete(ref);
-  } else {
-    for (const ref of p.rules) if (!rulebook.has(ref)) {
-      const next = decisions.get(ref)?.status?.match(/^superseded by (\S+)$/)?.[1];
-      const near = [...rulebook.keys()].filter((r) => r.split('#')[0] === ref.split('#')[0]);
-      if (p.live && !(decisions.get(ref)?.status === 'proposed')) fail(p.file, next ? `${ref} was replaced, choose ${next}` : `"${ref}" is no rule${near.length ? `; there are ${near.join(', ')}` : ''}`);
-    }
-    p.ruleCopy = new Map(p.rules.filter((ref) => rulebook.has(ref)).map((ref) => [ref, ruleBlock(ref)]));
-  }
-  if (!p.ruleCopy.size && !read(p.file).includes('<!-- spec-check:rules -->')) continue;
-  const text = read(p.file);
-  const area = ruleArea([...p.ruleCopy.values()], p.status === 'done');
-  const old = [...text.matchAll(generatedPart)].find((m) => m[1] === 'rules')?.[0];
-  if (old) write(p.file, text.replace(old, () => area));
-  else if (/^## What applies\n/m.test(text)) write(p.file, text.replace(/^(## What applies\n(?:(?!## )[^\n]*\n)*?)\n*(?=## |(?![\s\S]))/m, (_, a) => `${a}${area}\n\n`));
-  else write(p.file, `${text.trimEnd()}\n\n## What applies\n${area}\n`);
-}
+  : say('To look up. All of it holds for what this package builds and is checked with it, except what stands under "Not yet", even if a criterion for it comes later. Copied by the check script; change it only at the linked place.', 'Zum Nachschlagen. Alles gilt für das, was dieses Paket baut, und wird hier geprüft, auch wenn ein Kriterium dazu erst später kommt. Ausgenommen ist, was unter „Not yet“ steht. Vom Prüfskript übernommen; nur an der verlinkten Stelle ändern.')}_\n\n${blocks.join('\n\n')}\n<!-- /spec-check:rules -->`;
 for (const [, p] of kept) {
   const finished = p.status === 'done' && p.copy.size;
   if (finished) for (const id of same) for (const ac of p.criteria.filter((x) => x === id || owner.get(x) === id)) {
@@ -447,6 +435,26 @@ for (const [, p] of kept) {
   const text = read(p.file);
   const old = [...text.matchAll(generatedPart)].find((m) => m[1] === 'criteria')?.[0];
   write(p.file, old ? text.replace(old, () => area) : `${text.trimEnd()}\n\n## Acceptance criteria\n${area}\n`);
+}
+// The rules follow at the end.
+for (const [, p] of kept) {
+  if (p.status === 'done' && p.ruleCopy) {
+    for (const ref of same.filter((x) => p.ruleCopy.has(x))) if (rulebook.has(ref)) p.ruleCopy.set(ref, ruleBlock(ref)); else p.ruleCopy.delete(ref);
+  } else {
+    for (const ref of p.rules) if (!rulebook.has(ref)) {
+      const next = decisions.get(ref)?.status?.match(/^superseded by (\S+)$/)?.[1];
+      const near = [...rulebook.keys()].filter((r) => r.split('#')[0] === ref.split('#')[0]);
+      if (p.live && !(decisions.get(ref)?.status === 'proposed')) fail(p.file, next ? `${ref} was replaced, choose ${next}` : `"${ref}" is no rule${near.length ? `; there are ${near.join(', ')}` : ''}`);
+    }
+    p.ruleCopy = new Map(p.rules.filter((ref) => rulebook.has(ref)).map((ref) => [ref, ruleBlock(ref)]));
+  }
+  if (!p.ruleCopy.size && !read(p.file).includes('<!-- spec-check:rules -->')) continue;
+  const text = read(p.file);
+  const area = ruleArea([...p.ruleCopy.values()], p.status === 'done');
+  const old = [...text.matchAll(generatedPart)].find((m) => m[1] === 'rules')?.[0];
+  // Last in the file: for looking up, after goal and criteria
+  const rest = (old ? text.replace(old, '') : text).replace(/^## What applies\n\s*(?=## |(?![\s\S]))/m, '').replace(/\n{3,}/g, '\n\n').trimEnd();
+  write(p.file, /^## What applies$/m.test(rest) ? `${rest}\n${area}\n` : `${rest}\n\n## What applies\n${area}\n`);
 }
 
 // Coverage per criterion. A finished package counts only if the criterion and the sentence above it still read as accepted.
@@ -655,7 +663,7 @@ for (const b of blocks) tell(`PLANNING BLOCKED: ${b}`);
 const missing = [
   !existsSync(planning) && `${planning}, which spec-requirements sets up`, !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md', !existsSync('SECURITY.md') && 'SECURITY.md',
   drafts.length && `consent to the drafts ${drafts.join(', ')}`, proposed.length && `consent to the proposed ${proposed.join(', ')}`,
-  questions.length && 'answers to the open questions', blocks.length && 'answer to the biggest risk', !builds(stage).length && approved(stage) && !readFirst(stage) && 'reading by two outsiders before the approval; spec-review does it and adds ", read by developer and tester" to the line in README.md', !approved(stage) && 'approval in README.md',
+  questions.length && 'answers to the open questions', blocks.length && 'answer to the biggest risk', !builds(stage).length && approved(stage) && !readFirst(stage) && 'reading by two outsiders before the approval; spec-review does it and adds ", read by developer and tester" to the line in README.md', !approved(stage) && (new RegExp(`^- Stage ${stage}: ready for reading`, 'm').test(readme) ? 'reading by two outsiders, the next step of spec-review, then approval in README.md' : 'approval in README.md'),
   errors.length && `repair of ${errors.length} error(s) below`,
 ].filter(Boolean);
 tell(missing.length ? `Not ready for new packages, missing: ${missing.join('; ')}` : 'Ready for new packages');

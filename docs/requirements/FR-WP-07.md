@@ -12,7 +12,8 @@ source: delegated
 Given eine Beobachtung bei der Abnahme
 When sie festgehalten wird
 Then nennt ein Mangel in Worten, was verletzt ist, und den Weg zum Nachstellen
-And hält alles andere das Paket nicht auf und wird eine Zeile unter „Later“ oder eine offene Frage.
+And beanstandet niemand, was [dem Bauenden freisteht (FR-SPEC-01)](FR-SPEC-01.md)
+And hält ein neuer Wunsch das Paket nicht auf, sondern wird eine Zeile unter „Later“.
 ```
 ### AC-WP-31 – Was fertig heißt
 ```gherkin
