@@ -6,7 +6,7 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent.parent
 ROOT = TESTS.parent
 LIB = ROOT / "lib"
-REQ_DIR = ROOT / "docs" / "requirements"
+REQ_DIR = ROOT / "tests" / "fixtures" / "requirements"  # superseded criteria, only for the old prompts in lib/
 
 ID_KINDS = ("FR", "AC", "OQ", "ADR", "SEC", "DES", "WP")
 # Any ID-like token, also with a kind outside the allowed list (AC-REQ-03).
@@ -41,7 +41,7 @@ def check(results, cid, ac, ok, detail="", level="fail"):
 
 
 def ac_text(ac_id):
-    """Gherkin text of an AC from docs/requirements (for the judge)."""
+    """Gherkin text of a superseded AC (for the judge)."""
     for f in sorted(REQ_DIR.glob("*.md")):
         t = f.read_text(encoding="utf-8")
         m = re.search(r"^### " + re.escape(ac_id) + r"(?: – [^\n]*)?\s*\n```gherkin\n(.*?)\n```", t, re.M | re.S)

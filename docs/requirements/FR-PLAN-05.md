@@ -1,0 +1,41 @@
+# FR-PLAN-05 – Schwieriges finden und den Plan danach richten
+Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
+## Statement
+Bevor eine Kernfunktion geplant wird, muss der Skill ihren echten Gebrauch auf versteckte Schwierigkeiten durchgehen und bei einem Fund den Plan ändern, notfalls auch das Ziel.
+## Rationale
+Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte.
+source: user, delegated
+## Acceptance criteria
+### AC-PLAN-16 – Der echte Gebrauch wird durchgespielt
+```gherkin
+Given eine neue, geänderte oder beim Bauen gescheiterte Kernfunktion
+When der Skill sie plant
+Then geht er sie Schritt für Schritt durch mit echten Daten, fremden Geräten und Diensten, mehreren Nutzern im selben Moment, besonderen Tagen und Zuständen wie Ferien oder Zeitumstellung und Menschen, die etwas vergessen
+And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig ausschließen.
+```
+### AC-PLAN-17 – Ein Fund ändert etwas
+```gherkin
+Given ein Fund
+When der Rahmen der Etappe steht
+Then ist er mit seiner Folge festgehalten: fertiges Produkt, anderer Weg, kleinerer Umfang, früher Versuch oder geänderte Zusage
+And steht eine kleinere Schwierigkeit, die keinen Umbau verlangt, wenigstens als Kriterium in der Anforderung.
+```
+### AC-PLAN-18 – Kein unhaltbares Versprechen
+```gherkin
+Given Ziel und Zusagen nach der Suche
+When man jede gegen die Funde hält
+Then ist sie haltbar formuliert, und eine verbleibende Grenze steht direkt bei ihr, nicht nur im Gespräch
+And hat die Projektleitung einer geänderten Zusage zugestimmt.
+```
+### AC-PLAN-19 – Früheres Scheitern zuerst verstehen
+```gherkin
+Given ein früherer Versuch an derselben Sache
+When der Skill sie plant
+Then hat er dessen Code auf allen Branches und die Mängel gelesen und nennt die Ursache; eine unbekannte Ursache zählt als Fund.
+```
+### AC-PLAN-20 – Ohne Fund kein Text
+```gherkin
+Given eine Kernfunktion ohne Fund
+When man Gespräch und Dokumente liest
+Then gibt es dazu weder Frage noch Bericht; für die ganze Etappe genügt eine Zeile, dass gesucht wurde.
+```

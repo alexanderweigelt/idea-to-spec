@@ -1,0 +1,33 @@
+# FR-PACK-05 – Die Arbeit übersteht jeden Wechsel
+Owner: REQUIREMENTS.md · Group: PACK · Status: draft
+## Statement
+Wer eine Arbeit übernimmt, muss ihren Stand, ihre Mängel und das Gelernte ohne das frühere Gespräch in den Dateien finden.
+## Rationale
+Ein abgelehntes Paket galt früher anderswo als bereit, sodass jemand von vorn begonnen hätte. Der Stand steht nur im Paket selbst. Geht der Plan nicht auf, soll niemand daran vorbeibauen.
+source: delegated
+## Acceptance criteria
+### AC-PACK-16 – Der Stand ist sichtbar
+```gherkin
+Given ein begonnenes, abgelehntes oder angehaltenes Paket, auch auf einem anderen Branch
+When jemand mit einer frischen Kopie das Prüfskript startet
+Then sieht er Stand, Runde und Ort, weil jeder sein Ergebnis gesichert hat, oder dass es sich nicht feststellen ließ.
+```
+### AC-PACK-17 – Anhalten statt vorbeibauen
+```gherkin
+Given ein Paket, dessen Plan nicht aufgeht, weil die Lösung nicht trägt, ein Kriterium unerfüllbar oder nutzlos ist oder etwas fehlt
+When der Bauende das merkt
+Then hält er es mit Grund an und nimmt eines, das nicht darauf aufbaut
+And ändert die Planung Lösung, Umfang oder Zusage, bevor es weitergeht.
+```
+### AC-PACK-18 – Kleine Fragen halten nicht auf
+```gherkin
+Given eine offene Frage beim Bauen, die den Plan nicht umwirft
+When die Antwort aussteht
+Then baut der Agent weiter, hält eine Annahme mit möglichen schädlichen Folgen an der zuständigen Stelle markiert fest und wartet nur vor einem Schritt, den man nicht zurücknehmen kann.
+```
+### AC-PACK-19 – Fallen bleiben bekannt
+```gherkin
+Given eine beim Bauen bestätigte Falle, in die der Nächste wieder liefe
+When das Paket fertig ist
+Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest.
+```

@@ -34,7 +34,7 @@ mkdir -p .claude/skills && cp -R /tmp/idea-to-spec/skills/spec-* .claude/skills/
 
 ## IDs lesen
 
-Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-FLOW-01: Anforderung Nr. 01 in der Gruppe FLOW. Eine vergebene ID ändert sich nie; der Dateiname einer Anforderung ist ihre ID.
+Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-PLAN-01: Anforderung Nr. 01 in der Gruppe PLAN. Eine vergebene ID ändert sich nie und wird nie neu vergeben; der Dateiname einer Anforderung ist ihre ID.
 
 | Art | Bedeutung |
 |---|---|
@@ -48,14 +48,15 @@ Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-FLOW-01: Anforderung Nr.
 
 | Gruppe | Thema |
 |---|---|
-| SCOPE | Zweck und Abgrenzung |
-| FLOW | Ablauf, Etappen und Fächer |
-| DIALOG | Gesprächsführung und Prüftiefe |
-| REQ | Anforderungen und IDs |
-| SPEC | Dokumente, Prüfung und Freigabe |
-| WP | Arbeitspakete |
-| RULES | Agentenregeln im Zielprojekt |
-| USE | Lieferung und Nutzung |
+| GOAL | Ziel und Grenzen |
+| TALK | Gespräch |
+| PLAN | Planen |
+| DOC | Dokumente |
+| PACK | Arbeitspakete |
+| LIFE | Leben |
+| SKILL | Die Skills selbst |
+
+Die früheren Gruppen SCOPE, FLOW, DIALOG, REQ, SPEC, WP, RULES und USE sind abgelöst. Ihre IDs bleiben gesperrt.
 
 ## Specification
 
