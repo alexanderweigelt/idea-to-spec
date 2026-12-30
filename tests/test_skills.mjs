@@ -87,6 +87,7 @@ const fails = (message, files, options) => {
   assert.match(out, message);
   assert.equal(code, 1);
 };
+const commitAll = (dir) => { git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x', '--allow-empty'); };
 const errorsOf = (out) => out.split('\n').filter((l) => l.startsWith('ERROR'));
 
 test('skills are small and have a valid header', () => {
@@ -172,11 +173,21 @@ test('checks only a human can do', () => {
   assert.match(packages, /WP-LOAN-01\.md.*done, not checked by a human: AC-LOAN-01/);
   assert.match(packages, /WP-LOAN-04\.md.*waits for a human/);
   const closed = human({ status: 'done', more: `${human().split('---\n').pop().split('sehen.\n')[1]}## Result\nPassed: geprüft.\n` });
-  assert.match(check({ ...done, [`${W}4.md`]: closed }).out, /Stage 1 is finished/);
+  assert.match(check({ ...done, [`${W}4.md`]: closed }, { prepare: commitAll }).out, /Stage 1 is finished/);
+  const later = (edit) => check({ ...done, [`${W}4.md`]: closed }, { prepare: (dir) => { commitAll(dir); edit(dir); commitAll(dir); } }).out;
+  const text = (dir, file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), 'utf8')));
+  const newer = (dir) => {
+    text(dir, `${R}1.md`, (t) => t.replace('in der Liste.', 'ganz oben.'));
+    writeFileSync(join(dir, `${W}5.md`), wp(5, { status: 'done' }));
+  };
+  assert.match(later(newer), /AC-LOAN-01 \(changed after the check[\s\S]*Stage 1 is not finished/);
+  const again = later((dir) => { newer(dir); writeFileSync(join(dir, `${W}6.md`), human().replace('WP-LOAN-04', 'WP-LOAN-06')); });
+  assert.deepEqual(errorsOf(again), []);
+  assert.match(again, /Not checked by a human \(1\)\n {2}AC-LOAN-01\n/);
   const second = { edit: { 'REQUIREMENTS.md': (t) => t.replace('Current stage: 1', 'Current stage: 2') } };
   fails(/stage 1 is not finished: WP-LOAN-04/, { ...done, [`${W}4.md`]: human() }, second);
   fails(/which only a human can finish/, { [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-04' }), [`${W}4.md`]: human() });
-  fails(/more than one package for human checks: WP-LOAN-04, WP-LOAN-05/, { [`${W}4.md`]: human(), [`${W}5.md`]: human().replace('WP-LOAN-04', 'WP-LOAN-05') });
+  fails(/more than one open package for human checks: WP-LOAN-04, WP-LOAN-05/, { [`${W}4.md`]: human(), [`${W}5.md`]: human().replace('WP-LOAN-04', 'WP-LOAN-05') });
   fails(/needs a line for AC-LOAN-01/, { [`${W}4.md`]: human({ more: '## Passed when\nAlles gut.\n' }) });
   fails(/Result must begin with "Passed: "/, { [`${W}4.md`]: closed.replace('Passed: geprüft', 'Fertig') });
   fails(/only in a package of kind clarify/, { [`${W}3.md`]: wp(3, { human: 'AC-LOAN-01' }) });
@@ -210,6 +221,31 @@ test('a requirement changed after its package was finished needs a new one', () 
   assert.match(check(done).out, /Could not check whether requirements changed/);
 });
 
+test('each missing precondition alone keeps the stage from being built', () => {
+  const without = (...files) => Object.fromEntries(Object.entries(good).filter(([f]) => !files.includes(f) && !f.includes('work-packages')));
+  const state = (files, options) => check(files, options).out.split('\n').find((l) => /ree to build/.test(l));
+  const only = (reason) => `Not free to build, missing: ${reason}`;
+  assert.equal(state(without()), 'Free to build');
+  assert.equal(state(without(), { approved: false }), only('approval in README.md'));
+  assert.equal(state(without('SECURITY.md')), only('SECURITY.md'));
+  assert.equal(state(without('docs/decisions/ADR-STACK-01.md')), only('ARCHITECTURE.md'));
+  assert.equal(state({ ...without(), 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'proposed') }), only('proposed ADR-STACK-01'));
+  assert.equal(state({ ...without(), [`${R}2.md`]: fr(2, { status: 'draft' }) }), only('drafts FR-LOAN-02'));
+  assert.equal(state(without(), { edit: { 'REQUIREMENTS.md': (t) => `${t}- OQ-LOAN-01 – Wie lange? Recommendation: 14 Tage.\n` } }), only('open questions'));
+  assert.equal(state({ ...without(), [`${W}1.md`]: wp(1, { kind: 'trial', more: '## Passed when\nx\n' }) }), only('open trial'));
+});
+
+test('a stage is finished only with everything covered and the full history', () => {
+  const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done' }) };
+  assert.match(check(done, { prepare: commitAll }).out, /Stage 1 is finished/);
+  assert.match(check({ ...done, [`${W}2.md`]: wp(2, { status: 'dropped', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done', needs: '' }) }, { prepare: commitAll }).out, /Needs a package \(1\)\n {2}FR-LOAN-02[\s\S]*is not finished/);
+  assert.match(check({ ...done, [`${R}2.md`]: fr(2, { status: 'draft' }) }, { prepare: commitAll }).out, /is not finished/);
+  fails(/needs WP-LOAN-01, which was dropped/, { [`${W}1.md`]: wp(1, { status: 'dropped' }) });
+  const shallow = check(done, { prepare: (dir) => { commitAll(dir); commitAll(dir); writeFileSync(join(dir, '.git/shallow'), git(dir, 'rev-parse', 'HEAD')); } }).out;
+  assert.match(shallow, /cannot be told without the full Git history/);
+  assert.match(shallow, /Next free IDs: unknown/);
+});
+
 test('faulty links and texts', () => {
   fails(/dead link FR-LOAN-09\.md/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-09.md)\n' }) });
   fails(/dead anchor/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-01.md#ac-loan-07)\n' }) });
@@ -238,7 +274,9 @@ test('a trial says whether it passed', () => {
   const trial = (result) => ({ [`${W}3.md`]: wp(3, { kind: 'trial', status: 'done', more: `## Passed when\nx\n## Result\n${result}\n` }) });
   fails(/must begin with "Passed: " or "Failed: "/, trial('Fertig.'));
   assert.equal(check({ ...good, ...trial('Passed: geht.') }).code, 0);
-  assert.match(check({ ...good, ...trial('Failed: geht nicht.') }, { approved: false }).out, /TRIAL FAILED: WP-LOAN-03/);
+  assert.match(check({ ...good, ...trial('Failed: geht nicht.') }).out, /TRIAL FAILED: WP-LOAN-03[\s\S]*Not free to build, missing: answer to the failed trial/);
+  const dropped = Object.fromEntries(Object.entries(trial('Failed: geht nicht.')).map(([f, t]) => [f, t.replace('status: done', 'status: dropped')]));
+  assert.doesNotMatch(check({ ...good, ...dropped }).out, /TRIAL FAILED|Not free/);
 });
 
 test('an outdated copy is noticed without changing the repository', () => {

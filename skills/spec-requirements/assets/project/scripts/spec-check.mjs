@@ -174,7 +174,7 @@ for (const file of list('docs/work-packages')) {
   if (p.kind !== 'build' && p.status === 'done' && !section(text, 'Result')) fail(file, 'is done, but Result is empty');
   if (p.human.length && p.status === 'done' && !/^Passed: \S/.test(section(text, 'Result'))) fail(file, 'is done only when a human has checked everything: Result must begin with "Passed: "');
   if (p.kind === 'trial' && p.status === 'done' && !/^(Passed|Failed): \S/.test(section(text, 'Result'))) fail(file, 'Result of a trial must begin with "Passed: " or "Failed: "');
-  p.failed = p.kind === 'trial' && /^Failed: /.test(section(text, 'Result'));
+  p.failed = p.kind === 'trial' && p.status === 'done' && /^Failed: /.test(section(text, 'Result'));
   if (words(text) > LIMITS.packageWords) fail(file, `${words(text)} words, at most ${LIMITS.packageWords}; evidence and progress belong in the pull request`);
 }
 const number = (id) => Number(id.match(/\d+$/)[0]);
@@ -206,7 +206,7 @@ const proposed = [...decisions].filter(([, d]) => d.status === 'proposed').map((
 const builds = (n) => ordered.filter(([, p]) => p.kind === 'build' && p.stage === n && p.status !== 'dropped');
 for (let n = 1; n < stage; n += 1) {
   const left = open.filter(([, p]) => p.stage === n).map(([id]) => id);
-  if (left.length) fail('REQUIREMENTS.md', `stage ${stage} has begun, but stage ${n} is not finished: ${left.join(', ')}`);
+  if (left.length) fail('REQUIREMENTS.md', `stage ${stage} has begun, but stage ${n} is not finished: ${left.join(', ')}; build that first`);
   if (!builds(n).length) fail('REQUIREMENTS.md', `stage ${stage} has begun, but nothing of stage ${n} was built`);
 }
 const openBuilds = builds(stage).filter(([, p]) => p.status === 'open');
@@ -216,13 +216,15 @@ if (openBuilds.length) {
   if (questions.length) fail('docs/work-packages', `build packages exist, but questions are open: ${questions.map((q) => q.match(ID)[0]).join(', ')}`);
 }
 for (let n = 1; n <= stage; n += 1) {
-  const checks = ordered.filter(([, p]) => p.stage === n && p.human.length && p.status !== 'dropped').map(([id]) => id);
-  if (checks.length > 1) fail('docs/work-packages', `stage ${n} has more than one package for human checks: ${checks.join(', ')}; merge them`);
+  const checks = ordered.filter(([, p]) => p.stage === n && p.human.length && p.status === 'open').map(([id]) => id);
+  if (checks.length > 1) fail('docs/work-packages', `stage ${n} has more than one open package for human checks: ${checks.join(', ')}; merge them`);
 }
 
 // Coverage. A finished package counts only if statement and criteria still read as they did when it was finished.
 const history = !!git('rev-parse', '--verify', 'HEAD') && git('rev-parse', '--is-shallow-repository').trim() === 'false';
-const meaning = (text) => (section(text, 'Statement') + section(text, 'Acceptance criteria')).replace(/\]\([^)]*\)/g, ']').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+const plain = (text) => text.replace(/\]\([^)]*\)/g, ']').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const meaning = (text) => plain(section(text, 'Statement') + section(text, 'Acceptance criteria'));
+const criterion = (text, ac) => plain(text.split(/^(?=##)/m).find((p) => p.startsWith(`### ${ac}\n`)) ?? '');
 const finishedAt = (file) => {
   if (front(git('show', `HEAD:./${file}`), 'status') !== 'done') return ''; // finished just now, not committed yet
   return git('log', '-1', '--format=%H', '-G^status:', '--', file).trim();
@@ -240,7 +242,17 @@ if (allBuilds.length) {
     }
   }
 }
-const unchecked = open.flatMap(([, p]) => p.human);
+const unchecked = [...new Set(open.flatMap(([, p]) => p.human))];
+// A human check counts only for the wording that was checked.
+const recheck = [];
+if (history) {
+  const checks = ordered.filter(([, p]) => p.status === 'done' && p.human.length).map(([, p]) => [p, finishedAt(p.file)]);
+  for (const ac of new Set(checks.flatMap(([p]) => p.human))) {
+    const file = defined.get(ac);
+    if (!file || unchecked.includes(ac)) continue;
+    if (checks.every(([p, hash]) => !p.human.includes(ac) || (hash && criterion(git('show', `${hash}:./${file}`), ac) !== criterion(read(file), ac)))) recheck.push(ac);
+  }
+}
 
 // Generated parts
 const at = (id, from = '') => `[${id}](${from}${requirements.get(id)?.file ?? decisions.get(id)?.file ?? packages.get(id)?.file})`;
@@ -259,7 +271,7 @@ for (const file of ['REQUIREMENTS.md', 'LEGAL.md', 'DESIGN.md', 'SECURITY.md']) 
 const rows = [...decisions].map(([id, d]) => `| ${at(id)} | ${d.title} | ${d.status} |`);
 if (rows.length || existsSync('ARCHITECTURE.md')) generate('ARCHITECTURE.md', 'decisions', rows.length ? table('| ID | Title | Status |', rows) : '');
 if (packages.size) {
-  const criteria = (p) => unchecked.filter((ac) => p.covers.some((c) => requirements.get(c)?.file === defined.get(ac)));
+  const criteria = (p) => [...unchecked, ...recheck].filter((ac) => p.covers.some((c) => requirements.get(c)?.file === defined.get(ac)));
   const state = (p) => {
     if (p.status === 'open') return waits(p).length ? `blocked by ${waits(p).join(', ')}` : p.human.length ? 'waits for a human' : 'ready';
     return p.status;
@@ -347,11 +359,11 @@ if (age) console.log(age);
 console.log(`${requirements.size} requirements, ${decisions.size} decisions, ${total} of ${maxWords} words, ${generated} of them generated`);
 if (trials.length) console.log(`TRIAL OPEN: ${trials.map(([id]) => id).join(', ')} can overturn the solution. Plan nothing further until its result is written down.`);
 const failed = ordered.filter(([, p]) => p.failed && p.stage === stage).map(([id]) => id);
-if (failed.length && !approved(stage)) console.log(`TRIAL FAILED: ${failed.join(', ')}. Go on only if goal or solution was changed accordingly.`);
+if (failed.length) console.log(`TRIAL FAILED: ${failed.join(', ')}. Agree with the project lead how goal or solution changes, then set the trial to dropped.`);
 const missing = [
   !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md', !existsSync('SECURITY.md') && 'SECURITY.md',
   drafts.length && `drafts ${drafts.join(', ')}`, proposed.length && `proposed ${proposed.join(', ')}`,
-  questions.length && 'open questions', trials.length && 'open trial', !approved(stage) && 'approval in README.md',
+  questions.length && 'open questions', trials.length && 'open trial', failed.length && 'answer to the failed trial', !approved(stage) && 'approval in README.md',
   errors.length && `${errors.length} error(s) below`,
 ].filter(Boolean);
 console.log(missing.length ? `Not free to build, missing: ${missing.join('; ')}` : 'Free to build');
@@ -360,14 +372,15 @@ show('Assumptions', assumptions);
 const line = ([id, p]) => `${id} ${p.title}${p.kind === 'build' ? '' : ` (${p.kind})`}`;
 show('Needs a package', uncovered);
 if (allBuilds.some(([, p]) => p.status === 'done') && !history) console.log('Could not check whether requirements changed after their package was finished: the full Git history is missing.');
-show('Not checked by a human', unchecked);
+show('Not checked by a human', [...unchecked, ...recheck.map((ac) => `${ac} (changed after the check, needs a new package for human checks)`)]);
 show('Ready', open.filter(([, p]) => !waits(p).length && !p.human.length).map(line));
 show('Blocked', open.filter(([, p]) => waits(p).length).map((e) => `${line(e)} ← ${waits(e[1]).join(', ')}`));
 if (packages.size) console.log(`Done ${ordered.filter(([, p]) => p.status === 'done').length} of ${ordered.filter(([, p]) => p.status !== 'dropped').length} packages`);
 if (builds(stage).length) {
-  const rest = open.some(([, p]) => p.stage === stage) || uncovered.length || missing.length;
-  console.log(rest ? `Stage ${stage} is not finished: do not publish it and do not begin the next one.` : `Stage ${stage} is finished.`);
+  const rest = open.some(([, p]) => p.stage === stage) || uncovered.length || recheck.length || missing.length;
+  console.log(rest ? `Stage ${stage} is not finished: do not publish it and do not begin the next one.` : history ? `Stage ${stage} is finished.` : `Whether stage ${stage} is finished cannot be told without the full Git history. Do not publish yet.`);
 }
-if (highest.size) console.log(`Next free IDs: ${[...highest].sort().map(([p, n]) => `${p}-${String(n + 1).padStart(2, '0')}`).join(', ')}`);
+if (git('rev-parse', '--is-shallow-repository').trim() === 'true') console.log('Next free IDs: unknown, this copy lacks the Git history. Run "git fetch --unshallow" first.');
+else if (highest.size) console.log(`Next free IDs: ${[...highest].sort().map(([p, n]) => `${p}-${String(n + 1).padStart(2, '0')}`).join(', ')}`);
 for (const e of errors) console.log(`ERROR ${e}`);
 process.exit(errors.length ? 1 : 0);

@@ -21,8 +21,8 @@ Then legt sie den Befund dem Menschen vor.
 ### AC-DIALOG-29
 ```gherkin
 Given „entscheide selbst“ für das ganze Vorhaben
-When ein Skill arbeitet
-Then stellt er keine Fragen, setzt markierte Annahmen, gibt die Etappe mit Quelle „delegated“ frei und meldet nur Alarme zu Machbarkeit und Umfang.
+When ein Skill arbeitet, auch in einem neuen Gespräch
+Then erkennt er das aus REQUIREMENTS.md, stellt er keine Fragen, setzt markierte Annahmen, gibt die Etappe mit Quelle „delegated“ frei und meldet nur Alarme zu Machbarkeit und Umfang.
 ```
 ## Failure cases in real use
 - keine benannt

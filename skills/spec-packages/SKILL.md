@@ -24,7 +24,7 @@ A package delivers exactly one new thing a person can try out afterwards in the 
 
 ## Checks only a human can do
 
-Criteria that need an account, a real device or a legal answer go into one `kind: clarify` package per stage, listed in `human: [AC-…]`. `Passed when` says for each who checks and what counts as success; the goal says what agents prepare, for example a test address. It lists the packages to be checked in `needs`; no build package waits for it. Until then build on the recommendation. The build packages can be `done` without these criteria, the stage cannot.
+Criteria that need an account, a real device or a legal answer go into one open `kind: clarify` package per stage, listed in `human: [AC-…]`. `Passed when` says for each who checks and what counts as success; the goal says what agents prepare, for example a test address. It lists the packages to be checked in `needs`; no build package waits for it. Until then build on the recommendation. The build packages can be `done` without these criteria, the stage cannot.
 
 ## Check the cut once
 

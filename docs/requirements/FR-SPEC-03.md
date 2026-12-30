@@ -14,7 +14,7 @@ Then bleiben die davon nicht betroffenen Dokumente unverändert und freigegeben.
 ```
 ### AC-SPEC-16
 ```gherkin
-Given eine geänderte Anforderung
+Given eine Anforderung, deren Änderung Umfang, Kosten, Machbarkeit oder Richtung betrifft
 When man ihren Status liest
 Then steht sie auf „draft“, bis der Mensch die Änderung freigegeben oder selbst verlangt hat.
 ```

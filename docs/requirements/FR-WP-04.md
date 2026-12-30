@@ -34,7 +34,7 @@ Then nennt es diese Bedingungen, vom Menschen erfragt oder als Annahme markiert,
 ```gherkin
 Given ein abgeschlossener Versuch
 When man sein Paket liest
-Then steht dort, ob er gelungen oder gescheitert ist, und bei „gescheitert“ legt die KI der Projektleitung vor, wie sich Ziel oder Lösung ändern, bevor weiter geplant wird.
+Then steht dort, ob er gelungen oder gescheitert ist, und bei „gescheitert“ legt die KI der Projektleitung vor, wie sich Ziel oder Lösung ändern, bevor weiter geplant oder gebaut wird.
 ```
 ### AC-WP-23
 ```gherkin
