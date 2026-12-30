@@ -1,21 +1,21 @@
 # FR-RULES-03 – Agentenregeln begrenzen die Tests
 Owner: REQUIREMENTS.md · Group: RULES · Status: draft
 ## Statement
-Die AGENTS.md müssen die Prüfbefehle des Projekts nennen und je Paket nur die passenden Tests verlangen, die volle Testreihe einmal am Ende eines Blocks.
+Die AGENTS.md müssen die Prüfbefehle des Projekts nennen und je Paket nur die passenden Tests verlangen, die volle Testreihe einmal vor einer Veröffentlichung.
 ## Rationale
-Ersetzt „alle Prüfungen für jedes Paket“; ein voller Lauf dauerte zuletzt fast zwei Stunden. Ein Block ist eine Gruppe von Paketen, die zusammen abgenommen wird. Ein einzeln beauftragtes Paket zählt als Block.
+Ersetzt „alle Prüfungen für jedes Paket“; ein voller Lauf dauerte zuletzt fast zwei Stunden.
 source: user
 ## Acceptance criteria
 ### AC-RULES-06
 ```gherkin
-Given ein Paket mitten in einem Block
+Given ein beliebiges Paket
 When ein Agent es nach AGENTS.md abschließt
 Then laufen nur die passenden Tests, und seine Abnahmekriterien sind erfüllt.
 ```
 ### AC-RULES-07
 ```gherkin
-Given ein abgeschlossener Block
-When ein Agent ihn nach AGENTS.md abschließt
+Given fertige Pakete, die veröffentlicht werden sollen
+When ein Agent die Veröffentlichung nach AGENTS.md vorbereitet
 Then läuft die volle Testreihe einmal.
 ```
 ### AC-RULES-08
