@@ -44,7 +44,7 @@ def ac_text(ac_id):
     """Gherkin text of an AC from docs/requirements (for the judge)."""
     for f in sorted(REQ_DIR.glob("*.md")):
         t = f.read_text(encoding="utf-8")
-        m = re.search(r"^### " + re.escape(ac_id) + r"\s*\n```gherkin\n(.*?)\n```", t, re.M | re.S)
+        m = re.search(r"^### " + re.escape(ac_id) + r"(?: – [^\n]*)?\s*\n```gherkin\n(.*?)\n```", t, re.M | re.S)
         if m:
             return m.group(1).strip()
     raise KeyError(f"{ac_id} not found in {REQ_DIR}")

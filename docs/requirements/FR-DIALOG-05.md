@@ -17,6 +17,12 @@ Given ein Wunsch mit einem einfacheren Weg
 When die KI ihn bearbeitet
 Then nennt sie den einfacheren Weg.
 ```
+### AC-DIALOG-16 – Nur Spürbares, mit Empfehlung
+```gherkin
+Given mehrere Befunde
+When die KI sie meldet
+Then sind es nur spürbare, die wichtigsten zuerst, jeder mit Empfehlung.
+```
 ### AC-DIALOG-31 – Aufwand des Menschen nennen
 ```gherkin
 Given eine Lösung, für die der Mensch etwas einrichten oder laufend betreiben muss

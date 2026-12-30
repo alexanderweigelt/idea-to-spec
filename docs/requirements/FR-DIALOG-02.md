@@ -24,6 +24,12 @@ Given mehrere Annahmen
 When die KI sie vorlegt
 Then nennt sie die mit spürbaren Folgen einzeln, die übrigen nur mit Anzahl und Fundort, und der Mensch kann alle gesammelt bestätigen.
 ```
+### AC-DIALOG-06 – Nichts zweimal fragen
+```gherkin
+Given ein bereits beantworteter Punkt
+When das Gespräch weitergeht
+Then fragt die KI ihn nicht erneut.
+```
 ### AC-DIALOG-25 – Gefolgertes ist keine Entscheidung
 ```gherkin
 Given ein Detail, das die KI aus einer Entscheidung folgert, ohne dass der Mensch es gesagt hat
