@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: TALK · Status: draft
 ## Statement
 Der Anforderungs-Skill muss mit einem unterschriebenen Vertrag oder mit einem einzigen Satz zur Idee beginnen können und daraus Anforderungen bilden, ohne etwas zu erfinden oder etwas Geschuldetes zu verlieren.
+## Beispiel
+- **Schlecht:** „Bitte beschreibe zuerst Zielgruppe, Budget und Datenmodell.“
+- **Gut:** Auf „Wir brauchen einen Hallenplan“ antwortet der Skill: „Zuerst könnten Trainer freie Stunden sehen und buchen, später käme eine Statistik dazu.“
 ## Rationale
 Es gibt zwei echte Anfänge. Ein Vertrag oder Lastenheft bindet auch gegenüber dem Kunden. Eine Idee ist oft nur ein Satz, hier führt der Skill mit Rückfragen zum Ergebnis. Zuerst klärt er den Rahmen des ganzen Vorhabens: Ziel, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse. Einzelheiten folgen nur für den Teil, der als Nächstes gebaut wird.
 source: user

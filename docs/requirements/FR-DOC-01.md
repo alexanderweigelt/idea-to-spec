@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: DOC · Status: draft
 ## Statement
 Ein Mensch ohne Vorwissen aus dem Projekt muss jedes Dokument beim Lesen verstehen, ohne eine Kennung nachzuschlagen, und es mit einem Texteditor ändern können.
+## Beispiel
+- **Schlecht:** „Für Absagen gilt FR-12 in Verbindung mit AC-7.“ Wer das liest, muss erst zwei Dateien suchen.
+- **Gut:** „Eine Absage erreicht den Trainer innerhalb von fünf Minuten.“ Die Nummer steht nur zusätzlich daneben.
 ## Rationale
 An den Projekten arbeiten Menschen und Agenten. Niemand kann Verweisen von Kennung zu Kennung folgen und dabei den Sinn behalten.
 source: user
@@ -16,7 +19,8 @@ Then steht daneben in Worten, worum es geht, und im Dokument führt ein Link dor
 ```gherkin
 Given ein Mensch, der das Fach kennt, aber nicht am Gespräch beteiligt war
 When er ein Dokument liest, ohne einen Link zu öffnen
-Then kann er in eigenen Worten richtig sagen, was gilt.
+Then kann er in eigenen Worten richtig sagen, was gilt
+And steht ein Beispiel mit echten Werten dabei, wo der Satz allein zwei Deutungen zuließe.
 ```
 ### AC-DOC-03 – Den Einstieg finden
 ```gherkin

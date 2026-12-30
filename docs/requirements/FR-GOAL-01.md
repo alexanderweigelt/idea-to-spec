@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: GOAL · Status: draft
 ## Statement
 Die Skills müssen aus einem Vertrag oder einer groben Idee eine Spezifikation mit Arbeitspaketen machen, mit der jemand ohne Rückfragen bauen, prüfen und später ändern kann, der bei der Planung nicht dabei war.
+## Beispiel
+- **Schlecht:** Im Auftrag steht „Buchung einbauen“. Der Entwickler ruft an: Darf man auch für nächstes Jahr buchen?
+- **Gut:** Im Auftrag steht „Buchbar sind die nächsten acht Wochen“. Er baut, der Tester prüft, niemand ruft an.
 ## Rationale
 Das ist das oberste Ziel, an ihm messen sich alle anderen Anforderungen. Frühere Projekte blieben in der Planung stecken oder zeigten beim Bauen gravierende Lücken. Eine laufende Beispiel-App allein beweist nichts, denn auch mit ihr wurde kein Paket fertig.
 source: user, delegated (Nachweis)

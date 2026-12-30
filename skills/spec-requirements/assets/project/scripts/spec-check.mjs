@@ -5,6 +5,7 @@
 //   node scripts/spec-check.mjs WP-BOOK-01         only this package: may it start, what is wrong with it
 //   node scripts/spec-check.mjs --check            same report, writes nothing (for automation)
 //   node scripts/spec-check.mjs --release [stage]  fails while something built is unchecked or work is open
+//   node scripts/spec-check.mjs save "<what changed>"  commits the specification, and only it, and pushes it if there is a remote
 //   node scripts/spec-check.mjs next AC-BOOK       next number that was never used
 //   node scripts/spec-check.mjs approve <ID, frame or stage title>... --by <role>
 //   node scripts/spec-check.mjs same <ID>... --by <role>                      other words, same meaning
@@ -17,7 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 // ---------------------------------------------------------------- fixed words
 
@@ -50,6 +51,9 @@ const ID = new RegExp(`\\b${ID_SOURCE}\\b`, 'g');
 const TITLED = new RegExp(`^(${ID_SOURCE})(?:\\s+[–—-]\\s+(.*))?$`);
 const INSERTED = 'Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here.';
 const LONG_CATALOG = 40; // above this many requirements every topic gets its own page
+const MANY_WORDS = 1000; // rules that every package of a topic repeats; above this somebody should look, nothing stops
+// What "save" commits. Code and trials stay with whoever writes them.
+const SPEC_FILES = [...Object.keys(RULE_DOCS), 'README.md', 'CLAUDE.md', ':(glob)**/AGENTS.md', REQ, DEC, PKG, 'docs/topics', 'docs/templates', 'docs/PLANNING_RULES.md', 'scripts/spec-check.mjs'];
 
 // ---------------------------------------------------------------- small helpers
 
@@ -84,6 +88,7 @@ const dropLines = (text, re) => text.split('\n').filter((l) => !re.test(l)).join
 const toBuild = (text) => plain(dropLines(text, isLine('Trap')).replace(/Assumption \(agreed\):/g, 'Assumption:'));
 // What somebody agrees to. A new assumption waits for the next approval without stopping anyone.
 const toAgree = (text) => plain(dropLines(dropLines(text, isLine('Trap')), isLine('Assumption')));
+const hasOpenAssumption = (text) => (text ?? '').split('\n').some((l) => isLine('Assumption').test(l.replace(/^> ?/, '')));
 
 // ---------------------------------------------------------------- reading markdown
 
@@ -200,7 +205,7 @@ function parseFile(file, text, note = () => {}) {
   }
   for (const r of out) {
     if (r.rule) {
-      r.applies = (r.meta['Applies to'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+      r.applies = plain(r.meta['Applies to'] ?? '').split(',').map((s) => s.trim()).filter(Boolean);
       r.agree = seal(toAgree(r.body) + '\n' + r.applies.join(','));
     }
     r.build = seal(toBuild(r.body));
@@ -218,7 +223,7 @@ const listSection = (heads, title) => {
       id: t[1], title: t[2] ?? '', line: h.line + 1, seal: rest?.[0], wording: rest?.[1]?.replace(/<!-- end -->[\s\S]*$/, '').trim() ?? '',
       before: note.match(/<!-- before -->\n([\s\S]*?)\n<!-- \/before -->/)?.[1].replace(/^> ?/gm, ''),
       replaces: ids(note.match(/^- Replaces: (.*)$/m)?.[1]), parts: ids(note.match(/^- Renews the parts built in: (.*)$/m)?.[1]),
-      topic: note.match(/^- Topic: (.*)$/m)?.[1],
+      topic: note.match(/^- Topic: (.*)$/m)?.[1], from: ids(note.match(/^- From: (.*)$/m)?.[1])[0],
     }];
   });
 };
@@ -294,7 +299,14 @@ function build(files) {
 const agreed = (s) => Boolean(s.meta.Approved) && [sealIn(s.meta.Approved), sealIn(s.meta['Same meaning'])].includes(s.agree);
 const judgedSame = (s) => sealIn(s.meta['Same meaning']) === s.build || sealIn(s.meta['No rebuild']) === s.build;
 const riskTaken = (s) => sealIn(s.meta['Accepted risk']) === s.build;
-const appliesTo = (r, topics) => r.active && (r.applies.includes('everything') || r.applies.some((t) => topics.includes(t)));
+// A rule names everything, topics, single requirements or criteria. A scope is a list of topic names and such IDs.
+const appliesTo = (r, scope) => r.active && (r.applies.includes('everything') || r.applies.some((t) => scope.includes(t)));
+function scopeOf(m, p, topics = p.topics) {
+  const from = (e) => [e.id, m.all.get(e.id)?.parent?.id ?? e.from];
+  const built = (id) => m.latest?.(id).flatMap(from) ?? [];
+  const parts = p.renews.flatMap((e) => m.open?.find((o) => o.s.id === e.id)?.parts ?? e.parts.map((x) => m.pkgs.get(x)).filter(Boolean));
+  return [...topics, ...p.criteria.flatMap(from), ...p.removes.flatMap((e) => [...from(e), ...built(e.id)]), ...parts.filter((q) => q !== p).flatMap((q) => q.criteria.flatMap(from))].filter(Boolean);
+}
 
 function needsAll(m, p, seen = new Set()) {
   for (const n of p.needs) if (!seen.has(n)) { seen.add(n); const q = m.pkgs.get(n); if (q) needsAll(m, q, seen); }
@@ -341,7 +353,7 @@ function history(m) {
   const miss = (id, p, item) => { if (!perRule.has(id)) perRule.set(id, { ...item, parts: [] }); perRule.get(id).parts.push(p); };
   for (const p of done.filter(m.lives)) {
     const renewed = (id) => newest(done.flatMap((q) => q.renews.filter((e) => e.id === id && e.parts.includes(p.id)).map((e) => ({ ...e, pkg: q }))));
-    for (const r of m.rules.filter((x) => appliesTo(x, p.topics) && !p.exceptions.includes(x.id))) {
+    for (const r of m.rules.filter((x) => appliesTo(x, scopeOf(m, p)) && !p.exceptions.includes(x.id))) {
       const by = renewed(r.id), now = by.length ? by : p.rules.filter((e) => e.id === r.id);
       if (now.length && now.every((e) => e.seal === r.build)) continue;
       if (judgedSame(r)) continue;
@@ -377,7 +389,7 @@ function addWords(m, file, text) {
     if (l.includes('<!-- catalog -->') || l.includes(INSERTED)) generated = true;
     if (l.includes('<!-- /catalog -->') || /^## /.test(l)) generated = false;
     if (l.includes('<!--') && !l.includes('-->')) comment = true;
-    const skip = fence || comment || generated || /^#|^- OQ-|^- (Topic|Topics|Approved|Applies to):/.test(l) || l.includes('<!--');
+    const skip = fence || comment || generated || /^#|^- OQ-|^- (Topic|Topics|Approved):/.test(l) || l.includes('<!--');
     if (l.includes('-->')) comment = false;
     if (skip) return l;
     return l.split(/(\[[^\]]*\]\([^)]*\)|`[^`]*`)/).map((part, i) => {
@@ -399,7 +411,8 @@ const quote = (s) => s.split('\n').map((l) => ('> ' + l).trimEnd()).join('\n');
 function entry(m, p, s, old, notes, statement) {
   const wording = moveLinks(s.body, s.file, p.file).trim();
   let before = old?.before ?? (old?.seal && old.seal !== s.build ? old.wording : null);
-  if (before && seal(toBuild(before)) === s.build) before = null;
+  // A new assumption is no change somebody agreed to. It gets its own words below.
+  if (before && (seal(toBuild(before)) === s.build || toAgree(before) === toAgree(s.body))) before = null;
   const agreeing = s.parent ?? s;
   const from = s.rule ? `[${s.kind === 'ADR' ? 'decision record' : s.file}](${target(s, p.file)})` : link(agreeing, p.file);
   const lines = [`### ${s.id} – ${s.title}`, `- From: ${from}`, ...notes];
@@ -407,6 +420,7 @@ function entry(m, p, s, old, notes, statement) {
   if (before) {
     lines.push('', agreed(agreeing) ? `**Changed since the first approval. Agreed by: ${roleIn(agreeing.meta.Approved)}.** Before:` : '**Changed, but nobody has agreed yet. The earlier wording applies:**', '<!-- before -->', quote(before), '<!-- /before -->');
   }
+  if (hasOpenAssumption(wording) || hasOpenAssumption(statement)) lines.push('', '**Nobody has agreed to the line marked "Assumption:" yet. It applies until somebody decides otherwise.**');
   lines.push('', `<!-- wording ${s.build} -->`, wording, '<!-- end -->');
   return lines.join('\n');
 }
@@ -439,10 +453,12 @@ function renderPackage(m, p) {
     if (!src) return keep(e);
     return [`### ${e.id} – ${src.title}`, `- Built in: ${link(src.pkg, p.file)}`, ...(src.topic ? [`- Topic: ${src.topic}`] : []), `- Replaces: ${link(src.pkg, p.file)}`, '', `<!-- wording ${src.seal} -->`, src.wording, '<!-- end -->'].join('\n');
   });
-  const topics = topicsOf(m, p);
-  const rules = !['build', 'remove'].includes(p.type) ? [] : m.rules
-    .filter((r) => appliesTo(r, topics) && !p.exceptions.includes(r.id) && !find(p.renews, r.id))
+  const topics = topicsOf(m, p), scope = scopeOf(m, p, topics), building = ['build', 'remove'].includes(p.type);
+  const rules = !building ? [] : m.rules
+    .filter((r) => appliesTo(r, scope) && !p.exceptions.includes(r.id) && !find(p.renews, r.id))
     .map((r) => entry(m, p, r, find(p.rules, r.id), [], null));
+  const others = !building ? [] : m.rules.filter((r) => r.active && !appliesTo(r, scope) && r.applies.some((t) => topics.includes(m.all.get(t)?.topic)));
+  if (rules.length && others.length) rules.push(`Not inserted, because they apply to other functions: ${others.map((r) => link(r, p.file)).join(', ')}`);
   let text = p.text;
   if (p.criteria.length) text = setSection(text, 'Criteria', criteria);
   if (p.renews.length) text = setSection(text, 'Renews', renews);
@@ -614,12 +630,17 @@ function check(m) {
     if (!r.title) fix(r, `${r.id} has no title.`, 'Add a telling title after a dash.');
     if (!r.body) fix(r, `${name(r)} has no text.`, r.kind === 'ADR' ? 'Fill "## Decision Outcome".' : 'Say what applies.');
     if (!r.applies.length) fix(r, `${name(r)} does not say what it applies to.`, 'Add "- Applies to: everything", topic names, or "planning" if builders need not know it.');
-    for (const t of r.applies) if (!['everything', 'planning', ...topicNames].includes(t)) fix(r, `${name(r)} applies to "${t}", which is not a topic.`, `Use everything, planning or one of: ${topicNames.join(', ')}.`);
+    for (const t of r.applies) if (!['everything', 'planning', ...topicNames].includes(t) && !['FR', 'AC'].includes(m.all.get(t)?.kind)) fix(r, `${name(r)} applies to "${t}", which is neither a topic nor a requirement or criterion.`, `Use the ID of a requirement or criterion, everything, planning or one of: ${topicNames.join(', ')}.`);
   }
   const builders = [...m.pkgs.values()].filter((p) => ['build', 'remove'].includes(p.type));
   for (const r of m.rules) {
-    const by = builders.filter((p) => appliesTo(r, p.topics));
+    const by = builders.filter((p) => appliesTo(r, scopeOf(m, p)));
     if (by.length && by.every((p) => p.exceptions.includes(r.id))) fix(r, `${name(r)} applies, but every package makes an exception from it.`, 'Leave it to at least one package, or correct "Applies to".');
+  }
+  const bulk = (scope) => { const list = m.rules.filter((r) => appliesTo(r, scope)); return { count: list.length, words: list.reduce((n, r) => n + r.body.split(/\s+/).length, 0) }; };
+  const shared = bulk([]);
+  for (const [where, x, line] of shared.words > MANY_WORDS ? [['', shared, 1]] : m.topics.map((t) => [` for "${t.name}"`, bulk([t.name]), t.line])) {
+    if (x.words > MANY_WORDS) note('REQUIREMENTS.md', line, `Every package${where} repeats ${x.count} rules with ${x.words} words.`, 'Does every function need each of them? Otherwise name under "Applies to" the requirements that do.', { level: 'look' });
   }
   for (const q of m.questions) if (!/Recommendation:/.test(q.text)) look(q, `The open question "${q.title}" (${q.id}) has no recommendation.`, 'Add "Recommendation: ...".');
 
@@ -761,7 +782,7 @@ function gate(m, p) {
   if (!['build', 'remove'].includes(p.type)) return why;
   const mine = (t) => t === null || p.topics.includes(t);
   const ask = [m.frame, ...m.stages.filter((s) => s.topics.some((t) => p.topics.includes(t))), ...new Set(p.criteria.map((e) => m.all.get(e.id)?.parent).filter(Boolean)),
-    ...m.rules.filter((r) => appliesTo(r, p.topics) && !p.exceptions.includes(r.id))].filter((s) => !agreed(s));
+    ...m.rules.filter((r) => appliesTo(r, scopeOf(m, p)) && !p.exceptions.includes(r.id))].filter((s) => !agreed(s));
   if (ask.length) why.push(`not approved: ${ask.slice(0, 4).map((s) => s.title).join(', ')}${ask.length > 4 ? ` and ${ask.length - 4} more` : ''}`);
   for (const q of m.questions) if (q.blocks.some((b) => b === 'everything' || p.topics.includes(b))) why.push(`open question: ${q.title} (${q.id})`);
   const bad = m.findings.filter((f) => f.level === 'fix' && (f.pkg ? f.pkg === p.id : mine(f.topic)));
@@ -838,7 +859,7 @@ function nextSteps(m, others) {
   if (lost.length && !planning.length) out.push(`${lost.length} open point${lost.length > 1 ? 's have' : ' has'} no package: spec-packages.`);
   const homeless = m.unchecked.filter((u) => !u.by.length);
   if (homeless.length) out.push(`Unchecked without a clarifying package: ${homeless.map((u) => `${u.s.title} (${u.s.id})`).join(', ')}. Create one with spec-packages, or let the project lead accept the risk.`);
-  if (live.length && !m.hasAgents) out.push('Write the rules for building agents with spec-rules.');
+  if (live.some((p) => p.type !== 'clarify') && !m.hasAgents) out.push('Write the rules for building agents with spec-rules.');
   for (const p of live) {
     const s = state(p), n = `${p.title} (${p.id})`;
     if (s.status === 'held') out.push(`${n} is held${where(p)}. The planning has to change it: read "Held because".`);
@@ -859,6 +880,7 @@ function report(m, stale) {
   const f = (x) => `${x.file}:${x.line}: ${x.what} ${x.help}`;
   const behind = Number(git('rev-list', '--count', 'HEAD..@{upstream}') ?? 0);
   if (behind) print(`\nTHIS COPY IS OUT OF DATE: ${behind} change${behind > 1 ? 's are' : ' is'} missing here. Get them (git pull) before you go on.`);
+  show('NOT SAVED', unsaved());
   show('TO FIX', m.findings.filter((x) => x.level === 'fix').map(f));
   show('TO JUDGE', m.findings.filter((x) => x.level === 'look').map(f));
   show('NOT AGREED (the earlier wording applies)', [...m.requirements, ...m.rules.filter((r) => r.active)].filter((s) => s.meta.Approved && !agreed(s)).map((s) => {
@@ -912,7 +934,7 @@ function record(command, args) {
   for (const a of args) {
     const st = m.stages.find((s) => s.title === a);
     if (a === 'frame') targets.push(m.frame);
-    else if (st) targets.push(m.frame, st, ...m.requirements.filter((r) => st.topics.includes(r.topic)), ...m.rules.filter((r) => r.active && (!r.applies.some((t) => m.topics.some((x) => x.name === t)) || appliesTo(r, st.topics))));
+    else if (st) targets.push(m.frame, st, ...m.requirements.filter((r) => st.topics.includes(r.topic)), ...m.rules.filter((r) => r.active && (r.applies.includes('planning') || appliesTo(r, [...st.topics, ...m.requirements.filter((x) => st.topics.includes(x.topic)).flatMap((x) => [x.id, ...x.criteria.map((c) => c.id)])]))));
     else if (m.all.has(a) && m.all.get(a).kind !== 'WP') targets.push(command === 'approve' && m.all.get(a).kind === 'AC' ? m.all.get(a).parent : m.all.get(a));
     else stop(`"${a}" is no ID, no stage title and not "frame".`);
   }
@@ -923,7 +945,7 @@ function record(command, args) {
   };
   for (const t of targets) {
     if (command === 'approve') {
-      if (agreed(t)) continue;
+      if (agreed(t) && (by === 'delegated' || !hasOpenAssumption(wholeText(t)))) continue;
       if (t.meta.Approved && by === 'delegated') stop(`${t.title} was approved before. Only ${t.owner} can agree to other words. If the meaning is the same, somebody other than the author records it with "same".`);
       if (![t.owner, 'project-lead', 'delegated'].includes(by)) stop(`${t.title} is the responsibility of ${t.owner}.`);
       agreeAssumptions(files, t);
@@ -957,10 +979,50 @@ function nextNumber(prefix) {
   console.log(`${prefix}-${String(Math.max(0, ...used) + 1).padStart(2, '0')}`);
 }
 
+// ---------------------------------------------------------------- saving in Git
+
+function gitRun(...args) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 120000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  return { ok: r.status === 0, out: r.stdout ?? '', why: oneLine(r.stderr || r.stdout || r.error?.message || '') };
+}
+const changedFiles = () => (git('status', '--porcelain', '--untracked-files=all', '--', ...SPEC_FILES) ?? '').split('\n').filter(Boolean);
+const mainBranch = () => git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')?.trim().replace(/^origin\//, '') ?? ['main', 'master'].find((b) => git('rev-parse', '--verify', '-q', `refs/heads/${b}`));
+
+function unsaved() {
+  if (git('rev-parse', '--git-dir') === null) return ['Nothing here is kept in Git. "spec-check.mjs save" sets it up.'];
+  const n = changedFiles().length, ahead = git('remote')?.trim() ? Number(git('rev-list', '--count', 'HEAD', '--not', '--remotes') ?? 0) : 0;
+  return [...(n ? [`${n} file${n > 1 ? 's' : ''} of the specification exist${n > 1 ? '' : 's'} only in this folder: spec-check.mjs save "<what changed>".`] : []),
+    ...(ahead ? [`${ahead} commit${ahead > 1 ? 's are' : ' is'} not pushed yet.`] : [])];
+}
+
+function save(message) {
+  if (!message) stop('Say in a few words what changed: save "Refunds count".');
+  if (git('rev-parse', '--git-dir') === null && !gitRun('init').ok) stop('NOT SAVED: Git is not installed. Tell the person that there is no backup.');
+  const remote = git('remote')?.split('\n')[0].trim(), here = git('symbolic-ref', '--short', '-q', 'HEAD')?.trim();
+  if (remote && changedFiles().length && git('rev-parse', '--verify', '-q', 'HEAD') && (!here || here === mainBranch())) {
+    // Others work on the main branch, so the plan gets its own until it is complete.
+    let name = 'spec/plan';
+    for (let i = 2; git('for-each-ref', '--format=x', `refs/heads/${name}`, `refs/remotes/${remote}/${name}`); i++) name = `spec/plan-${i}`;
+    const r = gitRun('switch', '-c', name);
+    if (!r.ok) stop(`NOT SAVED: ${r.why}`);
+  }
+  const files = changedFiles();
+  if (files.length) {
+    const paths = SPEC_FILES.filter((f) => git('status', '--porcelain', '--untracked-files=all', '--', f)?.trim());
+    const added = gitRun('add', '-A', '--', ...paths), done = added.ok ? gitRun('commit', '-m', message, '--', ...paths) : added;
+    if (!done.ok) stop(`NOT SAVED: ${done.why}`);
+  }
+  if (!remote) return console.log(`Saved in this folder${files.length ? '' : ' already'}. There is no remote, so there is no second copy.`);
+  const pushed = gitRun('push', '-u', remote, 'HEAD');
+  if (!pushed.ok) stop(`Saved here, but NOT PUSHED: ${pushed.why}`);
+  console.log(`Saved and pushed on branch ${git('symbolic-ref', '--short', 'HEAD')?.trim()}.`);
+}
+
 // ---------------------------------------------------------------- run
 
 function main(args) {
   if (args[0] === 'next') return nextNumber(args[1]);
+  const saving = args[0] === 'save';
   const command = ['approve', 'same', 'no-rebuild', 'risk'].includes(args[0]) ? args.shift() : null;
   const files = command ? record(command, args) : loadFiles();
   const m = refresh(files);
@@ -974,6 +1036,7 @@ function main(args) {
     fs.writeFileSync(p, now?.includes('\r\n') ? text.replace(/\n/g, '\r\n') : text);
   }
   if (command) return;
+  if (saving) return save(args[1]);
   if (args.includes('--release')) {
     const bad = releaseGate(m, args[args.indexOf('--release') + 1]);
     console.log(bad.length ? `DO NOT RELEASE\n${bad.map((b) => `- ${b}`).join('\n')}` : 'Everything built is checked or accepted. Release is possible.');

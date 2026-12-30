@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: TALK · Status: draft
 ## Statement
 Kein Agent darf eine Aussage lockern, erweitern oder streichen, bevor der Mensch, der sie verantwortet, genau dieser Änderung zugestimmt hat.
+## Beispiel
+- **Schlecht:** Aus „Die Absage kommt sofort an“ macht der Agent „am selben Tag“, weil das leichter ist.
+- **Gut:** Er fragt: „Sofort geht nicht sicher, fünf Minuten schon. Einverstanden?“ Bis zur Antwort bleibt der alte Satz stehen.
 ## Rationale
 Ziel, Umfang, Kriterien und Vertrag verantwortet die Projektleitung, die Rahmenbedingungen das jeweilige Fach. In Proben wurden Kriterien still leichter, und Neues kam ungefragt dazu. Stellt sich eine Zusage als unhaltbar heraus, muss der Skill eine haltbare vorschlagen ([Schwieriges finden (FR-PLAN-05)](FR-PLAN-05.md)). Verlangt der Mensch die Änderung selbst, ist das schon seine Zustimmung.
 source: user, delegated

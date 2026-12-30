@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
 Jedes Arbeitspaket muss wie ein Ticket eindeutig, erschöpfend und für sich allein verständlich sein.
+## Beispiel
+- **Schlecht:** Das Paket „Halle buchen“ enthält 27 Regeln, auch die für den Versand der Monatsstatistik. Oder es sagt nur „siehe Design“.
+- **Gut:** Es enthält die Farben für frei und belegt, die Regel gegen doppelte Buchungen und sonst nichts Fremdes.
 ## Rationale
 Entwickler nehmen sich ein Paket, Agenten arbeiten eines nach dem anderen ab. Früher waren Pakete Listen von Kennungen, hinter denen man in vielen Dateien suchen und raten musste.
 source: user, delegated
@@ -11,7 +14,8 @@ source: user, delegated
 Given ein beliebiges Arbeitspaket
 When man es liest
 Then stehen dort das Ziel, der volle Wortlaut jedes zugesagten Kriteriums und jeder dafür geltenden Regel aus Themen und gemeinsamer Grundlage, samt Werten wie Farben oder Fristen
-And hat das Prüfskript diesen Wortlaut aus den Quellen eingesetzt, niemand hat ihn abgeschrieben.
+And hat das Prüfskript diesen Wortlaut aus den Quellen eingesetzt, niemand hat ihn abgeschrieben
+And fehlen Regeln, die nur andere Funktionen betreffen; das Paket nennt sie in einer Zeile, damit ein Irrtum auffällt.
 ```
 ### AC-PACK-02 – Das Wichtigste zuerst
 ```gherkin

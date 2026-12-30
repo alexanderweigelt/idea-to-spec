@@ -2,8 +2,11 @@
 Owner: REQUIREMENTS.md · Group: DOC · Status: draft
 ## Statement
 Alles, was für das Projekt entschieden ist, muss an genau einer zuständigen Stelle der Spezifikation stehen, und zwar nur so, wie es heute gilt.
+## Beispiel
+- **Schlecht:** Die Frist „fünf Minuten“ steht in der Anforderung, im Design und in der Architektur. Nach der Änderung auf zwei Minuten stimmt nur noch eine davon.
+- **Gut:** Sie steht einmal in der Anforderung. Wer sie ändert, ändert eine Zeile.
 ## Rationale
-Was nur im Gespräch oder nur in einem Skill steht, geht beim nächsten Umbau verloren. Kopien widersprechen sich bald. In einem Projekt bestanden 87 % der Anforderungsdatei aus altem Fragenverlauf. Die Geschichte liefert Git. Zwei Dinge bleiben bewusst stehen, weil man sie weiter braucht: der [abgenommene Wortlaut fertiger Pakete (FR-LIFE-02)](FR-LIFE-02.md) und ersetzte Architekturentscheidungen.
+Was nur im Gespräch oder nur in einem Skill steht, geht beim nächsten Umbau verloren. Kopien widersprechen sich bald. In einem Projekt bestanden 87 % der Anforderungsdatei aus altem Fragenverlauf. Die Geschichte liefert Git. Drei Dinge bleiben bewusst stehen, weil man sie weiter braucht: der [abgenommene Wortlaut fertiger Pakete (FR-LIFE-02)](FR-LIFE-02.md), ersetzte Architekturentscheidungen und in einem offenen Paket der frühere Wortlaut über einem geänderten, damit wer abnimmt eine Erleichterung erkennt.
 source: user
 ## Acceptance criteria
 ### AC-DOC-05 – Vom Gespräch in die Spezifikation

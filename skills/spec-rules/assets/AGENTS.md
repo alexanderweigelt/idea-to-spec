@@ -28,7 +28,7 @@ Never edit generated parts or a finished package. After a merge conflict there, 
 
 Not whoever built it. In a new session.
 
-1. Merge the main branch into it, run the script. If a criterion shows an earlier wording, an easier one counts only if the package says who agreed.
+1. Merge the main branch into it, run the script. If a criterion shows an earlier wording, an easier one counts only if the package says who agreed. An assumption nobody has agreed to never makes a criterion easier.
 2. Use the running software like a user, including the hard cases. Confirm each criterion by hand or by a test you have seen fail without the behaviour.
 3. A defect violates a criterion or a rule of the package, and you can write down the steps to see it. A new wish is one line under "Later" in REQUIREMENTS.md. Taste is free.
 4. Defects: list them under "## Open defects", set `rejected`, push. The next round checks only them and what the fix touched. Before a third round, "## Cause" says why. After it, what is met is done; the unmet criteria move to a new `held` package for the project lead.

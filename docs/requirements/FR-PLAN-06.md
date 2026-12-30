@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Was scheitern kann und worauf anderes aufbaut, muss unter echten Bedingungen bestanden sein, bevor darauf geplant oder gebaut wird.
+## Beispiel
+- **Schlecht:** Alles ist gebaut, dann zeigt sich: Die Nachricht kommt auf den Handys nicht an. Oder derselbe Mensch muss dreimal testen, weil jedes Mal etwas vergessen wurde.
+- **Gut:** Zuerst bekommen drei echte Handys eine Testnachricht. Der eine Test beantwortet alles, was der Plan von den Handys braucht.
 ## Rationale
 Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Hängt der ganze Nutzen daran, wartet die weitere Planung auf den Versuch. Bliebe der Projektleitung auch beim Scheitern genug Nutzen übrig, geht sie weiter, und nur das darauf Aufbauende wartet. Ein Versuch darf Wegwerfcode sein und braucht keine Freigabe der Etappe.
 source: user, delegated
@@ -22,7 +25,8 @@ Then nennt sie Bedingungen aus dem echten Einsatz, die beim Menschen erfragt sin
 ```gherkin
 Given ein Versuch, den ein Mensch machen soll
 When er beginnt
-Then hat ein Agent alles Mögliche vorbereitet und die Schritte an aktuellen Anleitungen geprüft, auch Einrichtung, nötige Geräte, Kosten und Zugänge
+Then steht fest, was der Plan von diesem Gerät, Dienst oder Server braucht, und ein einziger Versuch prüft alles davon
+And hat ein Agent alles Mögliche vorbereitet und die Schritte an aktuellen Anleitungen geprüft, auch Einrichtung, nötige Geräte, Kosten und Zugänge
 And unterscheidet das Ergebnis „geht nicht“ von „ließ sich nicht einrichten“.
 ```
 ### AC-PLAN-24 – Das Ergebnis entscheidet

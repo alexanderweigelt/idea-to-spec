@@ -373,3 +373,87 @@ test('a large portal is stopped by no number', () => {
   assert.match(p.read('REQUIREMENTS.md'), /\[All 300 requirements\]\(docs\/topics\/rechnungen\.md\)/);
   assert.match(p.read('docs/topics/rechnungen.md'), /\.\.\/requirements\/FR-BILL-300\.md/);
 });
+
+// ------------------------------------------------------------------ found in a real run
+
+test('an assumption is never shown as agreed', () => {
+  const p = project(), rule = 'SECURITY.md';
+  const id = p.read(rule).match(/### (SEC-[A-Z0-9]+-\d+)/)[1];
+  p.run();
+  p.edit(rule, new RegExp(`(### ${id}[\\s\\S]*?)(\\n+(?=#)|\\s*$)`), '$1\n\nAssumption: Vermutet, nicht gefragt.\n\n');
+  p.run();
+  const holder = fs.readdirSync(path.join(p.dir, 'docs/packages')).map((f) => p.read(`docs/packages/${f}`)).find((t) => t.includes('Vermutet, nicht gefragt.'));
+  const part = holder.match(new RegExp(`### ${id}[\\s\\S]*?<!-- end -->`))[0];
+  assert.match(part, /Nobody has agreed to the line marked "Assumption:" yet/);
+  assert.doesNotMatch(part, /Agreed by/);
+  p.run('approve', id, '--by', 'project-lead');
+  const after = fs.readdirSync(path.join(p.dir, 'docs/packages')).map((f) => p.read(`docs/packages/${f}`)).find((t) => t.includes('Vermutet, nicht gefragt.'));
+  assert.doesNotMatch(after.match(new RegExp(`### ${id}[\\s\\S]*?<!-- end -->`))[0], /Nobody has agreed/);
+});
+
+test('a rule for one requirement goes only into the packages that build it', () => {
+  const p = project();
+  p.edit('ARCHITECTURE.md', '## Open questions', '### ARC-NARROW-01 – Nur beim Ausleihen\n\n- Applies to: FR-LOAN-01\n- Source: delegated\n\nEine Stelle rechnet die Frist.\n\n## Open questions');
+  p.run('approve', 'ARC-NARROW-01', '--by', 'project-lead'); p.run();
+  assert.match(p.read('ARCHITECTURE.md'), /- Applies to: \[.*\(FR-LOAN-01\)\]/);
+  assert.match(p.read(p.pkg('WP-LOAN-01')), /Eine Stelle rechnet die Frist/);
+  const other = p.read(p.pkg('WP-LOAN-02'));
+  if (!/FR-LOAN-01\.md/.test(other.split('## Rules')[0])) {
+    assert.doesNotMatch(other, /Eine Stelle rechnet die Frist/);
+    assert.match(other, /Not inserted, because they apply to other functions: .*ARC-NARROW-01/);
+  }
+  assert.doesNotMatch(p.read(p.pkg('WP-MEMBER-01')), /ARC-NARROW-01/);
+  const criteria = [...p.read(p.pkg('WP-LOAN-01')).split('## Rules')[0].matchAll(/^### (AC-[A-Z]+-\d+)/gm)].map((x) => x[1]);
+  p.edit('ARCHITECTURE.md', /- Applies to: \[.*\(FR-LOAN-01\)\].*/, `- Applies to: ${criteria[0]}`); p.run();
+  assert.match(p.read(p.pkg('WP-LOAN-01')), /Eine Stelle rechnet die Frist/);
+  assert.doesNotMatch(p.read(p.pkg('WP-LOAN-02')), /Eine Stelle rechnet die Frist/);
+  p.edit('ARCHITECTURE.md', new RegExp(`- Applies to: \\[.*\\(${criteria[0]}\\)\\].*`), '- Applies to: FR-LOAN-01');
+  assert.equal(p.run().code, 0);
+  p.finish('WP-MAIL-01', '\n- Outcome: passed'); p.finish('WP-MEMBER-01'); p.finish('WP-LOAN-01');
+  assert.doesNotMatch(block(p.run().out, 'OPEN'), /ARC-NARROW/);
+  p.edit('ARCHITECTURE.md', 'Eine Stelle rechnet die Frist.', 'Zwei Stellen rechnen die Frist.');
+  assert.match(p.run().out, /Nur beim Ausleihen \(ARC-NARROW-01\)/);
+  p.edit('ARCHITECTURE.md', /- Applies to: \[.*\(FR-LOAN-01\)\].*/, '- Applies to: FR-LOAN-99');
+  assert.match(p.run().out, /neither a topic nor a requirement or criterion/);
+});
+
+test('many rules in every package are pointed out and stop nothing', () => {
+  const p = project();
+  assert.doesNotMatch(p.run().out, /repeats \d+ rules/);
+  p.edit('ARCHITECTURE.md', '## Open questions', `### ARC-LONG-01 – Lang\n\n- Applies to: everything\n- Source: delegated\n\n${'Wort '.repeat(1100)}\n\n## Open questions`);
+  const r = p.run();
+  assert.match(block(r.out, 'TO JUDGE'), /Every package repeats \d+ rules/); assert.equal(r.code, 0);
+});
+
+test('save keeps the plan in Git, apart from code and from the main branch', () => {
+  const p = project();
+  p.run(); p.commit();
+  p.write('src/app.js', '1'); p.git('add', 'src/app.js');
+  p.edit('REQUIREMENTS.md', '## Later', '## Later\n\n- Mahnungen verschicken');
+  assert.match(block(p.run().out, 'NOT SAVED'), /only in this folder/);
+  assert.match(p.run('save', 'Mahnungen kommen später').out, /no second copy/);
+  assert.equal(p.git('log', '-1', '--name-only', '--format=%s').trim().split(/\n+/).join('|'), 'Mahnungen kommen später|REQUIREMENTS.md');
+  assert.match(p.git('status', '--porcelain'), /A {2}src\/app\.js/);
+  assert.doesNotMatch(p.run().out, /NOT SAVED/);
+
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-remote-'));
+  execFileSync('git', ['init', '-q', '--bare', remote]);
+  p.git('remote', 'add', 'origin', remote); p.git('push', '-q', '-u', 'origin', 'main');
+  p.edit('REQUIREMENTS.md', '- Mahnungen verschicken', '- Mahnungen per E-Mail verschicken');
+  assert.match(p.run('save', 'Per E-Mail').out, /pushed on branch spec\/plan\./);
+  assert.match(execFileSync('git', ['log', '--format=%s', 'spec/plan'], { cwd: remote, encoding: 'utf8' }), /^Per E-Mail/);
+  p.git('remote', 'set-url', 'origin', '/nowhere');
+  p.edit('REQUIREMENTS.md', '- Mahnungen per E-Mail verschicken', '- Mahnungen');
+  const failed = p.run('save', 'Kürzer');
+  assert.match(failed.out, /NOT PUSHED/); assert.notEqual(failed.code, 0);
+  assert.match(block(p.run().out, 'NOT SAVED'), /1 commit is not pushed/);
+});
+
+test('save sets up Git where there is none', () => {
+  const p = project();
+  fs.rmSync(path.join(p.dir, '.git'), { recursive: true });
+  assert.match(p.run().out, /Nothing here is kept in Git/);
+  execFileSync('git', ['init', '-q'], { cwd: p.dir }); p.git('config', 'user.name', 'x'); p.git('config', 'user.email', 'x@example.org');
+  assert.match(p.run('save', 'Anfang').out, /Saved in this folder/);
+  assert.match(p.git('log', '--format=%s'), /Anfang/);
+});

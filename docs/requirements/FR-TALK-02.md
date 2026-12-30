@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: TALK · Status: draft
 ## Statement
 Ein Skill darf nur fragen, was das Ergebnis spürbar ändert, was keine Unterlage beantwortet und was nur dieser Mensch aus seinem Fach wissen kann.
+## Beispiel
+- **Schlecht:** „Soll das Datum mit Punkt oder Strich geschrieben werden?“ oder „Soll ich den Plan speichern?“
+- **Gut:** „Darf jeder Trainer sofort buchen, oder muss jemand zustimmen?“ Das ändert die ganze App.
 ## Rationale
 Früher drifteten die Fragen in belanglose Einzelheiten ab, ein Lauf stellte 100. Eine Höchstzahl hilft nicht: Sie wäre für ein riesiges Projekt zu klein und für eine kleine Seite zu groß. Spürbar ist, was Umfang, Kosten, Machbarkeit, Prüfbarkeit oder das Erleben der Nutzer ändert.
 source: user

@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: DOC · Status: draft
 ## Statement
 Die Dokumente müssen in festen, anerkannten Formaten und in der Sprache des Nutzers geschrieben sein.
+## Beispiel
+- **Schlecht:** Ein Aufsatz von drei Seiten über „das Buchen“.
+- **Gut:** Eine Datei „Halle buchen“ mit dem Satz „Wenn ein Trainer eine freie Stunde antippt, muss die Halle für ihn gebucht sein“ und den Prüfschritten dazu.
 ## Rationale
 Menschen und automatisierte Tests verlassen sich auf die Form. Aufbau und Gliederung stecken in Vorlagen. Skills, Agentenregeln, Feldnamen, Gherkin-Schlüsselwörter und Code sind englisch (delegated).
 

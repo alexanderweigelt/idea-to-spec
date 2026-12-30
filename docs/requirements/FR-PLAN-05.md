@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Bevor eine Kernfunktion geplant wird, muss der Skill ihren echten Gebrauch auf versteckte Schwierigkeiten durchgehen und bei einem Fund den Plan ändern, notfalls auch das Ziel.
+## Beispiel
+- **Schlecht:** „Termine landen im Kalender“ klingt leicht. Viele Handys holen neue Termine aber erst nach Stunden, die Absage kommt zu spät.
+- **Gut:** Der Skill merkt das vorher und plant zusätzlich eine Nachricht. Er fragt auch: Was geschieht mit den Buchungen eines Trainers, der den Verein verlässt?
 ## Rationale
 Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte.
 source: user, delegated
@@ -10,7 +13,8 @@ source: user, delegated
 ```gherkin
 Given eine neue, geänderte oder beim Bauen gescheiterte Kernfunktion
 When der Skill sie plant
-Then geht er sie Schritt für Schritt durch mit echten Daten, fremden Geräten und Diensten, mehreren Nutzern im selben Moment, besonderen Tagen und Zuständen wie Ferien oder Zeitumstellung und Menschen, die etwas vergessen
+Then geht er sie Schritt für Schritt durch mit echten Daten, fremden Geräten und Diensten, mehreren Nutzern im selben Moment, besonderen Tagen und Zuständen wie Ferien oder Zeitumstellung und Menschen, die etwas vergessen, später dazukommen oder früher gehen
+And fragt er, ob das Handeln des einen ändert, was anderen schon gesagt wurde
 And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig ausschließen.
 ```
 ### AC-PLAN-17 – Ein Fund ändert etwas

@@ -12,20 +12,26 @@
 
 ### ARC-DATA-01 – {{Who maintains which data}}
 
-- Applies to: {{everything or topic names}}
+- Applies to: {{IDs of requirements or criteria, topic names or everything}}
 - Source: {{user, given, standard or delegated}}
 
 {{Data: maintained by topic, used by topics. Nobody changes or deletes it before the effects on all of them are clear.}}
 
 ## Deployment View
 
-### ARC-RUN-01 – {{Start, test, publish, return}}
+### ARC-RUN-01 – {{Start and test}}
 
 - Applies to: everything
 - Source: {{...}}
 
 - Start: `{{command}}`
 - Test one package: `{{command}}`; all tests: `{{command}}`
+
+### ARC-PUBLISH-01 – {{Publish, back up, return}}
+
+- Applies to: {{the first requirement people use for real}}
+- Source: {{...}}
+
 - Publish: `node scripts/spec-check.mjs --release && {{command}}`
 - Return to the previous version: `{{command}}`, data: {{what happens to it}}
 

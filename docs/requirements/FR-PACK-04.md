@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
 Wenn ein Kriterium hier niemand prüfen kann, muss es sichtbar ungeprüft bleiben, bis es jemand nachholt oder die Projektleitung das Risiko ausdrücklich annimmt.
+## Beispiel
+- **Schlecht:** Der Tester hat kein iPhone und hakt trotzdem alles ab.
+- **Gut:** Im Paket steht „auf dem iPhone ungeprüft“. Die Projektleitung leiht ein iPhone oder sagt: „Das Risiko nehmen wir in Kauf.“
 ## Rationale
 Oft fehlt ein Gerät, ein Browser oder ein Konto. Früher hielt das alles auf, oder das Paket galt still als geprüft. Ausgenommen sind [früh zu prüfende Schwierigkeiten (FR-PLAN-06)](FR-PLAN-06.md): Auf ihnen baut nichts auf, bevor sie bestanden sind.
 source: user, delegated

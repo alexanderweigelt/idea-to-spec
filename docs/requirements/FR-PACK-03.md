@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
 Wer ein Paket abnimmt, muss nach höchstens drei Runden zu einem Ergebnis kommen und darf es nur wegen eines nachstellbaren Verstoßes ablehnen.
+## Beispiel
+- **Schlecht:** „Grün fände ich schöner“ hält das Paket zum fünften Mal auf.
+- **Gut:** „Zwei Trainer buchen Montag 18 Uhr gleichzeitig, beide bekommen eine Zusage“ ist ein Mangel. Der Weg zum Nachstellen steht dabei.
 ## Rationale
 Ein Paket brauchte bis zu elf Runden, und Entschiedenes wurde wieder geöffnet. Abnehmen darf jeder außer dem, der gebaut hat, auch ein anderer Agent in einer neuen Sitzung.
 source: user, delegated

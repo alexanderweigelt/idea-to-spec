@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
 Wer eine Arbeit übernimmt, muss ihren Stand, ihre Mängel und das Gelernte ohne das frühere Gespräch in den Dateien finden.
+## Beispiel
+- **Schlecht:** Der Entwickler ist krank. Sein Nachfolger weiß nicht, dass das Paket schon einmal abgelehnt wurde, und beginnt von vorn.
+- **Gut:** Im Paket stehen „abgelehnt, Runde 1“ und der Mangel. Er macht genau dort weiter.
 ## Rationale
 Ein abgelehntes Paket galt früher anderswo als bereit, sodass jemand von vorn begonnen hätte. Der Stand steht nur im Paket selbst. Geht der Plan nicht auf, soll niemand daran vorbeibauen.
 source: delegated

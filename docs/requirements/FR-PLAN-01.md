@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Jedes Fach muss einen eigenen Skill haben, der seine Rahmenbedingungen nur in seinen eigenen Dokumenten festlegt, bei der ersten Planung wie bei jeder Änderung.
+## Beispiel
+- **Schlecht:** Der Design-Skill ändert nebenbei, wer buchen darf.
+- **Gut:** Er trägt bei den Anforderungen die Frage ein: „Dürfen Eltern auch buchen? Der Entwurf hätte Platz dafür.“
 ## Rationale
 So betreut jede Abteilung ihr Fach selbst. Die Reihenfolge: Anforderungen, Recht, Design, Architektur, Sicherheit, gemeinsame Prüfung, Arbeitspakete, Regeln für bauende Agenten. Ab der zweiten Etappe arbeiten nur Fächer, für die sich etwas ändert.
 

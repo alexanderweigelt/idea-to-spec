@@ -10,6 +10,8 @@ Play through each core function step by step as it happens on a real day. At eac
 - What do we not control: real data, other people's devices and services, browsers? Look up their current limits.
 - What if two people do it in the same moment? On a holiday, at a clock change, at month end?
 - What if somebody forgets, types nonsense, loses the connection or never reads the message?
+- Who joins later, leaves early or comes back? Does what was entered before and after count for them?
+- Does what one person does change what others were already told? Play it with five people, not two, and several steps in a row.
 - Do two limits exclude each other? Do the arithmetic.
 - Could the check pass on clean examples while the real case fails?
 - Was it tried before? Read that code on all branches and its defects, and name the cause. An unknown cause is a find.
@@ -24,6 +26,6 @@ Write a package of kind `clarify` from docs/templates/WORK_PACKAGE.md. It needs 
 
 1. Ask the person for the real conditions: devices, data, place, the hard everyday case.
 2. **Passed when** names a clear limit before anybody tries.
-3. Prepare everything an agent can. Check every step against the provider's current instructions, including set-up, devices, cost and access. Only then send the person the steps, in a message of their own.
+3. One trial, not several: first settle on paper what the plan needs from this device, service or server (versions, rights, address, storage, cost), then ask for all of it in one go. Prepare everything an agent can. Check every step against the provider's current instructions, including set-up, devices, cost and access. Only then send the person the steps, in a message of their own.
 4. "Does not work" and "could not be set up" are different results. The second is `held`, not failed.
 5. Its answer goes to where the decision stands, with the reason.

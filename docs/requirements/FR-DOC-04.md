@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: DOC · Status: draft
 ## Statement
 Ein mitgeliefertes Prüfskript muss ohne KI und in Sekunden melden, was gegen feste Regeln verstößt, und alles erzeugen, was sich aus den Dateien berechnen lässt.
+## Beispiel
+- **Schlecht:** Neben einer Regel steht „Zugestimmt: Projektleitung“, obwohl der Entwickler gestern eine eigene Vermutung hineingeschrieben hat.
+- **Gut:** Daneben steht „Dieser Vermutung hat noch niemand zugestimmt“.
 ## Rationale
 Von Hand gepflegte Listen wichen ab, der Stand der Pakete stand an drei Stellen. Das Skript erkennt nur Wortlaut, nie Sinn. Was Urteil braucht, legt es jemandem vor.
 source: user, delegated
@@ -10,7 +13,7 @@ source: user, delegated
 ```gherkin
 Given geänderte Einzeldateien
 When das Skript läuft
-Then erneuert es Übersichten und eingesetzte Texte und nennt den nächsten Schritt, bereite, laufende und angehaltene Pakete, Ungeprüftes und Kriterien ohne Paket oder Test
+Then erneuert es Übersichten und eingesetzte Texte und nennt nicht Gesichertes, den nächsten Schritt, bereite, laufende und angehaltene Pakete, Ungeprüftes und Kriterien ohne Paket oder Test
 And steht über allem Erzeugten, woher es stammt und dass man es nur dort ändert.
 ```
 ### AC-DOC-13 – Meldungen helfen weiter
@@ -29,5 +32,6 @@ Then kann er das, nur neue Pakete warten auf die Behebung.
 ```gherkin
 Given ein geänderter Satz oder ein Dokument mit auffällig viel Text
 When das Skript es bemerkt
-Then zeigt es die Stelle und wer urteilen muss, und stuft selbst nichts als gleichbedeutend, erledigt oder unwichtig ein.
+Then zeigt es die Stelle und wer urteilen muss, und stuft selbst nichts als gleichbedeutend, erledigt oder unwichtig ein
+And heißt etwas nur dann „zugestimmt“, wenn jemand genau diesem Wortlaut zugestimmt hat; an einer neuen Annahme steht überall, dass sie noch niemand bestätigt hat.
 ```

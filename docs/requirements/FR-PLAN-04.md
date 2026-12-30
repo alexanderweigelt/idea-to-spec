@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Was für mehrere Themen gilt, muss an genau einer Stelle in der gemeinsamen Grundlage stehen, und jeder, der an einem Thema arbeitet, muss sie mitlesen.
+## Beispiel
+- **Schlecht:** Hallenplan und Abrechnung führen je eine eigene Trainerliste. Eine Trainerin steht nur in einer.
+- **Gut:** Einmal ist festgelegt: Der Hallenplan pflegt die Trainerliste, die Abrechnung liest sie.
 ## Rationale
 Ein Thema ist ein Bereich wie „Anmeldung“ oder „Rechnungen“, und jede Anforderung gehört zu einem Thema oder zur Grundlage. Zur Grundlage gehören Ziel und Vorgaben, Regeln für Bedienbarkeit und Sicherheit, gemeinsame Daten und Technik. Ohne sie legt jedes Team ein eigenes Kundenmodell an, und die Teile passen nicht zusammen. Sie steht in den Dokumenten der Fächer, das jeweilige Fach verantwortet sie.
 source: delegated
@@ -17,7 +20,8 @@ And legt es nicht mehr fest, als jetzt nötig ist.
 ```gherkin
 Given jemand, der nur ein Thema liest oder ein Paket daraus baut
 When er mit der Arbeit beginnt
-Then hat der Skill die Grundlage gelesen, und im Paket stehen ihre dafür geltenden Regeln im Wortlaut.
+Then hat der Skill die Grundlage gelesen, und im Paket stehen ihre dafür geltenden Regeln im Wortlaut
+And sagt jede Regel, wofür sie gilt: für einzelne Anforderungen oder Kriterien, ein Thema oder alles, und zwar so eng, wie es ohne Schaden geht.
 ```
 ### AC-PLAN-14 – Gemeinsame Daten haben einen Verantwortlichen
 ```gherkin
@@ -30,5 +34,5 @@ And ändert oder löscht niemand sie, bevor die Folgen für alle Nutzenden gekl�
 ```gherkin
 Given ein Vorhaben mit nur einem Thema
 When man seine Dokumente liest
-Then besteht die Grundlage aus wenigen Sätzen, ohne eigene Dateien oder Schritte.
+Then besteht die Grundlage aus wenigen Sätzen in den Dokumenten der Fächer, ohne zusätzliche Dateien oder Schritte.
 ```

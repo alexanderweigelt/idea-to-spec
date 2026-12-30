@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Die Skills dürfen nur die nächste Etappe ausarbeiten, also den kleinsten Teil, den jemand sinnvoll nutzen kann.
+## Beispiel
+- **Schlecht:** Die Statistik für den Vorstand wird genau beschrieben, bevor jemand eine Stunde buchen kann.
+- **Gut:** Geplant werden Buchen und Absagen. Unter „Später“ steht: „Statistik für den Vorstand“.
 ## Rationale
 Wer alles vorab plante, kam nie zum Bauen. Eine Etappe darf mehrere Themen berühren: „Rechnung ansehen“ braucht Anmeldung und Rechnungen. Normalerweise läuft eine Etappe nach der anderen. Arbeiten mehrere Teams, dürfen es auf ihren Wunsch mehrere zugleich sein.
 source: user, delegated

@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Jedes Fach muss von anerkannten Standards und vorhandenen Lösungen ausgehen und nur festlegen, was für den echten Gebrauch des nächsten Teils nötig ist.
+## Beispiel
+- **Schlecht:** Die Projektleitung sagt Ja zu einem Bild mit großen Überschriften. Im Design steht davon nichts, und gebaut werden kleine.
+- **Gut:** Das Bild benutzt genau die Größen aus dem Design. Was ihr daran gefällt, steht dort als Wert.
 ## Rationale
 Vorbelegt sind WCAG 2.2 AA für Oberflächen, die DSGVO bei Personenbezug in der EU, eine Lizenzprüfung und OWASP ASVS 5.0 für Sicherheit: Stufe 1, bei Anmeldung, Zahlungen oder gespeicherten personenbezogenen Daten Stufe 2 mit Bedrohungsanalyse nach STRIDE. Ein Kontaktformular, das nur eine E-Mail schickt, bleibt bei Stufe 1. Was sich daraus für alles ergibt, gehört zur [gemeinsamen Grundlage (FR-PLAN-04)](FR-PLAN-04.md).
 source: delegated
@@ -23,7 +26,8 @@ And stammen Versionen, Preise, Lizenzen und Grenzen aus einer aktuellen Quelle, 
 ```gherkin
 Given ein Ablauf des nächsten Teils
 When das Design fertig ist
-Then hat der Mensch die wichtigste Ansicht als Bild oder Wegwerfseite gesehen
+Then hat der Mensch die wichtigste Ansicht als Bild oder Wegwerfseite gesehen, die nur Werte und Regeln aus dem Design benutzt
+And steht alles, was er daran bemerken würde, in den Regeln, sodass jemand ohne das Bild dasselbe baut
 And steht fest, was bei leerem Inhalt, bei Erfolg und bei einem Fehler erscheint und wie man etwas rückgängig macht.
 ```
 ### AC-PLAN-07 – Technik und Sicherheit sind vollständig genug zum Arbeiten
