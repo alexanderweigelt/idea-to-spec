@@ -1,9 +1,9 @@
 # FR-DIALOG-04 – Delegation „entscheide selbst“
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Wenn der Mensch für ein Thema „entscheide selbst“ sagt, muss die KI nach ihren Empfehlungen mit Quelle „delegated“ entscheiden und Befunde nach [FR-DIALOG-05](FR-DIALOG-05.md) trotzdem vorlegen.
+Wenn der Mensch für ein Thema oder das ganze Vorhaben „entscheide selbst“ sagt, muss die KI darin nach ihren Empfehlungen mit Quelle „delegated“ entscheiden und Alarme nach [FR-DIALOG-06](FR-DIALOG-06.md) trotzdem vorlegen.
 ## Rationale
-Alarme zu Machbarkeit und Umfang nach [FR-DIALOG-06](FR-DIALOG-06.md) werden nie delegiert.
+Ist nur ein Thema delegiert, legt sie auch Befunde nach [FR-DIALOG-05](FR-DIALOG-05.md) vor. Ist das ganze Vorhaben delegiert, gehört die Freigabe der Etappe dazu.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-11
@@ -17,6 +17,12 @@ Then entspricht jede Entscheidung ihrer Empfehlung und trägt die Quelle „dele
 Given ein delegiertes Thema mit einem Befund nach FR-DIALOG-05
 When die KI entscheidet
 Then legt sie den Befund dem Menschen vor.
+```
+### AC-DIALOG-29
+```gherkin
+Given „entscheide selbst“ für das ganze Vorhaben
+When ein Skill arbeitet
+Then stellt er keine Fragen, setzt markierte Annahmen, gibt die Etappe mit Quelle „delegated“ frei und meldet nur Alarme zu Machbarkeit und Umfang.
 ```
 ## Failure cases in real use
 - keine benannt

@@ -1,0 +1,221 @@
+// Offline tests, free and without AI: size and form of the skills, setup, and the check script with good and faulty documents.
+// Usage: node --test tests/test_skills.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const skills = fileURLToPath(new URL('../skills/', import.meta.url));
+const names = readdirSync(skills).filter((n) => n.startsWith('spec-'));
+const setup = join(skills, 'spec-requirements/scripts/setup.mjs');
+const git = (dir, ...args) => execFileSync('git', ['-c', 'user.name=Erika Muster', '-c', 'user.email=e@example.invalid', ...args], { cwd: dir, encoding: 'utf8' });
+
+const fr = (n, { status = 'confirmed', stage = 1, source = 'source: user', more = '' } = {}) => `# FR-LOAN-0${n} – Titel ${n}
+Owner: REQUIREMENTS.md · Stage: ${stage} · Status: ${status}
+## Statement
+Wenn jemand einen Gegenstand einträgt, muss die Liste ihn anzeigen.
+## Rationale
+Grund.
+${source}
+## Acceptance criteria
+### AC-LOAN-0${n}
+\`\`\`gherkin
+Given eine leere Liste
+When jemand „Bohrmaschine“ einträgt
+Then steht sie in der Liste.
+\`\`\`
+${more}`;
+const wp = (n, { status = 'open', kind = 'build', stage = 1, needs = '', covers = 'FR-LOAN-01', more = '' } = {}) => `---
+status: ${status}
+kind: ${kind}
+stage: ${stage}
+needs: [${needs}]
+covers: [${covers}]
+---
+# WP-LOAN-0${n} – Jemand trägt etwas ein
+## Goal
+Eintragen und in der Liste sehen.
+${more}`;
+const adr = `---
+status: accepted
+decision-makers: delegated
+---
+# ADR-STACK-01 – Browser-Speicher
+## Context and Problem Statement
+Siehe [FR-LOAN-01](../requirements/FR-LOAN-01.md#ac-loan-01).
+## Considered Options
+- Browser
+- Server
+## Decision Outcome
+Chosen option: "Browser", because kein Server nötig.
+`;
+const R = 'docs/requirements/FR-LOAN-0';
+const W = 'docs/work-packages/WP-LOAN-0';
+const good = {
+  [`${R}1.md`]: fr(1), [`${R}2.md`]: fr(2), 'docs/decisions/ADR-STACK-01.md': adr,
+  [`${W}1.md`]: wp(1, { status: 'done' }), [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01' }), [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-02' }),
+};
+
+// Sets up a project like the skill does, adds the files, runs the check.
+function check(files = good, { approved = true, edit = {}, prepare } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'spec-'));
+  try {
+    execFileSync('node', [setup, dir, 'de']);
+    const change = (file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), 'utf8')));
+    change('README.md', (t) => t.replace('| Gruppe | Thema |\n|---|---|', '$&\n| LOAN | Ausleihe |\n| STACK | Technik |') + (approved ? '- Stage 1: approved (user, 2026-01-31)\n' : ''));
+    if (files['docs/decisions/ADR-STACK-01.md']) {
+      writeFileSync(join(dir, 'ARCHITECTURE.md'), '# Architecture\n\n## 9. Architecture Decisions\n<!-- spec-check:decisions -->\n<!-- /spec-check:decisions -->\n\n## Open questions\n');
+    }
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), text);
+    }
+    for (const [name, fn] of Object.entries(edit)) change(name, fn);
+    prepare?.(dir);
+    const r = spawnSync('node', [join(dir, 'scripts/spec-check.mjs')], { encoding: 'utf8' });
+    const read = (f) => readFileSync(join(dir, f), 'utf8');
+    return { code: r.status, out: r.stdout + r.stderr, requirements: read('REQUIREMENTS.md'), packages: files[`${W}1.md`] ? read('WORK_PACKAGES.md') : '' };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+const fails = (message, files, options) => {
+  const { code, out } = check({ ...good, ...files }, options);
+  assert.match(out, message);
+  assert.equal(code, 1);
+};
+const errorsOf = (out) => out.split('\n').filter((l) => l.startsWith('ERROR'));
+
+test('skills are small and have a valid header', () => {
+  assert.equal(names.length, 5);
+  for (const name of names) {
+    const text = readFileSync(join(skills, name, 'SKILL.md'), 'utf8');
+    assert.ok(Buffer.byteLength(text) <= 4096, `${name}: ${Buffer.byteLength(text)} bytes`);
+    assert.match(text, new RegExp(`^---\\nname: ${name}\\ndescription: .{20,1024}\\n---\\n`));
+  }
+});
+
+test('setup: a new project passes the check, existing files stay as they are', () => {
+  assert.deepEqual(errorsOf(check({}, { approved: false }).out), []);
+  const dir = mkdtempSync(join(tmpdir(), 'spec-'));
+  writeFileSync(join(dir, 'README.md'), '# Mine\nText\n');
+  writeFileSync(join(dir, 'REQUIREMENTS.md'), 'mine');
+  execFileSync('node', [setup, dir, 'en']);
+  const once = readFileSync(join(dir, 'README.md'), 'utf8');
+  execFileSync('node', [setup, dir, 'de']);
+  assert.equal(readFileSync(join(dir, 'README.md'), 'utf8'), once);
+  assert.ok(once.startsWith('# Mine\nText\n'));
+  assert.equal(readFileSync(join(dir, 'REQUIREMENTS.md'), 'utf8'), 'mine');
+  rmSync(dir, { recursive: true });
+});
+
+test('good documents: catalogs, ready, blocked and free IDs are computed', () => {
+  const { code, out, requirements, packages } = check();
+  assert.equal(code, 0, out);
+  assert.match(out, /Free to build/);
+  assert.match(out, /Ready \(1\)\n {2}WP-LOAN-02/);
+  assert.match(out, /Blocked \(1\)\n {2}WP-LOAN-03 .* ← WP-LOAN-02/);
+  assert.match(out, /Next free IDs: .*FR-LOAN-03.*WP-…-04/);
+  assert.match(requirements, /\| \[FR-LOAN-01\]\(docs\/requirements\/FR-LOAN-01\.md\) \| Titel 1 \| 1 \| confirmed \|/);
+  assert.match(packages, /WP-LOAN-03.*blocked by WP-LOAN-02/);
+});
+
+test('the filled templates pass the check', () => {
+  const t = (n) => readFileSync(join(skills, 'spec-requirements/assets/project/docs', n), 'utf8');
+  const fill = (text) => text.replace(/\{\{[^}]*\}\}/g, 'Text');
+  const requirement = fill(t('REQUIREMENT_TEMPLATE.md').replace('{{FR-GROUP-NN}}', 'FR-LOAN-01').replace('{{AC-GROUP-NN}}', 'AC-LOAN-01').replace('{{1}}', '1')
+    .replace('{{draft | confirmed}}', 'confirmed').replace(/source: .*/, 'source: user'));
+  const decision = fill(t('DECISION_TEMPLATE.md').replace(/status: .*/, 'status: accepted').replace(/decision-makers: .*/, 'decision-makers: user').replace('{{ADR-GROUP-NN}}', 'ADR-STACK-01'));
+  const pack = fill(t('WORK_PACKAGE_TEMPLATE.md').replace(/status: .*/, 'status: open').replace(/kind: .*/, 'kind: trial').replace('{{1}}', '1').replace(/needs: .*/, 'needs: []')
+    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
+  const { out } = check({ [`${R}1.md`]: requirement, 'docs/decisions/ADR-STACK-01.md': decision, [`${W}1.md`]: pack, 'ARCHITECTURE.md': fill(t('ARCHITECTURE_TEMPLATE.md')) });
+  assert.deepEqual(errorsOf(out), []);
+  assert.match(out, /TRIAL OPEN: WP-LOAN-01/);
+});
+
+test('the filled AGENTS.md template passes the check', () => {
+  const text = readFileSync(join(skills, 'spec-rules/assets/AGENTS.md'), 'utf8').replace(/\{\{[^}]*\}\}/g, 'Text');
+  assert.deepEqual(errorsOf(check({ ...good, 'AGENTS.md': text }).out), []);
+});
+
+test('faulty requirements', () => {
+  fails(/second line must be/, { [`${R}2.md`]: fr(2, { status: 'fertig' }) });
+  fails(/needs "source/, { [`${R}2.md`]: fr(2, { source: 'source: Erika' }) });
+  fails(/needs "source/, { [`${R}2.md`]: fr(2, { source: '' }) });
+  fails(/AC-LOAN-01 is already defined/, { [`${R}2.md`]: fr(2).replace('### AC-LOAN-02', '### AC-LOAN-01') });
+  fails(/AC-LOAN-02 needs a gherkin block/, { [`${R}2.md`]: fr(2).replace('Then ', 'Dann ') });
+  fails(/not a Gherkin step/, { [`${R}2.md`]: fr(2).replace('Then ', 'Und noch etwas\nThen ') });
+  fails(/has no acceptance criterion/, { [`${R}2.md`]: fr(2).split('### AC')[0] });
+  fails(/one sentence/, { [`${R}2.md`]: fr(2).replace('## Rationale', 'Noch einer.\n## Rationale') });
+  fails(/section "Review" does not belong/, { [`${R}2.md`]: fr(2, { more: '## Review\nRunde 1\n' }) });
+  fails(/lines, at most 40/, { [`${R}2.md`]: fr(2, { more: `## References\n${'- x\n'.repeat(30)}` }) });
+  fails(/placeholder/, { [`${R}2.md`]: fr(2, { more: '## References\n{{links}}\n' }) });
+  fails(/belongs to stage 2/, { [`${R}2.md`]: fr(2, { stage: 2 }) });
+  fails(/file name must be an ID/, { 'docs/requirements/NFR-1.md': fr(2) });
+  fails(/group AUTH is not explained/, { 'docs/requirements/FR-AUTH-01.md': fr(3).replace('FR-LOAN-03', 'FR-AUTH-01') });
+});
+
+test('faulty links and texts', () => {
+  fails(/dead link FR-LOAN-09\.md/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-09.md)\n' }) });
+  fails(/dead anchor/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-01.md#ac-loan-07)\n' }) });
+  fails(/FR-LOAN-09 does not exist/, { [`${R}2.md`]: fr(2, { more: '## References\nFR-LOAN-09\n' }) });
+  fails(/Gherkin belongs only/, { [`${W}3.md`]: wp(3, { more: '```gherkin\nGiven x\n```\n' }) });
+  fails(/6\d\d\d words, at most 6000.*Largest: REQUIREMENTS\.md/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(6000)}`) } });
+  fails(/AGENTS\.md: 5000 bytes/, { 'AGENTS.md': 'x'.repeat(5000) });
+  fails(/all files together/, { 'AGENTS.md': 'x'.repeat(4000), 'a/AGENTS.md': 'x'.repeat(4000), 'b/AGENTS.md': 'x'.repeat(4000), 'c/AGENTS.md': 'x'.repeat(4000) });
+  fails(/not an arc42 section/, {}, { edit: { 'ARCHITECTURE.md': (t) => `${t}\n## 5. Ordner\n` } });
+  fails(/Later holds only lines/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Later', '## Later\nIrgendwas') } });
+  fails(/FR-LOAN-02 is already defined/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Later', '## Later\n- FR-LOAN-02 – Erinnerung') } });
+});
+
+test('faulty decisions', () => {
+  fails(/status must be proposed/, { 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'ok') });
+  fails(/decision-makers must be a role/, { 'docs/decisions/ADR-STACK-01.md': adr.replace('delegated', 'Erika') });
+  fails(/"Considered Options" is missing/, { 'docs/decisions/ADR-STACK-01.md': adr.replace('## Considered Options', '## Decision Drivers') });
+});
+
+test('faulty packages', () => {
+  fails(/status must be open/, { [`${W}3.md`]: wp(3, { status: 'blocked' }) });
+  fails(/covers no requirement/, { [`${W}3.md`]: wp(3, { covers: '' }) });
+  fails(/WP-LOAN-08 does not exist/, { [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-08' }) });
+  fails(/waits for itself/, { [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-03' }) });
+  fails(/no build package covers FR-LOAN-02/, { [`${W}2.md`]: wp(2) });
+  fails(/section "Protokoll"/, { [`${W}3.md`]: wp(3, { more: '## Protokoll\n' }) });
+  fails(/words, at most 250/, { [`${W}3.md`]: wp(3, { more: 'wort '.repeat(250) }) });
+  fails(/"Passed when" is empty/, { [`${W}3.md`]: wp(3, { kind: 'trial' }) });
+  fails(/Result is empty/, { [`${W}3.md`]: wp(3, { kind: 'clarify', status: 'done', more: '## Passed when\nx\n' }) });
+  fails(/same number/, { 'docs/work-packages/WP-STACK-03.md': wp(3).replace('WP-LOAN-03', 'WP-STACK-03') });
+  fails(/6 open build packages/, Object.fromEntries([4, 5, 6, 7].map((n) => [`${W}${n}.md`, wp(n)])));
+});
+
+test('stages, approval and open questions', () => {
+  fails(/approved .* is missing/, {}, { approved: false });
+  fails(/questions are open: OQ-LOAN-01/, {}, { edit: { 'REQUIREMENTS.md': (t) => `${t}- OQ-LOAN-01 – Wie lange? Recommendation: 14 Tage.\n` } });
+  const second = { edit: { 'REQUIREMENTS.md': (t) => t.replace('Current stage: 1', 'Current stage: 2') } };
+  fails(/stage 1 is not finished: WP-LOAN-02, WP-LOAN-03/, {}, second);
+  const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done' }) };
+  assert.equal(check(done, second).code, 0);
+  const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
+  assert.match(check(unbuilt, second).out, /nothing of stage 1 was built/);
+});
+
+test('a changed requirement blocks only its own packages', () => {
+  const { code, out } = check({ ...good, [`${R}1.md`]: fr(1, { status: 'draft' }) });
+  assert.equal(code, 0, out);
+  assert.match(out, /Not free to build, missing: drafts FR-LOAN-01/);
+  assert.match(out, /Ready \(1\)\n {2}WP-LOAN-02/);
+  assert.match(out, /WP-LOAN-03 .*FR-LOAN-01 \(draft\)/);
+});
+
+test('history: names and commit hashes are found, deleted IDs are not offered again', () => {
+  const commit = (dir) => { git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x'); };
+  fails(/name of a person/, { [`${R}2.md`]: fr(2).replace('Grund.', 'Wunsch von Erika Muster.') }, { prepare: commit });
+  fails(/commit hash/, {}, { prepare: (dir) => {
+    commit(dir);
+    const hash = git(dir, 'rev-parse', 'HEAD').trim();
+    writeFileSync(join(dir, `${R}2.md`), fr(2).replace('Grund.', `Seit ${hash.slice(0, 12)}.`));
+  } });
+  const { out } = check({ ...good, [`${R}7.md`]: fr(7) }, { prepare: (dir) => { commit(dir); rmSync(join(dir, `${R}7.md`)); } });
+  assert.match(out, /FR-LOAN-08/);
+});

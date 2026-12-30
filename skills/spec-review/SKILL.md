@@ -1,0 +1,43 @@
+---
+name: spec-review
+description: Check all spec documents of the current stage together, resolve contradictions, gaps and open questions in every affected document, and get the stage approved. Use after the disciplines and before spec-packages, or after a change.
+---
+
+# Joint review (project lead with all disciplines)
+
+Needs: `REQUIREMENTS.md`, `ARCHITECTURE.md`. Uses, if present: `LEGAL.md`, `DESIGN.md`, `SECURITY.md`. Changes any of them. No other skill may do that.
+
+## Start
+
+Run `node scripts/spec-check.mjs`. Name missing documents and the skill that creates them; stop if a needed one is missing or if it says `TRIAL OPEN`. Name the reason for each discipline left out: law only applies with personal data, third-party content or services, design only with a user interface. If one applies but is missing, go on and list it as a risk.
+
+## Find
+
+Read all documents of the stage once as a whole. List findings with number and affected IDs, in the conversation, not in a file:
+
+- contradictions between documents, statements that exist twice
+- gaps: a role without rights, a failure without a behaviour, a requirement the architecture cannot serve
+- criteria nobody can answer with yes or no, requirements nobody asked for
+- security: input from outside, access rights, secrets, personal data
+- every open question
+
+After a change, look only at what it affects.
+
+## Resolve
+
+- The answer follows from a brief, a standard or an earlier decision: decide yourself, source `delegated`.
+- It changes scope, cost, feasibility or direction: ask the project lead, at most 3 questions, each with 2–4 numbered options and a marked recommendation. Beyond that take the recommendation as `Assumption: …`. Risks to feasibility or scope are always shown.
+- Only a trial can answer it: create a package from `docs/WORK_PACKAGE_TEMPLATE.md`, `kind: clarify`, or `kind: trial` if the answer can overturn the solution. For a trial, stop until its result is in.
+- The project lead accepts a weakness: write `Accepted: <finding and reason>` into the requirement.
+
+Fix each finding here, in all documents that mention its ID or subject; do not send it back to a discipline. The answer goes into the requirement or decision with its source, the question is deleted. Then check your changes once more, including for security. No further round.
+
+## Get approval
+
+1. Show at most one page: purpose, scope, exclusions, risks, assumptions, disciplines left out. Ask for approval. If the whole project is delegated, approve it yourself as `delegated`, unless a risk to feasibility or scope is unanswered.
+2. After approval, set the requirements to `confirmed` and the decisions to `accepted`. Confirmed assumptions become plain text with a source. Add to the README section "Specification": `- Stage 1: approved (user, YYYY-MM-DD)`, or `delegated`. No names.
+3. A change the human asked for needs no second approval, only consequences they did not mention.
+
+## End
+
+Run the script until it says `Free to build`. Report the number of findings you resolved yourself with their IDs. Next step: `spec-packages`.

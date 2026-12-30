@@ -1,0 +1,293 @@
+#!/usr/bin/env node
+// Checks the specification without AI, writes the catalogs and WORK_PACKAGES.md, and shows the current state.
+// Usage: node scripts/spec-check.mjs   Exit code 1 = at least one ERROR.
+// The limits are starting values. Changing them is a decision of the project lead, not a way out of an error.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const LIMITS = {
+  wordsPerStage: 6000, packagesPerStage: 5, packageWords: 250,
+  fileLines: 40, // without blank lines
+  rulesFile: 4 * 1024, rulesAll: 12 * 1024, // bytes of AGENTS.md
+};
+const ROLES = ['user', 'given', 'standard', 'delegated'];
+const OWNERS = { FR: ['REQUIREMENTS.md', 'LEGAL.md'], DES: ['DESIGN.md'], SEC: ['SECURITY.md'] };
+const ARC42 = ['Introduction and Goals', 'Constraints', 'Context and Scope', 'Solution Strategy', 'Building Block View', 'Runtime View',
+  'Deployment View', 'Crosscutting Concepts', 'Architecture Decisions', 'Quality Requirements', 'Risks and Technical Debt', 'Glossary'];
+const SECTIONS = {
+  requirement: ['Statement', 'Rationale', 'Acceptance criteria', 'Failure cases in real use', 'References'],
+  decision: ['Context and Problem Statement', 'Decision Drivers', 'Considered Options', 'Decision Outcome', 'Pros and Cons of the Options', 'More Information'],
+  package: ['Goal', 'Passed when', 'Result'],
+};
+const ID = /\b(?:FR|DES|SEC|AC|ADR|OQ|WP)-[A-Z][A-Z0-9]*-\d{2,}\b/g;
+
+process.chdir(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
+const errors = [];
+const fail = (file, message) => errors.push(`${file}: ${message}`);
+const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : '');
+const list = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => `${dir}/${f}`) : []);
+const words = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+const prose = (text) => text.replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '');
+const headings = (text, level) => [...prose(text).matchAll(new RegExp(`^#{${level}} (.*?)\\s*$`, 'gm'))].map((m) => m[1]);
+const section = (text, name) => text.split(/^(?=## )/m).find((p) => p.startsWith(`## ${name}\n`))?.split('\n').slice(1).join('\n').trim() ?? '';
+const front = (text, name) => text.match(/^---\n([\s\S]*?)\n---/)?.[1].match(new RegExp(`^${name}:[ \\t]*(.*?)[ \\t]*$`, 'm'))?.[1];
+const title = (text, id) => text.match(new RegExp(`^# ${id} [–—-] (.+)$`, 'm'))?.[1];
+const git = (...args) => {
+  try { return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+};
+const onlySections = (file, text, allowed) => {
+  for (const h of headings(text, 2)) if (!allowed.includes(h)) fail(file, `section "${h}" does not belong here, allowed: ${allowed.join(', ')}`);
+};
+const maxLines = (file, text) => {
+  const n = text.split('\n').filter((l) => l.trim()).length;
+  if (n > LIMITS.fileLines) fail(file, `${n} lines, at most ${LIMITS.fileLines}; split it`);
+};
+const rolesOk = (value) => value && value.split(',').every((r) => ROLES.includes(r.trim()));
+
+// IDs that exist, each with the place where it is defined
+const defined = new Map();
+const define = (id, file) => {
+  if (defined.has(id)) fail(file, `${id} is already defined in ${defined.get(id)}`);
+  else defined.set(id, file);
+};
+const ownId = (file, kinds) => {
+  const id = basename(file, '.md');
+  if (new RegExp(`^(${kinds})-[A-Z][A-Z0-9]*-\\d{2,}$`).test(id)) { define(id, file); return id; }
+  fail(file, `the file name must be an ID like ${kinds.split('|')[0]}-GROUP-01`);
+  return null;
+};
+
+// Overview documents
+const overview = read('REQUIREMENTS.md');
+const stage = Number(overview.match(/^Current stage: (\d+)/m)?.[1] ?? 0);
+if (!stage) fail('REQUIREMENTS.md', 'the line "Current stage: 1 – name" is missing');
+const documents = ['REQUIREMENTS.md', 'LEGAL.md', 'DESIGN.md', 'ARCHITECTURE.md', 'SECURITY.md'].filter(existsSync);
+for (const line of section(overview, 'Later').split('\n').filter((l) => l.trim())) {
+  const id = line.match(/^- ((?:FR|DES|SEC)-[A-Z][A-Z0-9]*-\d{2,}) [–—-] \S/)?.[1];
+  if (id) define(id, 'REQUIREMENTS.md, Later');
+  else fail('REQUIREMENTS.md', `Later holds only lines like "- FR-GROUP-01 – title", not "${line.slice(0, 60)}"`);
+}
+const questions = [];
+for (const file of documents) {
+  for (const [line, id] of prose(read(file)).matchAll(/^- (OQ-[A-Z][A-Z0-9]*-\d{2,}) .*$/gm)) { define(id, file); questions.push(line.slice(2)); }
+}
+for (const h of headings(read('ARCHITECTURE.md'), 2)) {
+  const [, n, name] = h.match(/^(\d+)\. (.*)$/) ?? [];
+  if (h !== 'Open questions' && (!n || ARC42[n - 1] !== name)) fail('ARCHITECTURE.md', `"${h}" is not an arc42 section, e.g. "5. Building Block View"`);
+}
+
+// Requirements
+const requirements = new Map();
+for (const file of list('docs/requirements')) {
+  const text = read(file);
+  const id = ownId(file, 'FR|DES|SEC');
+  if (!id) continue;
+  const head = text.match(/^Owner: (\S+) · Stage: (\d+) · Status: (draft|confirmed)$/m);
+  const r = { file, title: title(text, id), owner: head?.[1], stage: Number(head?.[2]), status: head?.[3] };
+  requirements.set(id, r);
+  if (!r.title) fail(file, `the first line must be "# ${id} – title"`);
+  if (!head) fail(file, 'the second line must be "Owner: … · Stage: 1 · Status: draft" or "confirmed"');
+  else if (!OWNERS[id.split('-')[0]].includes(r.owner)) fail(file, `the owner must be ${OWNERS[id.split('-')[0]].join(' or ')}`);
+  if (r.stage > stage) fail(file, `belongs to stage ${r.stage}, but only stage ${stage} is planned; keep one line under Later`);
+  onlySections(file, text, SECTIONS.requirement);
+  maxLines(file, text);
+  if (section(text, 'Statement').split('\n').filter((l) => l.trim()).length !== 1) fail(file, 'Statement must be one sentence on one line');
+  const source = text.match(/^source: (.*)$/m)?.[1];
+  if (source === undefined ? !/^(?:- )?Assumption: \S/m.test(text) : !rolesOk(source)) fail(file, `needs "source: ${ROLES.join(' | ')}" or a line "Assumption: …"`);
+  const criteria = section(text, 'Acceptance criteria').split(/^(?=### )/m).filter((p) => p.trim());
+  if (!criteria.length) fail(file, 'has no acceptance criterion');
+  for (const part of criteria) {
+    const ac = part.match(/^### (AC-[A-Z][A-Z0-9]*-\d{2,})\s*$/m)?.[1];
+    if (!ac) { fail(file, `"${part.split('\n')[0]}" must be a heading like "### AC-GROUP-01"`); continue; }
+    define(ac, file);
+    const steps = part.match(/^```gherkin\n([\s\S]*?)^```/m)?.[1].split('\n').map((l) => l.trim()).filter(Boolean) ?? [];
+    if (!['Given', 'When', 'Then'].every((k) => steps.some((s) => s.startsWith(`${k} `)))) fail(file, `${ac} needs a gherkin block with Given, When and Then`);
+    const odd = steps.find((s) => !/^(Given |When |Then |And |But |Scenario|Examples:|\|)/.test(s));
+    if (odd) fail(file, `${ac}: "${odd.slice(0, 50)}" is not a Gherkin step; one step per line, English keywords`);
+  }
+}
+
+// Decisions
+const decisions = new Map();
+for (const file of list('docs/decisions')) {
+  const text = read(file);
+  const id = ownId(file, 'ADR');
+  if (!id) continue;
+  const d = { file, title: title(text, id), status: front(text, 'status') };
+  decisions.set(id, d);
+  if (!d.title) fail(file, `needs the heading "# ${id} – title"`);
+  if (!/^(proposed|accepted|rejected|deprecated|superseded by ADR-[A-Z][A-Z0-9]*-\d{2,})$/.test(d.status ?? '')) fail(file, 'status must be proposed, accepted, rejected, deprecated or superseded by ADR-GROUP-01');
+  if (!rolesOk(front(text, 'decision-makers'))) fail(file, `decision-makers must be a role: ${ROLES.join(', ')}`);
+  onlySections(file, text, SECTIONS.decision);
+  for (const s of ['Context and Problem Statement', 'Considered Options', 'Decision Outcome']) if (!section(text, s)) fail(file, `section "${s}" is missing or empty`);
+  maxLines(file, text);
+}
+
+// Packages
+const packages = new Map();
+for (const file of list('docs/work-packages')) {
+  const text = read(file);
+  const id = ownId(file, 'WP');
+  if (!id) continue;
+  const ids = (name) => {
+    const value = front(text, name) ?? '';
+    if (!/^\[.*\]$/.test(value)) fail(file, `"${name}" must be a list on one line, e.g. []`);
+    return value.match(ID) ?? [];
+  };
+  const p = { file, title: title(text, id), status: front(text, 'status'), kind: front(text, 'kind'), stage: Number(front(text, 'stage')), needs: ids('needs'), covers: ids('covers') };
+  packages.set(id, p);
+  if (!p.title) fail(file, `needs the heading "# ${id} – title"`);
+  if (!['open', 'done', 'dropped'].includes(p.status)) fail(file, 'status must be open, done or dropped');
+  if (!['build', 'clarify', 'trial'].includes(p.kind)) fail(file, 'kind must be build, clarify or trial');
+  if (!(p.stage >= 1 && p.stage <= stage)) fail(file, `stage must be a number up to ${stage}`);
+  if (!section(text, 'Goal')) fail(file, 'Goal is empty');
+  onlySections(file, text, p.kind === 'build' ? ['Goal'] : SECTIONS.package);
+  if (p.kind === 'build' && !p.covers.length) fail(file, 'covers no requirement');
+  if (p.kind !== 'build' && !section(text, 'Passed when')) fail(file, '"Passed when" is empty');
+  if (p.kind !== 'build' && p.status === 'done' && !section(text, 'Result')) fail(file, 'is done, but Result is empty');
+  if (words(text) > LIMITS.packageWords) fail(file, `${words(text)} words, at most ${LIMITS.packageWords}; evidence and progress belong in the pull request`);
+}
+const number = (id) => Number(id.match(/\d+$/)[0]);
+const ordered = [...packages].sort(([a], [b]) => number(a) - number(b));
+ordered.forEach(([id, p], i) => {
+  if (i && number(ordered[i - 1][0]) === number(id)) fail(p.file, `has the same number as ${ordered[i - 1][0]}; packages are numbered across all groups, the number is the order`);
+});
+const open = ordered.filter(([, p]) => p.status === 'open');
+const waits = (p) => [...p.needs.filter((n) => packages.get(n)?.status !== 'done'),
+  ...(p.kind === 'build' ? p.covers.filter((c) => requirements.get(c)?.status === 'draft').map((c) => `${c} (draft)`) : [])];
+const reaches = (from, target, seen = new Set()) => (packages.get(from)?.needs ?? []).some((n) => {
+  if (n === target) return true;
+  if (seen.has(n)) return false;
+  seen.add(n);
+  return reaches(n, target, seen);
+});
+for (const [id, p] of open) {
+  for (const n of p.needs) if (packages.get(n)?.status === 'dropped') fail(p.file, `needs ${n}, which was dropped`);
+  if (reaches(id, id)) fail(p.file, 'waits for itself through "needs"');
+}
+
+// Stages, approval and coverage
+const readme = read('README.md');
+const approved = (n) => new RegExp(`^- Stage ${n}: approved \\((${ROLES.join('|')}), \\d{4}-\\d{2}-\\d{2}\\)`, 'm').test(readme);
+const trials = open.filter(([, p]) => p.kind === 'trial');
+const drafts = [...requirements].filter(([, r]) => r.status !== 'confirmed').map(([id]) => id);
+const proposed = [...decisions].filter(([, d]) => d.status === 'proposed').map(([id]) => id);
+const builds = (n) => ordered.filter(([, p]) => p.kind === 'build' && p.stage === n && p.status !== 'dropped');
+for (let n = 1; n < stage; n += 1) {
+  const left = builds(n).filter(([, p]) => p.status === 'open').map(([id]) => id);
+  if (left.length) fail('REQUIREMENTS.md', `stage ${stage} has begun, but stage ${n} is not finished: ${left.join(', ')}`);
+  if (!builds(n).length) fail('REQUIREMENTS.md', `stage ${stage} has begun, but nothing of stage ${n} was built`);
+}
+const openBuilds = builds(stage).filter(([, p]) => p.status === 'open');
+if (openBuilds.length > LIMITS.packagesPerStage) fail('docs/work-packages', `${openBuilds.length} open build packages in stage ${stage}, at most ${LIMITS.packagesPerStage}; the stage is too big, move a function to Later`);
+if (openBuilds.length) {
+  if (!approved(stage)) fail('README.md', `build packages exist, but the line "- Stage ${stage}: approved (user, YYYY-MM-DD)" is missing`);
+  if (questions.length) fail('docs/work-packages', `build packages exist, but questions are open: ${questions.map((q) => q.match(ID)[0]).join(', ')}`);
+}
+if (builds(stage).length) {
+  const covered = new Set(ordered.filter(([, p]) => p.kind === 'build' && p.status !== 'dropped').flatMap(([, p]) => p.covers));
+  const missing = [...requirements].filter(([id, r]) => r.status === 'confirmed' && !covered.has(id)).map(([id]) => id);
+  if (missing.length) fail('docs/work-packages', `no build package covers ${missing.join(', ')}`);
+}
+
+// Generated parts
+const at = (id, from = '') => `[${id}](${from}${requirements.get(id)?.file ?? decisions.get(id)?.file ?? packages.get(id)?.file})`;
+const table = (head, rows) => [head, head.replace(/[^|]+/g, '---'), ...rows].join('\n');
+const generate = (file, name, content) => {
+  const text = read(file);
+  const area = new RegExp(`(<!-- spec-check:${name} -->\\n)[\\s\\S]*?(<!-- /spec-check:${name} -->)`);
+  if (!area.test(text)) { if (content) fail(file, `the markers <!-- spec-check:${name} --> and <!-- /spec-check:${name} --> are missing`); return; }
+  const next = text.replace(area, (_, a, b) => `${a}${content ? `${content}\n` : ''}${b}`);
+  if (next !== text) writeFileSync(file, next);
+};
+for (const file of ['REQUIREMENTS.md', 'LEGAL.md', 'DESIGN.md', 'SECURITY.md']) {
+  const rows = [...requirements].filter(([, r]) => r.owner === file).map(([id, r]) => `| ${at(id)} | ${r.title} | ${r.stage} | ${r.status} |`);
+  if (rows.length || existsSync(file)) generate(file, 'catalog', rows.length ? table('| ID | Title | Stage | Status |', rows) : '');
+}
+const rows = [...decisions].map(([id, d]) => `| ${at(id)} | ${d.title} | ${d.status} |`);
+if (rows.length || existsSync('ARCHITECTURE.md')) generate('ARCHITECTURE.md', 'decisions', rows.length ? table('| ID | Title | Status |', rows) : '');
+if (packages.size) {
+  const state = (p) => (p.status !== 'open' ? p.status : waits(p).length ? `blocked by ${waits(p).join(', ')}` : 'ready');
+  const next = `# Work packages\n\nGenerated by \`node scripts/spec-check.mjs\`, do not edit. Build them one after the other, from top to bottom.\n\n${
+    table('| ID | Title | Kind | Stage | State |', ordered.map(([id, p]) => `| ${at(id)} | ${p.title} | ${p.kind} | ${p.stage} | ${state(p)} |`))}\n`;
+  if (next !== read('WORK_PACKAGES.md')) writeFileSync('WORK_PACKAGES.md', next);
+}
+
+// All texts together: placeholders, links, dead IDs, groups, names, hashes, size
+const rules = [];
+const walk = (dir) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory() && !e.name.startsWith('.') && !['node_modules', 'vendor', 'dist', 'build', 'skills'].includes(e.name)) walk(join(dir, e.name));
+    else if (e.isFile() && e.name === 'AGENTS.md') rules.push(join(dir, e.name).replaceAll('\\', '/'));
+  }
+};
+walk('.');
+const files = [...documents, ...(existsSync('WORK_PACKAGES.md') ? ['WORK_PACKAGES.md'] : []), ...list('docs/requirements'), ...list('docs/decisions'), ...list('docs/work-packages'), ...rules];
+const slugs = (text) => headings(text, '1,6').map((h) => h.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-'));
+const people = [...new Set([...git('log', '--format=%an%n%cn').split('\n'), git('config', 'user.name')].map((n) => n.trim()))]
+  .filter((n) => n.includes(' ') && !/\bbot\b|claude|codex|copilot|github/i.test(n));
+const assumptions = [];
+let total = 0;
+const sizes = [];
+for (const file of files) {
+  const text = read(file);
+  sizes.push([file, words(text)]);
+  total += words(text);
+  const finished = packages.get(basename(file, '.md'))?.status;
+  if (/\{\{/.test(file.startsWith('docs/requirements/') ? text : prose(text))) fail(file, 'still contains a placeholder {{…}} of the template');
+  if (/^```gherkin/m.test(text) && !file.startsWith('docs/requirements/')) fail(file, 'Gherkin belongs only in the requirement; link it');
+  for (const name of people) if (text.includes(name)) fail(file, 'contains the name of a person known from Git; use a role');
+  for (const [hash] of prose(text).matchAll(/(?<![#\w-])(?=[0-9a-f]*\d)[0-9a-f]{7,40}(?![\w-])/g)) if (git('rev-parse', '--verify', '--quiet', `${hash}^{commit}`)) fail(file, `contains the commit hash ${hash}; Git keeps the history`);
+  for (const [, link] of prose(text).matchAll(/\]\(<?([^)\s>]+)>?[^)]*\)/g)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(link)) continue;
+    let [path, anchor] = link.split('#');
+    try { path = decodeURIComponent(path); anchor = anchor && decodeURIComponent(anchor); } catch { /* keep as written */ }
+    const target = path ? normalize(join(dirname(file), path)) : file;
+    if (!existsSync(target)) { if (!finished || finished === 'open') fail(file, `dead link ${link}`); } else if (anchor && target.endsWith('.md') && !slugs(read(target)).includes(anchor.toLowerCase())) fail(file, `dead anchor ${link}`);
+  }
+  // A finished package may name a requirement that was deleted later.
+  if (!finished || finished === 'open') for (const id of new Set(text.match(ID))) if (!defined.has(id)) fail(file, `${id} does not exist`);
+  for (const [, a] of text.matchAll(/^(?:- )?Assumption: (.*)$/gm)) assumptions.push(`${basename(file, '.md')}: ${a}`);
+}
+for (const group of new Set([...defined.keys()].map((id) => id.split('-')[1]))) {
+  if (!new RegExp(`^\\| *${group} *\\| *[^| ]`, 'm').test(readme)) fail('README.md', `the group ${group} is not explained in the table of groups ("| ${group} | topic |")`);
+}
+const maxWords = LIMITS.wordsPerStage * Math.max(stage, 1);
+if (total > maxWords) {
+  fail('specification', `${total} words, at most ${maxWords}; shorten or move scope to Later. Largest: ${sizes.sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f, n]) => `${f} (${n})`).join(', ')}`);
+}
+const bytes = rules.map((f) => [f, Buffer.byteLength(read(f))]);
+for (const [f, n] of bytes) if (n > LIMITS.rulesFile) fail(f, `${n} bytes, at most ${LIMITS.rulesFile}`);
+const allBytes = bytes.reduce((sum, [, n]) => sum + n, 0);
+if (allBytes > LIMITS.rulesAll) fail('AGENTS.md', `all files together ${allBytes} bytes, at most ${LIMITS.rulesAll}`);
+
+// Next free IDs, including those only the history knows, so that none is reused
+const highest = new Map();
+const past = git('log', '-p', '--format=', '--', 'REQUIREMENTS.md', 'LEGAL.md', 'DESIGN.md', 'ARCHITECTURE.md', 'SECURITY.md', 'docs/requirements', 'docs/decisions', 'docs/work-packages');
+for (const id of [...(past.match(ID) ?? []), ...defined.keys()]) {
+  const prefix = id.startsWith('WP-') ? 'WP-…' : id.replace(/-\d+$/, '');
+  highest.set(prefix, Math.max(highest.get(prefix) ?? 0, number(id)));
+}
+
+// Report
+const show = (name, items) => { if (items.length) console.log(`${name} (${items.length})\n${items.map((i) => `  ${i}`).join('\n')}`); };
+console.log(`Stage ${stage}${overview.match(/^Current stage: \d+(.*)$/m)?.[1] ?? ''}`);
+console.log(`${requirements.size} requirements, ${decisions.size} decisions, ${total} of ${maxWords} words`);
+if (trials.length) console.log(`TRIAL OPEN: ${trials.map(([id]) => id).join(', ')} can overturn the solution. Plan nothing further until its result is written down.`);
+const missing = [
+  !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md',
+  drafts.length && `drafts ${drafts.join(', ')}`, proposed.length && `proposed ${proposed.join(', ')}`,
+  questions.length && 'open questions', trials.length && 'open trial', !approved(stage) && 'approval in README.md',
+].filter(Boolean);
+console.log(missing.length ? `Not free to build, missing: ${missing.join('; ')}` : 'Free to build');
+show('Open questions', questions);
+show('Assumptions', assumptions);
+const line = ([id, p]) => `${id} ${p.title}${p.kind === 'build' ? '' : ` (${p.kind})`}`;
+show('Ready', open.filter(([, p]) => !waits(p).length).map(line));
+show('Blocked', open.filter(([, p]) => waits(p).length).map((e) => `${line(e)} ← ${waits(e[1]).join(', ')}`));
+if (packages.size) console.log(`Done ${ordered.filter(([, p]) => p.status === 'done').length} of ${ordered.filter(([, p]) => p.status !== 'dropped').length} packages`);
+if (highest.size) console.log(`Next free IDs: ${[...highest].sort().map(([p, n]) => `${p}-${String(n + 1).padStart(2, '0')}`).join(', ')}`);
+for (const e of errors) console.log(`ERROR ${e}`);
+process.exit(errors.length ? 1 : 0);
