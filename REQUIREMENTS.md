@@ -127,6 +127,17 @@ Dieses Dokument ist zuständig für die Anforderungen an die Prompt-Library „I
 | [OQ-USE-01](#oq-use-01) | Vertragen sich FR-SPEC-06 (eigene Datei je Anforderung) und FR-USE-02 (jeder KI-Chat)? |
 | [OQ-USE-02](#oq-use-02) | Wie wird weitergearbeitet? |
 
+## SKILL – Skills als Nachfolger der Prompts
+
+| ID | Titel |
+|---|---|
+| [FR-SKILL-01](docs/requirements/FR-SKILL-01.md) | Pakete sind ausprobierbare Funktionen |
+| [FR-SKILL-02](docs/requirements/FR-SKILL-02.md) | Nur der geltende Stand steht in den Dateien |
+| [FR-SKILL-03](docs/requirements/FR-SKILL-03.md) | Status an einer Stelle, Prüfbares im Skript |
+| [FR-SKILL-04](docs/requirements/FR-SKILL-04.md) | Begrenztes Testen, fremde Abnahme |
+| [OQ-SKILL-01](#oq-skill-01) | In welcher Form liefert das Projekt künftig? |
+| [OQ-SKILL-02](#oq-skill-02) | Wann entfallen lib/ und seine Anforderungen? |
+
 ## Catalog
 
 | ID | Group | Title | Status |
@@ -158,6 +169,10 @@ Dieses Dokument ist zuständig für die Anforderungen an die Prompt-Library „I
 | [FR-WP-03](docs/requirements/FR-WP-03.md) | WP | Teilungsregeln | confirmed |
 | [FR-USE-01](docs/requirements/FR-USE-01.md) | USE | Übersprungener Schritt wird erkannt | confirmed |
 | [FR-USE-02](docs/requirements/FR-USE-02.md) | USE | Funktioniert in jedem KI-Chat | confirmed |
+| [FR-SKILL-01](docs/requirements/FR-SKILL-01.md) | SKILL | Pakete sind ausprobierbare Funktionen | draft |
+| [FR-SKILL-02](docs/requirements/FR-SKILL-02.md) | SKILL | Nur der geltende Stand steht in den Dateien | draft |
+| [FR-SKILL-03](docs/requirements/FR-SKILL-03.md) | SKILL | Status an einer Stelle, Prüfbares im Skript | draft |
+| [FR-SKILL-04](docs/requirements/FR-SKILL-04.md) | SKILL | Begrenztes Testen, fremde Abnahme | draft |
 
 ## Open questions
 
@@ -392,3 +407,12 @@ Dieses Dokument ist zuständig für die Anforderungen an die Prompt-Library „I
   - answer: Der Stand wird aus den Dateien erkannt, Einstieg ist der README-Abschnitt „Specification“. Ohne Dateizugriff gibt die KI den kompletten Markdown-Text aus und sagt, dass nichts gespeichert wurde.
   - reason: –
   - date: 2026-11-08 · source: user
+
+### SKILL
+
+- [x] <a id="oq-skill-01"></a>**OQ-SKILL-01** – In welcher Form liefert das Projekt künftig?
+  - answer: Nur noch als Skills nach dem SKILL.md-Standard, keine Kopierprompts; die Nutzung in einem Chat ohne Dateizugriff entfällt. Ein Skill legt im Zielprojekt die Struktur an und pflegt sie (AGENTS.md je Ordner, Vorlagen, Prüfskript). Für `skills/spec-*` gilt allein die Gruppe SKILL, für lib/ gelten bis zu seinem Wegfall die übrigen Gruppen.
+  - reason: Die Prompts waren im ersten echten Projekt nicht nutzbar.
+  - date: 2026-12-17 · source: user
+- [ ] <a id="oq-skill-02"></a>**OQ-SKILL-02** – Wann entfallen lib/ und seine Anforderungen?
+  - recommendation: Wenn die Skills ein echtes Projekt bestanden haben; dann lib/, seine Tests und die übrigen Gruppen in einem Zug entfernen.
