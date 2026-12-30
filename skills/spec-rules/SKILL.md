@@ -1,28 +1,22 @@
 ---
 name: spec-rules
-description: Create, shrink and maintain the AGENTS.md files of a web project, so that agents build the work packages with few, clear rules. Use after spec-packages, or when agent rules have grown or are ignored.
+description: Writes and maintains short AGENTS.md files that lead building agents to the right documents and fix how a work package is built, handed over and accepted. Use it as the last step after the work packages, or when these rules have grown, no longer fit or are not followed.
 ---
 
-# Agent rules
+# Rules for building agents
 
-Needs: `docs/work-packages/`. Uses: `ARCHITECTURE.md`, `CONTRIBUTING.md`, build files, existing `AGENTS.md`. Creates: `AGENTS.md` in the root, and in folders that need rules of their own. No other skill touches these files.
+You write for an agent or person who opens the project for the first time and has a package. Long rules are not followed: at most 4 KB per file, 12 KB for everything that applies together in a folder.
 
-First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`.
+**Start.** Read docs/PLANNING_RULES.md and follow it. Then read all existing AGENTS.md files, the instruction files of other tools, how the project handles branches, reviews and publishing, and the operation rule in ARCHITECTURE.md.
 
-## Write
+1. **Take [assets/AGENTS.md](assets/AGENTS.md) as the starting point.** The project's own rules win: replace what contradicts them, keep what is theirs.
+2. **Commands** only if they exist or the first package delivers them. Try existing ones. Name a missing one as missing, never invent it.
+3. **Lead, do not repeat.** What stands in requirements, design, architecture, security or a package is linked, not copied.
+4. **Who accepts and who merges:** follow the project. If nothing is settled: accept is anybody but the builder, also another agent in a new session, and whoever accepts merges.
+5. **AGENTS.md in subfolders** only if something applies there that would be harmful elsewhere.
+6. **Other tools:** if one in use does not read AGENTS.md, its own file only points to it (Claude Code: CLAUDE.md with the line `@AGENTS.md`).
+7. **Automatic checks:** if the project has some, propose `node scripts/spec-check.mjs --check` as a hint and `--release` in front of publishing. Setting it up belongs to a package.
 
-1. Start from `assets/AGENTS.md` in this skill's folder. English, whatever the project language is.
-2. Branches, merging and acceptance: take them from the repository. Ask only for what is missing. When agents work autonomously, another agent than the author may accept; a fresh session counts. If the project is delegated, choose: one branch and pull request per package, accepted by another agent.
-3. Commands: only those that exist in the build files or `ARCHITECTURE.md`. For a missing one write `not defined yet, the first package adds it here`.
-4. Add a rule only if an agent would go wrong without it and no script or linter checks it. A damage counts only when repeated.
-5. Link documents instead of repeating them, including security rules.
-6. A folder gets its own `AGENTS.md` only for rules that apply nowhere else.
-7. If a tool in use does not read `AGENTS.md`, add its pointer file, for example `CLAUDE.md` with the single line `@AGENTS.md`.
+**Maintain.** A rule stays only if an agent would do harm without it and neither a script nor a test would notice. One single mistake makes no new rule. If a rule was not followed, first ask whether there are too many or whether it is unclear. Propose what to merge, replace or drop, and what a test could take over.
 
-## Tidy up existing files
-
-List what to merge, replace or delete and why, and change it after the human agrees. If the project is delegated, change it and report. At a limit, replace a rule instead of adding one.
-
-## End
-
-At most 4 KB per file, and 12 KB for a folder with those above it. Say which package to build first.
+At the end tell the person how building starts, in one sentence they can use: "Build the next work package." Say what they have to do themselves, or that it is nothing.

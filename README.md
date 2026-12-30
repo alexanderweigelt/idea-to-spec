@@ -42,8 +42,7 @@ Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-PLAN-01: Anforderung Nr.
 | AC | Abnahmekriterium einer Anforderung (Acceptance Criterion) |
 | OQ | offene Frage (Open Question) |
 | ADR | Architekturentscheidung (Architecture Decision Record) |
-| SEC | Sicherheitsanforderung (Security) |
-| DES | Designanforderung (Design) |
+| CON, LEG, UI, ARC, SEC | Regel aus Vorgaben, Recht, Design, Architektur oder Sicherheit |
 | WP | Arbeitspaket (Work Package) |
 
 | Gruppe | Thema |

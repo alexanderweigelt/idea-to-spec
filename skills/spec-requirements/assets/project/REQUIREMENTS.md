@@ -1,29 +1,43 @@
-# Requirements
+# {{Product name}}
 
-Owner: project lead. What the product does and for whom. Each requirement has its own file.
+{{One sentence: what it is and for whom.}}
 
 ## Goal
 
+{{What is better for whom once it exists. Only what can be kept; a remaining limit stands right here.}}
+
 ## Users
 
-## Core functions
+- **{{Role}}** {{what they want and what they may do}}
 
 ## Constraints
 
-## Not included
-
-## Risks
-
-Evidence:
-
 ## Stage
 
-Current stage: 1
+### {{What somebody can do for the first time, in a few words}}
 
-## Catalog
+- Topics: {{topic, topic}}
 
-<!-- spec-check:catalog -->
-<!-- /spec-check:catalog -->
+{{Who can do what after this stage, step by step.}}
+
+**Not included:** {{what people might expect but do not get yet}}
+
+**Difficult:** {{each find with its consequence, or "Looked for, nothing found."}}
+
+#### Subjects
+
+- Requirements: open
+- Legal: open
+- Design: open
+- Architecture: open
+- Security: open
+- Review: open
+
+## Topics
+
+### {{Topic}}
+
+{{One or two sentences: what it is for.}}
 
 ## Later
 

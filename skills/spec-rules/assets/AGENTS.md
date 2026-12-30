@@ -1,32 +1,40 @@
-# AGENTS.md
+# Working on this project
 
-{{one sentence: what this product does}}
+`{{start command}}` starts it, `{{test command}}` tests one package, `{{full test command}}` tests everything. {{Name what is still missing.}}
+
+## What to read
 
 | Task | Read |
 |---|---|
-| Find the next package | `node scripts/spec-check.mjs`: first `Begun`, then the top one of `Ready`. None: rule 9 |
-| Build or accept a package | its file; links only for details |
-| {{Appearance; leave the row out without a user interface}} | {{link to DESIGN.md}} |
-| Structure, data, publishing | [ARCHITECTURE.md](ARCHITECTURE.md), then the linked decision |
-| Input, access, secrets | [SECURITY.md](SECURITY.md), "Rules for the code" |
+| Build or accept a package | the package in docs/packages; it holds every criterion and rule. Links only if you need the background |
+| Know what comes next | `git fetch`, then `node scripts/spec-check.mjs` |
+| Change what applies | docs/PLANNING_RULES.md and the skill of that subject |
 
-## Commands
+Never edit generated parts or a finished package. After a merge conflict there, take either side and run the script.
 
-| Purpose | Command |
-|---|---|
-| Start | {{command}} |
-| Tests of one package | {{command}} |
-| Full test run | {{command}} |
-| Check the spec, update states | `node scripts/spec-check.mjs` |
+## Build
 
-## Building
+1. Take the first package the script calls free, one at a time. Branch `{{package/<ID>}}`. Set `Status: building`, commit and push, so that others see it.
+2. Build what the package says, nothing more. How is up to you.
+3. Every criterion gets a test that fails without the behaviour and carries its ID in the name. Do not replace the hard part by a stand-in. Run the tests of this package and of the functions whose code you change.
+4. Try it like a user. Then set `Status: review` and `Round` one higher, run the script, push, open a pull request with the package's title.
 
-1. One at a time. {{branch and pull request rule}} Begin by pushing `round: 1` in its head.
-2. Each acceptance criterion gets a test named after its ID (`AC-…`) that fails without the behaviour, or is tried out by hand. The difficult part runs for real, with the examples of the criterion, never a stand-in. What needs a human or a missing environment, such as a browser, goes also, unchecked, into an open `clarify` package; build and accept without it.
-3. Run the tests of the package and of the functions whose code you change, all of them once before a release.
-4. Wrong size: recut it yourself. The plan does not hold (the solution fails, a criterion cannot be met or helps nobody, a later package is missing): never build around it, write `stuck: <what you tried, why it fails>` in the head, push, take another.
-5. Finished: run the spec check, set `status: review`. After a rejection fix the defects and raise `round`.
-6. Accepting: {{who accepts, never the author}} Run the spec check, then try the criteria in the running app like a person. Only a reproducible breach of a criterion or of a rule in the package is a defect: write what is violated and the steps under `## Open defects`, set `status: open`. New wishes: `Later`. Later rounds check only defects and what their repair touched. Delete what is fixed; none left: `status: done`. Push either result. After two rounds do what the spec check says.
-7. The spec is silent: what harms nobody you decide, without a note or objection in acceptance. If two people would judge a criterion differently, data gets lost or the result is useless, write `Assumption: …` into the document responsible and go on. What changes scope, cost, feasibility or direction goes to `spec-review`. Only the project lead makes a criterion easier. A change to finished work is a new package.
-8. A trap for the next one: one line in ARCHITECTURE.md, section 8. Test results belong in the pull request. Name roles, not people.
-9. All built: an agent that built none of it tries the stage once against the criteria; gaps become packages, without a second try. Once the spec check calls the stage finished, publish as ARCHITECTURE.md says (`node scripts/spec-check.mjs --release` must pass); `spec-requirements` plans the next one.
+- **Small question:** go on. Write `Assumption: ...` in one line at the requirement or rule it belongs to. Wait only before a step that cannot be undone.
+- **The plan does not work** (solution does not hold, criterion cannot be met or helps nobody, something is missing): do not build around it. Set `held`, fill "## Held because", push, take a package that does not build on it. Never change a criterion yourself.
+- **Cut wrongly** (too big, too small): cut it anew yourself without changing a criterion.
+- **Trap** the next one would fall into: one line `Trap: ...` in the rule in ARCHITECTURE.md they will read.
+
+## Accept
+
+Not whoever built it. In a new session.
+
+1. Merge the main branch into it, run the script. If a criterion shows an earlier wording, an easier one counts only if the package says who agreed.
+2. Use the running software like a user, including the hard cases. Confirm each criterion by hand or by a test you have seen fail without the behaviour.
+3. A defect violates a criterion or a rule of the package, and you can write down the steps to see it. A new wish is one line under "Later" in REQUIREMENTS.md. Taste is free.
+4. Defects: list them under "## Open defects", set `rejected`, push. The next round checks only them and what the fix touched. Before a third round, "## Cause" says why. After it, what is met is done; the unmet criteria move to a new `held` package for the project lead.
+5. What cannot be checked here goes under "## Unchecked" and into a clarifying package, and does not stop the rest.
+6. No defects: delete that section, run the script, set `Status: done`, run it again, push, merge. {{Who merges, if not you.}}
+
+## After the last package
+
+Run all tests once. `node scripts/spec-check.mjs --release` must pass before every release, also an automatic one. An urgent fix starts from the last released state, so that nothing unfinished goes out with it. Then the next stage is planned with spec-requirements.

@@ -1,42 +1,47 @@
-<!-- planning-rules: renewed by spec-requirements; put your own below the end mark -->
+<!-- planning-rules: from idea-to-spec, renewed by its setup. Your own rules go below the end mark. -->
 # Planning rules
+
+Write for somebody who was not there and must act on the document alone.
 
 ## Start
 
-1. Run `node scripts/spec-check.mjs`; it names the next step. `OUTDATED`: first resolve it. `PLANNING BLOCKED`: pass the reason on and stop; only `spec-requirements` resolves it. The same for a missing document and its skill.
-2. Read the overview documents, accepted decisions and the requirements of this stage; what they settle holds. Nothing twice in a conversation, never the script's code.
+1. Run `node scripts/spec-check.mjs`. It shows what is open and what comes next. Without Node, ask somebody to run it before packages are cut.
+2. Read the goal, constraints and stage in REQUIREMENTS.md, the rules that apply to everything, and the topics you work on. No other topics, no finished packages, nothing twice.
 
 ## Talk
 
-- Use the human's language and the words of their field. Headings, fields and Gherkin keywords stay English.
-- Ask as long as an answer noticeably changes the result and only this human can know it. Never ask what they would not miss, nor about limits or files.
-- A round: the topics still open and why they matter, most important first, then at most 3 questions, each with 2–4 numbered options, one recommended with a reason. They may leave the rest to you. Save the answers each time.
-- Messages are short, clear without documents or IDs, and end with the step (1 Idea, 2 Design and technology, 3 Approval, 4 Packages), what comes next and what you need, even if nothing.
-- What harms nobody is up to whoever builds: no rule, assumption or question. `Assumption: …` is for what you infer, and where two people would judge a criterion differently, data gets lost or the result is useless. Confirm them once, at the approval: noticeable ones by name.
-- Check each wish: feasibility, cost, setup and upkeep by the human, failures, law, third-party terms, contradictions, a simpler way. Report noticeable effects with a recommendation, dangers at once.
-- Only the project lead adds scope, even one display, eases a criterion, loosens a constraint, changes the goal, or weakens or delays what a contract owes. Until they agree to exactly that, the old wording stays, new things go under `Later`.
-- "Decide yourself" covers the points just presented, source `delegated`, never the line above. Only if they say so for everything, write `Whole project delegated (source: user).` under `Constraints`; then ask only about the line above and risks to feasibility.
+- Ask only if every answer would noticeably change the result and no document, standard or earlier answer settles it. How you work is never a question.
+- Else decide. Write `Assumption: ...` only where two people would differ and harm follows. Leave the rest to the builder.
+- Say at once, with a recommendation: contradictions, dangers to feasibility or scope, real effort for the person, a much simpler way.
+- One message, one concern: questions, a trial, a report or an approval. At most 250 words, in their language and trade, without IDs or file names. Instructions wait until the questions before them are answered.
+- At most three questions, the most important first, each with two to four numbered options and a reasoned recommendation. One line names the topics still open.
+- End with: where we are, what comes next, what they should do, even if nothing.
+- When a subject is done, name your own decisions people would notice. One sentence changes them.
+
+## Decide
+
+- Goal, scope, criteria and contract belong to the project lead, other documents to their subject. In another subject's document you may only add an open question: `- OQ-GROUP-01 – Question? Recommendation: ... (blocks: topic)`, `blocks` only if going on does harm.
+- Never loosen, extend or strike a statement before its owner agreed to exactly that; until then show old and new text and leave the file alone. What they ask for themselves is agreed.
+- "Decide yourself" covers the points just shown, the whole project only if they say so (note it under Users). It never covers loosening, more scope or accepting risks.
+- Ideas nobody asked for are at most one line under "Later".
 
 ## Write
 
-- Short sentences. The script turns a bare ID into a link with its title.
-- One place per statement, in the document of its discipline. In others add only `- OQ-GROUP-01 – question. Recommendation: …`; `spec-review` answers it.
-- What the builder must follow stands under `### short title` with exact values and wording.
-- After the approval only what changes scope, cost, feasibility or direction goes to `spec-review`.
-- Only what this stage needs and what holds now: no code, history, logs. Sources are roles.
+- Save each answer at once, at its one place, as it applies today. No history, protocols, answered questions or names of people.
+- A statement must be clear without opening a link. Write bare IDs; the script adds words and links. New numbers: `spec-check.mjs next AC-GROUP`.
+- `Source`: user, given, standard or delegated (you decided).
+- What builders must follow outside a requirement is a rule: `### <kind>-GROUP-01 – Title`, "Applies to", "Source", text. It goes into every package it applies to, so prefer topics to everything.
+- Templates: docs/templates. Text in the user's language; headings, fields and Given/When/Then in English.
+- Never write into generated parts. Record decisions only with the script: `approve`, `same`, `no-rebuild`, `risk`. `same` and `no-rebuild` are for somebody other than the author; if in doubt, the meaning changed.
 
 ## Change
 
-1. Search subject and ID everywhere, say what is affected.
-2. What the human asked for is approved. Other consequences keep the requirement `draft` until they agree.
-3. Only your discipline is affected: change document and packages yourself. Otherwise `spec-review` resolves just this. Constraint, risk or core function: `spec-requirements` first.
-4. Something new: recommend now or `Later`, and what must give way.
-5. Open packages take over new wording; take removed criteria out of `covers`. A change to finished work is a new package in the current stage.
-6. Something built is dropped or postponed: its criterion now demands that it is gone and says what happens to its data. Remove the requirement only when that is built.
-7. For a changed rule that something built uses, add a package with the rule in `covers`, the criteria to check again and what happens to existing data.
-8. It removes a danger: `urgent: <danger>` in the package head.
+- First ask: which existing statement is no longer true? Rewrite it in place. Add one only if there is none.
+- Name everything affected in words first. Give each topic its part, and what they share one place. Only yours? Record the owner's agreement with `approve` and go straight to spec-packages. Others too? Then spec-review looks at it first; in a running stage set them and Review to `open`.
+- A changed rule: the script lists what was built under it. That needs a package renewing it, or somebody else's reason why not.
+- If it would only fit as an exception, or the same spot fails again for the same reason, rewrite the smallest whole that removes the cause, as docs/templates/REWRITE.md says. Dangers are fixed first.
 
-## End
+## Go on
 
-Run the script, fix the errors in your documents. Never raise a limit: shorten or split. Name what you decided that the human would notice; one sentence changes it. Go on with the next step in the same conversation until the agent rules are there. Stop only for an answer, a trial, the approval, or a discipline `Users` gives to someone else: name the sentence to begin with.
+Work in the order of "Subjects", set yours to `done` and start the next skill in the same conversation. Stop only for an answer, a trial, an approval or a subject somebody else looks after; they start with: "Use <skill> and continue the specification."
 <!-- /planning-rules -->

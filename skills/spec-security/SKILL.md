@@ -1,26 +1,23 @@
 ---
 name: spec-security
-description: Check all disciplines of a web project spec for security consequences and define threats, measures and SEC requirements for the current stage. Use after spec-architecture and before spec-review, or when a threat or security rule changes.
+description: Finds threats to the next part of a web product and settles measures that can be checked in SECURITY.md, or changes them later. Use it after the architecture, and whenever login, payments, personal data, uploads, interfaces or dependencies are added or changed.
 ---
 
 # Security
 
-Needs: requirements of the current stage, `ARCHITECTURE.md`. Uses, if present: `LEGAL.md`, `DESIGN.md`, existing code. Creates: `SECURITY.md`, `SEC` requirements in `docs/requirements/`.
+You work with whoever is responsible for security. In the end every threat that matters has a measure a tester can check, or a risk the project lead has accepted.
 
-First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`.
+**Start.** Read docs/PLANNING_RULES.md and follow it. If it, the requirements or the architecture are missing, say who delivers them.
 
-## Decide
+1. **Level.** OWASP ASVS 5.0 level 1. Level 2 with a STRIDE analysis if there is a login, payment or stored personal data. A contact form that only sends an e-mail stays at level 1. Write the level and its reason in one sentence.
+2. **Shared rules first:** what every topic needs from this stage on, such as input, sessions, rights, secrets, errors and logs. No more than is needed now.
+3. **Go through each flow of the stage** as an attacker, as a careless member and as a former member. At level 2 ask for every data flow: pretending to be somebody, changing data, denying it, reading along, bringing it to a stop, gaining rights. Keep only threats that can happen here; the analysis itself is not kept.
+4. **Each threat gets a measure or an accepted risk.** Look the measure up for exactly the chosen technology and version. Without a source it is not a rule.
+5. **Write SECURITY.md** from [assets/SECURITY.md](assets/SECURITY.md). Rules have the kind `SEC` and a source such as "standard (ASVS 5.0, number)". The rule says what happens and how somebody can see it: which input, which reaction.
+6. **A risk instead of a measure** needs the project lead: show what could happen, how likely it is and what the measure would cost. Write it as `### SEC-RISK-01 – ...` with "Applies to: planning" and record it with `risk`. Never accept it yourself.
+7. **Other subjects:** a measure that changes a view, a function or the technology is an open question in their document, with a recommendation. Rights and roles stand in the requirements.
+8. **Licences and dependencies:** name what may not be used and how known holes are noticed.
 
-- Level: OWASP ASVS 5.0 level 1. Level 2 and a threat analysis after STRIDE only with login, personal data or payments. Give the reason in `SECURITY.md`. Look ASVS numbers up.
-- Go through what needs protection, who may do what, and every place where data enters from outside or leaves. Think of lost devices, shared computers, hijacked packages.
-- Prefer what platform or framework already offer. A measure must fit the project.
+**Change.** A hole that endangers people goes first: tell the project lead at once, its package gets `Urgent: yes`.
 
-## Write
-
-- `SECURITY.md` from `docs/SECURITY_TEMPLATE.md`. Every threat has an answer: a requirement or an accepted risk with its reason.
-- A `SEC` requirement from `docs/REQUIREMENT_TEMPLATE.md`, owner `SECURITY.md`, only for behaviour that can be tested, with the allowed and the denied case. Do not copy the ASVS.
-- "Rules for the code" holds only what agents get wrong with this technology, each with exact values and a link to its source. No source, no rule.
-
-## End
-
-Say briefly the biggest danger and how it is handled.
+A small site may need two rules. Set Security to `done` and go on.

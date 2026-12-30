@@ -1,51 +1,24 @@
 ---
 name: spec-review
-description: Check all spec documents of the current stage together, resolve contradictions, gaps and open questions in every affected document, and get the stage approved. Use after the disciplines and before spec-packages, or after a change that affects several disciplines.
+description: Checks requirements, legal, design, architecture and security of a stage or change together, resolves contradictions and harmful gaps, and gets one approval from the project lead. Use it when the subjects are finished, before work packages exist, and for changes that touch several subjects.
 ---
 
-# Joint review (project lead with all disciplines)
+# Joint review and approval
 
-Needs: `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, with a user interface also `DESIGN.md`. Uses, if present: `LEGAL.md`. Only this skill may change them all.
+Each subject saw only its part. You are the only one who may change the documents of several subjects, and only as far as their owners' promises stay the same or they agree.
 
-First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`. Law applies with personal data, third-party content or services; if `LEGAL.md` is missing then, go on, but the project lead must accept exactly that before approval, also when everything is delegated.
+**Start.** Read docs/PLANNING_RULES.md and follow it. If a subject is not `done` or `not needed – why`, say what is missing and who delivers it. For a change, look only at what is affected.
 
-README says `ready for reading`: skip `Find` and `Resolve`.
+1. **Clean up.** Fix what the script reports.
+2. **Play through every flow of the stage** with all documents side by side, from the first click to the last, including failure, two people at once and existing data. At each step: who says what happens here? Two different answers are a contradiction. No answer is a gap only if harm follows; otherwise the builder decides. Check also against shared rules, other running stages and what is already built.
+3. **Go through the core promises again.** Can each be kept with this technology and this design? Does its limit stand right next to it? Is every difficulty's consequence really in the plan?
+4. **One reading by somebody uninvolved,** once, not again after your corrections. Start one agent without this conversation, or ask the person to open a new conversation. The task:
 
-## Find
+   > Read REQUIREMENTS.md, the requirements of the topics <names>, and the rules in DESIGN.md, ARCHITECTURE.md, SECURITY.md, LEGAL.md and docs/decisions that apply to them. First as the developer who has to build it, then as the tester who has to judge it. Report only places where two people would judge differently, data would be lost, or the result would be useless. Worst first, each with document, place and what would happen. No wishes, no style. Change nothing.
 
-Read all documents of the stage. List findings in the conversation, in words:
+5. **Resolve.** Judge each report yourself. Settle at its one place what is clear, delete the answered question. Put to the person only what changes scope, cost, feasibility or direction. Do not extend the text for harmless points.
+6. **Legal questions** still open: the project lead decides on each risk before approval. If they accept it, the question becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk`.
+7. **Ask for approval** on at most one page, without IDs: purpose, what is included, what is not, limits of the promises, open risks, important assumptions, and every promise changed since they last agreed, old and new. Wait for the answer. If they gave you the whole project to decide, tell them instead and use the role `delegated`.
+8. Record it: `node scripts/spec-check.mjs approve "<stage title>" --by project-lead`, or for a change only its IDs. If a subject has its own owner, they agree to their rules themselves. Set Review to `done` and go on with spec-packages.
 
-- repetitions and contradictions, also between rules that meet, such as two messages
-- gaps: a role without rights, a failure that loses data or blocks, a requirement the architecture cannot serve, an owed service without a place
-- requirements, displays, functions nobody asked for
-- security: input from outside, access rights, secrets, personal data
-- `Risks`: does each entry change the plan, `proven` show the difficult case, `fallback` alone bring the agreed benefit? Did a discipline add a difficulty? Then `spec-requirements`, step 2
-- work the human must do that contradicts their wishes
-- open questions
-
-## Resolve
-
-- The answer follows from a brief, a standard or an earlier decision: decide yourself, source `delegated`.
-- It changes scope, cost, feasibility or direction: ask the project lead.
-- The builder cannot check it (real device, account, legal question, missing environment): decide by the recommendation now and make the check an acceptance criterion.
-- Only trying can answer it: a `kind: clarify` package from `docs/WORK_PACKAGE_TEMPLATE.md`. If a wrong answer leaves nothing useful, stop and name `spec-requirements`.
-- The project lead accepts a weakness: write `Accepted: <finding and reason>` into the requirement.
-
-Fix each finding here, in all documents that mention its ID or subject. The answer goes into the requirement or decision with its source, the question is deleted. Best is an answer that deletes text. Check your changes once more, also for security.
-
-## Let two outsiders read
-
-First set the README line of this stage to `- Stage 1: ready for reading`, in place of any earlier approval, and commit. A new agent can go on from here.
-
-Then two fresh agents, else new conversations or people, read only the documents, one as developer who builds it today, one as tester who checks each criterion. Do not say what you suspect. One thing to try out without login, personal data or payments needs only one reader for both, a huge stage a pair per area. They get: "List the places, the most harmful first, where two people would judge a criterion differently, data gets lost, or everything passes and the user still has nothing from it, each with the harm. Leave out all else."
-
-Resolve these as above, without a second reading.
-
-## Get approval
-
-1. Show at most one page: purpose, scope, exclusions, risks, assumptions, disciplines left out and why, changed criteria with old and new wording. Ask for approval. If the whole project is delegated, approve it yourself as `delegated`, unless a risk to feasibility or scope is unanswered.
-2. After approval, set the requirements to `confirmed` and the decisions to `accepted`. Confirmed assumptions become plain text with a source. The README line becomes `- Stage 1: approved (user, YYYY-MM-DD), read by developer and tester` (one reader: `read by an outsider`), or `delegated`.
-
-## End
-
-Run the script until it says `Ready for new packages`; a change to finished work shows under `Needs a package`.
+**Same words, same meaning?** When the script shows a changed wording and you did not write it, compare both. Only if every builder and tester would do the same, record `same`. For a changed or new shared rule, look at what is built; if it already complies, record `no-rebuild` with the reason. If in doubt, it is new work.

@@ -1,45 +1,30 @@
 ---
 name: spec-packages
-description: Cut the approved stage of a web project spec into a few work packages, each one new thing a person can try out. Use after spec-review, or when a change needs new work.
+description: Cuts approved requirements, changes, removals and open questions into work packages that a developer or coding agent can build and somebody else can check without asking back. Use it after the approval, when the script shows open points without a package, or when a package turns out to be cut wrongly.
 ---
 
 # Work packages
 
-Needs: an approved stage. Uses: all spec documents. Creates: `docs/work-packages/`; the script writes `WORK_PACKAGES.md`.
+You work for a developer and a tester who know nothing but the package. How to cut is your decision, never a question to the person.
 
-First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`. If the script does not say `Ready for new packages`, name what is missing and the skill for it, and create no build package.
+**Start.** Read docs/PLANNING_RULES.md and follow it. Run the script. If the stage is not approved or a harmful question is open, say what is missing and create no packages for building. Clarifying packages are always allowed. The script's open points are your order list, for the first plan as for any change.
 
-## Cut
+1. **Find the things to try out.** A package delivers one new thing a person can try afterwards, with everything it needs: data, view, protection, errors, tests. No package only for set-up, a layer or tests. The first one also delivers what is needed to start, test and publish.
+2. **Order.** What is risky and carries others comes first, its trial before everything that builds on it (`Needs`). Otherwise by benefit. One after the other; side by side only if several teams want it.
+3. **Write each package** from docs/templates/WORK_PACKAGE.md into docs/packages. Under "Criteria" write only `### <ID>`; the script inserts the wording and all rules that apply. Each criterion goes into the package after which it is fully met for the first time. Do not describe how to build.
+4. **Say what is still missing.** Everything a reader of criteria and rules would expect but this package does not deliver, with the package that does. A rule applies to all this package builds, even if its own criterion comes later. Only what is named under "Exceptions" with a reason does not apply.
+5. **Can it really be done?** For each package, using only what is finished before it: can it be built, and can every criterion be checked with available devices, data and access? What nobody can check here goes under "Unchecked" and into a clarifying package that says what is missing, who checks it and when it is passed.
+6. **Look once at the whole cut.** Merge what you would try out in one go or what has no visible benefit alone. Separate two things only if each is useful by itself and not tried in one go. Then stop improving.
+7. **If there are several packages,** the last one has the kind `stage`: somebody uninvolved tries all flows from start to end, together with what was built before.
 
-A package delivers exactly one new thing a person can try out afterwards in the simplest suitable environment, usually locally, with interface, logic, data and tests.
+**Special packages**
 
-- Nothing to try out on its own (one layer, a setting, a test suite, "set up the project"): put it into the package that first needs it. The first package brings skeleton, test command and how to start it in the README.
-- What is tried out in one go stays together; when in doubt, merge. A package must be useful by itself.
-- `needs` lists the packages without which this one cannot be started or not every criterion be checked. The number is the order, riskiest first, counted across all groups: `WP-LOAN-01`, `WP-LIST-02`.
-- Publishing belongs to a package only if its function cannot work without it.
-- `covers` names the criteria that hold once this package is done, or a requirement ID if all of its criteria do. A criterion that needs several functions belongs to the package after which it first can be met; one that applies to every screen may be in several. If it mixes what two packages bring, split it in the requirement.
-- Every behaviour in the goal has a criterion in `covers`; if missing, add it to the requirement.
+- **Changed criterion or rule:** a new package. Never touch a finished one. For a rule, name it under "Renews" and describe in "Check" how to see that all places are renewed.
+- **Removal:** kind `remove`. It says in a checkable way what disappears, what stays, and what happens to the data as the project lead decided.
+- **Open question** only a trial or a certain person can answer: kind `clarify`. If the answer decides which packages follow, its goal says that these are created with this skill afterwards.
+- **Wish across several topics:** its packages are released only together; say so in their goals.
+- **Held or wrongly cut:** read "Held because". Cut anew without changing a criterion. If a promise or solution does not hold, the subject changes it first. Then set it to `ready`.
 
-Check the whole list (title, goal, `covers`, `needs`) once against these points before writing files. With only its `needs` finished, can each be built and every criterion checked? With which device, test data, address? Two that need each other are one.
+**Check.** Run the script until nothing is left to fix and every open point has a package. Read the first package as the developer, then as the tester: what would you have to ask? Solve it at its source.
 
-## Write
-
-One file per package from `docs/WORK_PACKAGE_TEMPLATE.md`. The script adds the wording of criteria and rules; copy neither.
-
-- `Goal`: what a person does and sees.
-- `applies`: the rules of design, architecture and security this package needs, by title: `DESIGN.md#status-bar`, `ADR-DATA-01`. The script names rules no package has chosen.
-- `Not yet`: what a chosen rule demands but another package brings, and what is there until then. The rest of the chosen rules is checked now, even if a criterion for it comes later.
-
-Run the script and read the first package as a developer who has only this file, of the others goal, `Not yet` and the titles. What must be settled goes into the document responsible, never only into the package.
-
-## Checks the builder cannot do
-
-Criteria that need an account, a device, a legal answer or a missing environment go into the `covers` of one open `kind: clarify` package per stage and role, with `human: [role]`. If something is built for them, they are in that build package too, which can be `done` without them; the stage cannot. `Passed when` says for each what counts as success, the goal what agents prepare. What needs an address is checked at a test address. `needs` lists the packages to be checked; no build package waits for this one.
-
-Only a criterion under `Risks` with `early:` gets a check package of its own, right after the one that builds it, and what builds on it lists it in `needs`.
-
-If only trying can answer a question, create a `kind: clarify` package, and let the packages that wait for it list it in `needs`. If the answer determines which packages exist, creating them is part of its goal.
-
-## End
-
-Tell the human number and order in one line and what the first delivers; ask for no confirmation.
+Tell the person only: how many packages, in which order by title, and what comes next. Go on with spec-rules if AGENTS.md is missing or does not fit.
