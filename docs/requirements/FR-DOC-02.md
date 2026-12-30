@@ -1,0 +1,33 @@
+# FR-DOC-02 – Jede Festlegung steht genau einmal
+Owner: REQUIREMENTS.md · Group: DOC · Status: draft
+## Statement
+Alles, was für das Projekt entschieden ist, muss an genau einer zuständigen Stelle der Spezifikation stehen, und zwar nur so, wie es heute gilt.
+## Rationale
+Was nur im Gespräch oder nur in einem Skill steht, geht beim nächsten Umbau verloren. Kopien widersprechen sich bald. In einem Projekt bestanden 87 % der Anforderungsdatei aus altem Fragenverlauf. Die Geschichte liefert Git. Zwei Dinge bleiben bewusst stehen, weil man sie weiter braucht: der [abgenommene Wortlaut fertiger Pakete (FR-LIFE-02)](FR-LIFE-02.md) und ersetzte Architekturentscheidungen.
+source: user
+## Acceptance criteria
+### AC-DOC-05 – Vom Gespräch in die Spezifikation
+```gherkin
+Given eine Entscheidung eines Menschen, neu oder geändert
+When die Arbeit daran endet
+Then steht sie an der zuständigen Stelle, mit ihrer Quelle als Rolle: user (Mensch im Gespräch), given (Vorgabe), standard oder delegated (vom Agenten entschieden)
+And nennt keine Stelle einen Personennamen.
+```
+### AC-DOC-06 – Von der Regel zur Anforderung
+```gherkin
+Given eine Regel in einem Skill, einer Vorlage oder dem Prüfskript von Idea to Spec
+When man nach ihrem Grund sucht
+Then folgt sie aus einer Anforderung in diesem Ordner, sonst wird die Anforderung ergänzt oder die Regel gestrichen.
+```
+### AC-DOC-07 – Gemeinsame Regeln einmal
+```gherkin
+Given eine Regel, die für mehrere Skills gilt
+When man alle Skills nach ihr durchsucht, auch in anderen Worten
+Then steht sie nur in der gemeinsamen Regeldatei, die der erste Skill ins Projekt schreibt und alle anderen lesen.
+```
+### AC-DOC-08 – Kein Datenmüll
+```gherkin
+Given alle Dokumente der Spezifikation
+When man sie durchsucht
+Then enthalten sie keine beantworteten Fragen, Protokolle, Prüfverläufe oder Commit-Hashes.
+```

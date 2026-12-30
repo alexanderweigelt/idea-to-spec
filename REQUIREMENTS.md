@@ -1,143 +1,138 @@
 # Requirements
 
-Zuständig für die Anforderungen an die Skills von „Idea to Spec“ und ihr einziger Maßstab. Diese Seite erklärt das Ganze. Die Einzelanforderungen darunter machen es prüfbar und folgen demselben Weg.
+Zuständig für die Anforderungen an die Skills von „Idea to Spec“ und ihr einziger Maßstab. Diese Seite erklärt das Ganze, die Dateien darunter machen es prüfbar.
 
 ## Goal
 
-Idea to Spec erzeugt eine Spezifikation mit Arbeitspaketen, mit der ein Entwickler oder ein Coding Agent problemlos arbeiten kann: ohne Rückfragen bauen, eindeutig prüfen, jederzeit weitergeben. In früheren Projekten ging das nie sauber. Sie blieben in der Planung stecken, oder beim Bauen zeigten sich gravierende Lücken.
+Idea to Spec ist eine Sammlung von Skills, also Anleitungen für einen KI-Agenten. Sie führen von einem Vertrag oder einer groben Idee zu einer Spezifikation mit Arbeitspaketen. Damit kann ein Mensch oder ein Coding Agent ohne Rückfragen bauen, prüfen und das Projekt über Jahre weiterentwickeln. Früheren Projekten gelang das nie sauber: Sie blieben in der Planung stecken, oder beim Bauen zeigten sich gravierende Lücken.
 
 ## Users
 
-- **Projektleitung und Fachleute** für Recht, Design, Architektur und Sicherheit legen fest, was gilt. Jedes Fach hat seinen eigenen Skill und seine eigenen Dokumente.
-- **Entwickler und Coding Agents** bauen und prüfen nach den Arbeitspaketen.
-- **Jeder von ihnen** kann die Dokumente lesen, ohne Kürzel nachzuschlagen, und notfalls von Hand pflegen.
+- **Projektleitung und Fachleute** für Recht, Design, Architektur und Sicherheit legen fest, was gilt. In kleinen Projekten ist das oft eine einzige Person.
+- **Entwickler und Coding Agents** bauen nach den Arbeitspaketen, andere nehmen das Ergebnis ab.
+- **Wer Jahre später etwas ändert**, war bei alledem nicht dabei.
+
+## Die fünf Grundgedanken
+
+Aus ihnen folgen die meisten Anforderungen. Ist etwas nicht geregelt, entscheiden sie.
+
+1. **Geschrieben für jemanden, der nicht dabei war.** Er hat nur das Dokument vor sich und muss damit handeln können.
+2. **Jede Aussage hat einen Ort und einen Verantwortlichen.** Der Ort ist ein Thema oder die gemeinsame Grundlage. Dort steht, was heute gilt, und nur mit Zustimmung des Verantwortlichen ändert es sich.
+3. **Aufwand nur, wo er im Ergebnis etwas ändert.** Das gilt für Fragen, Text, Regeln, Prüfungen und Verbrauch, bei jeder Projektgröße.
+4. **Erst die Wirklichkeit entscheidet.** Was scheitern könnte, wird früh unter echten Bedingungen geprüft. Hält eine Zusage nicht stand, ändert sich der Plan und notfalls das Ziel. Was niemand prüfen kann, nimmt ein Mensch ausdrücklich in Kauf.
+5. **Ändern ist der Normalfall.** Offene Arbeit ist der Unterschied zwischen dem, was gelten soll, und dem, was zuletzt abgenommen wurde. Der erste Plan ist nur die erste Änderung.
+
+## Wichtige Wörter
+
+| Wort | Bedeutung |
+|---|---|
+| Thema | ein Bereich des Produkts, etwa „Anmeldung“ oder „Rechnungen“; eine kleine Seite hat vielleicht eines, ein Portal fünfzig |
+| Gemeinsame Grundlage | was für mehrere Themen gilt: Ziel, Vorgaben, Bedienbarkeit, Sicherheit, gemeinsame Daten und Technik |
+| Etappe | der kleinste Teil, den jemand sinnvoll nutzen kann; sie darf mehrere Themen berühren |
+| Arbeitspaket | ein Auftrag wie ein Ticket: eine Sache, die man danach ausprobieren kann |
+| Klärungspaket | ein Auftrag, dessen Ergebnis eine Antwort ist, etwa ein Versuch |
+| Prüfskript | ein mitgeliefertes Programm ohne KI, das Regeln prüft und Übersichten erzeugt |
 
 ## Der Weg
 
-1. **Einstieg.** Entweder liegt ein unterschriebener Vertrag vor. Dann entstehen die Anforderungen daraus, und nichts Geschuldetes geht verloren. Oder es gibt nur eine grobe Idee. Dann führt der Skill mit gut vorbereiteten Fragen zu fertigen Anforderungen. Er fragt nur, was das Ergebnis spürbar ändert und nur der Mensch wissen kann.
-2. **Versteckte Schwierigkeiten.** Oft verdeckt ein einfaches Wort ein ganzes Handwerk. Die KI geht deshalb jede Kernfunktion durch, bevor sie plant. Findet sie so etwas, ändert sich der Plan: ein fertiges Produkt, weniger Umfang, eine frühe Prüfung unter echten Bedingungen. Könnte das Vorhaben daran ganz scheitern, wird es zuerst ausprobiert.
-3. **Fächer.** Die Fachrichtungen legen nacheinander ihre Rahmenbedingungen fest, immer nur für den nächsten nutzbaren Teil, die Etappe.
-4. **Gemeinsame Prüfung.** Widersprüche und Lücken werden gelöst, dann gibt die Projektleitung die Etappe frei.
-5. **Arbeitspakete.** Die Etappe wird in wenige Pakete geteilt.
-6. **Bauen und abnehmen.** Ein Entwickler nimmt sich ein Paket, oder ein Agent arbeitet eines nach dem anderen ab. Jemand anderes probiert das Ergebnis aus. Jede Abnahme kommt zu einem Ende. Geht der Plan nicht auf, hält das Paket an, und die Planung ändert ihn.
-7. **Leben.** Nach der Veröffentlichung geht es weiter. Anforderungen kommen hinzu, fallen weg oder werden verschoben, Design, Sicherheit und Architektur ändern sich. Dafür gibt es jederzeit denselben Weg: an einer Stelle ändern, Betroffenes erkennen, zustimmen lassen, daraus Pakete machen. Eine kleine Änderung bleibt ein kleiner Vorgang.
+1. **Einstieg.** Aus Vertrag oder Idee entsteht der Rahmen: Ziel, Nutzer, Vorgaben, Themen und die erste Etappe.
+2. **Schwieriges.** Der Skill spielt den echten Gebrauch durch. Was scheitern könnte, ändert den Plan oder wird zuerst ausprobiert.
+3. **Fächer.** Recht, Design, Architektur und Sicherheit legen fest, was diese Etappe braucht, das Gemeinsame zuerst.
+4. **Prüfung und Freigabe.** Widersprüche werden gelöst, die Projektleitung gibt eine Seite frei.
+5. **Arbeitspakete.** Einer baut, jemand anderes nimmt ab, ein Paket nach dem anderen. Geht der Plan nicht auf, ändert ihn die Planung.
+6. **Leben.** Jede spätere Änderung nimmt denselben Weg, nur so weit wie nötig. Bevor ein Thema zum Flickwerk wird, wird es neu geschrieben.
 
-## Wie es sich für den Menschen anfühlt
+## Constraints
 
-Ein Satz genügt zum Start, danach geht es im selben Gespräch weiter, auch wenn eine Person alle Rollen hat. Angehalten wird nur, wenn der Mensch etwas beantworten, ausprobieren oder freigeben muss. Er weiß immer, wo er steht, sieht, was für ihn entschieden wurde, und kann jederzeit aufhören und später weitermachen. Der Aufwand und der Verbrauch wachsen mit dem Vorhaben: Eine kleine Seite ist schnell geplant, ein großes Portal wird von keiner festen Zahl aufgehalten.
-
-## Was ein Arbeitspaket ist
-
-Ein Ticket, wie in Jira. Es liefert eine neue Sache, die man ausprobieren kann, und ist für sich allein verständlich: was zu bauen ist, woran man erkennt, dass es fertig ist, was dafür schon gilt und was noch nicht. Es ist eindeutig und erschöpfend, niemand muss etwas dazu erfinden.
-
-## Wann das Ziel erreicht ist
-
-An einem echten Projekt haben andere als die Autoren der Skills die Pakete einer Etappe ohne inhaltliche Rückfragen gebaut und geprüft, und ein unbeteiligter Mensch hat ein Paket allein verstanden. Das Gleiche gelingt danach mit einer Änderung.
+Diese Vorgaben stehen fest und folgen aus keinem Grundgedanken: nur Skills nach dem SKILL.md-Standard, nur Planen, ein Skill je Fach in fester Reihenfolge, die Formate EARS, Gherkin, arc42, MADR und design.md, eine Datei je Anforderung, Pakete nacheinander, Pull Request je Paket, Abnahme auch durch andere Agenten.
 
 ## Stage
 
-Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. Recht folgt, wenn sie sich so bewährt haben. Die alten Prompts in lib/ gelten nicht mehr und entfallen samt ihren Tests, sobald alle Skills da sind.
+Erste Etappe: alle Skills außer dem für Recht, samt Vorlagen und Prüfskript. Den Weg für Rechtsfragen bis dahin beschreibt [Ein Skill je Fach, in fester Reihenfolge (FR-PLAN-01)](docs/requirements/FR-PLAN-01.md). Die alten Prompts in lib/ gelten nicht mehr und entfallen samt ihren Tests, sobald alle Skills da sind.
 
 ## Catalog
 
 ### Ziel und Grenzen
 
-| Requirement | ID | Status |
+Wofür es Idea to Spec gibt und woran man merkt, dass es gelungen ist.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Zweck](docs/requirements/FR-SCOPE-01.md) | FR-SCOPE-01 | draft |
-| [Abgrenzung](docs/requirements/FR-SCOPE-02.md) | FR-SCOPE-02 | draft |
-| [Fertig heißt: Andere können damit arbeiten](docs/requirements/FR-USE-05.md) | FR-USE-05 | draft |
+| [Andere können damit arbeiten](docs/requirements/FR-GOAL-01.md) | FR-GOAL-01 | draft |
+| [Nur planen, nur als Skills](docs/requirements/FR-GOAL-02.md) | FR-GOAL-02 | draft |
 
-### Einstieg: Vertrag oder Idee
+### Gespräch
 
-| Requirement | ID | Status |
+Wie aus einem Vertrag oder einem Satz Anforderungen werden, ohne dass der Weg zur Qual wird.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Ein Vertrag als bindender Einstieg](docs/requirements/FR-REQ-04.md) | FR-REQ-04 | draft |
-| [Gesprächsführung ohne Erfinden, Start mit einem Satz](docs/requirements/FR-DIALOG-01.md) | FR-DIALOG-01 | draft |
-| [Themen der Anforderungsklärung](docs/requirements/FR-REQ-03.md) | FR-REQ-03 | draft |
-| [Nur fragen, was zählt, Rest als Annahme](docs/requirements/FR-DIALOG-02.md) | FR-DIALOG-02 | draft |
-| [Form der Fragen](docs/requirements/FR-DIALOG-03.md) | FR-DIALOG-03 | draft |
-| [Delegation „entscheide selbst“](docs/requirements/FR-DIALOG-04.md) | FR-DIALOG-04 | draft |
-| [Fachprüfung vor dem Festschreiben](docs/requirements/FR-DIALOG-05.md) | FR-DIALOG-05 | draft |
-| [Alarme sofort](docs/requirements/FR-DIALOG-06.md) | FR-DIALOG-06 | draft |
-| [Ein Start genügt, angehalten wird nur für den Menschen](docs/requirements/FR-DIALOG-10.md) | FR-DIALOG-10 | draft |
-| [Der Mensch weiß, wo er steht und was für ihn entschieden wurde](docs/requirements/FR-DIALOG-11.md) | FR-DIALOG-11 | draft |
+| [Einstieg mit Vertrag oder grober Idee](docs/requirements/FR-TALK-01.md) | FR-TALK-01 | draft |
+| [Nur fragen, was zählt](docs/requirements/FR-TALK-02.md) | FR-TALK-02 | draft |
+| [Nachrichten sind kurz und verständlich](docs/requirements/FR-TALK-03.md) | FR-TALK-03 | draft |
+| [Ein Weg, den man jederzeit unterbrechen kann](docs/requirements/FR-TALK-04.md) | FR-TALK-04 | draft |
+| [Versprochenes ändert nur, wer es verantwortet](docs/requirements/FR-TALK-05.md) | FR-TALK-05 | draft |
 
-### Etappen, Risiko und Fächer
+### Planen
 
-| Requirement | ID | Status |
+Wie die Fächer den nächsten nutzbaren Teil festlegen, Schwieriges früh ausprobieren und gemeinsam freigeben.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Planen in Etappen](docs/requirements/FR-FLOW-08.md) | FR-FLOW-08 | draft |
-| [Versteckte Schwierigkeiten finden und den Plan danach richten](docs/requirements/FR-FLOW-11.md) | FR-FLOW-11 | draft |
-| [Riskantes sofort erproben](docs/requirements/FR-WP-04.md) | FR-WP-04 | draft |
-| [Reihenfolge der Fächer](docs/requirements/FR-FLOW-01.md) | FR-FLOW-01 | draft |
-| [Eigener Skill je Fach](docs/requirements/FR-FLOW-06.md) | FR-FLOW-06 | draft |
-| [Ohne Anpassung nutzbar, mit Standards vorbelegt](docs/requirements/FR-FLOW-04.md) | FR-FLOW-04 | draft |
-| [Der Aufwand wächst mit dem Vorhaben](docs/requirements/FR-FLOW-09.md) | FR-FLOW-09 | draft |
-| [Was jedes Fach mindestens bedenkt](docs/requirements/FR-FLOW-10.md) | FR-FLOW-10 | draft |
+| [Ein Skill je Fach, in fester Reihenfolge](docs/requirements/FR-PLAN-01.md) | FR-PLAN-01 | draft |
+| [Fächer entscheiden nach Standards und echtem Gebrauch](docs/requirements/FR-PLAN-02.md) | FR-PLAN-02 | draft |
+| [Nur ausplanen, was als Nächstes gebaut wird](docs/requirements/FR-PLAN-03.md) | FR-PLAN-03 | draft |
+| [Eine gemeinsame Grundlage für alle Themen](docs/requirements/FR-PLAN-04.md) | FR-PLAN-04 | draft |
+| [Schwieriges finden und den Plan danach richten](docs/requirements/FR-PLAN-05.md) | FR-PLAN-05 | draft |
+| [Schwieriges zuerst wirklich ausprobieren](docs/requirements/FR-PLAN-06.md) | FR-PLAN-06 | draft |
+| [Kriterien messen den Nutzen](docs/requirements/FR-PLAN-07.md) | FR-PLAN-07 | draft |
+| [Gemeinsame Prüfung und eine Freigabe](docs/requirements/FR-PLAN-08.md) | FR-PLAN-08 | draft |
 
-### Gemeinsame Prüfung und Freigabe
+### Dokumente
 
-| Requirement | ID | Status |
+Wie die Spezifikation aussieht, damit Menschen, Agenten und Tests sich darauf verlassen können.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Gemeinsame Prüfung vor den Arbeitspaketen](docs/requirements/FR-SPEC-01.md) | FR-SPEC-01 | draft |
-| [Kriterien messen den Nutzen](docs/requirements/FR-SPEC-14.md) | FR-SPEC-14 | draft |
-| [Wann eine Etappe zum Bauen frei ist](docs/requirements/FR-SPEC-02.md) | FR-SPEC-02 | draft |
+| [Lesbar und von Hand pflegbar](docs/requirements/FR-DOC-01.md) | FR-DOC-01 | draft |
+| [Jede Festlegung steht genau einmal](docs/requirements/FR-DOC-02.md) | FR-DOC-02 | draft |
+| [Feste Formate](docs/requirements/FR-DOC-03.md) | FR-DOC-03 | draft |
+| [Ein Skript prüft und rechnet ohne KI](docs/requirements/FR-DOC-04.md) | FR-DOC-04 | draft |
 
 ### Arbeitspakete
 
-| Requirement | ID | Status |
+Wie gebaut, abgenommen und übergeben wird, ohne nachzufragen.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Ein Paket ist eine Funktion zum Ausprobieren](docs/requirements/FR-WP-03.md) | FR-WP-03 | draft |
-| [Inhalt eines Arbeitspakets und Abdeckung](docs/requirements/FR-WP-02.md) | FR-WP-02 | draft |
+| [Ein Paket genügt sich selbst](docs/requirements/FR-PACK-01.md) | FR-PACK-01 | draft |
+| [Ein Paket ist eine Sache zum Ausprobieren](docs/requirements/FR-PACK-02.md) | FR-PACK-02 | draft |
+| [Jede Abnahme endet](docs/requirements/FR-PACK-03.md) | FR-PACK-03 | draft |
+| [Für nicht Prüfbares entscheidet ein Mensch](docs/requirements/FR-PACK-04.md) | FR-PACK-04 | draft |
+| [Die Arbeit übersteht jeden Wechsel](docs/requirements/FR-PACK-05.md) | FR-PACK-05 | draft |
+| [Kurze Regeln für bauende Agenten](docs/requirements/FR-PACK-06.md) | FR-PACK-06 | draft |
 
-### Bauen, abnehmen, übergeben
+### Leben
 
-| Requirement | ID | Status |
+Wie sich die Spezifikation über Jahre ändert, ohne zum Flickwerk zu werden.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Eigener Skill für Agentenregeln](docs/requirements/FR-RULES-01.md) | FR-RULES-01 | draft |
-| [Agentenregeln bleiben klein](docs/requirements/FR-RULES-02.md) | FR-RULES-02 | draft |
-| [Agentenregeln begrenzen Tests und Abnahme](docs/requirements/FR-RULES-03.md) | FR-RULES-03 | draft |
-| [Fertig, Mangel und Ende der Abnahme](docs/requirements/FR-WP-07.md) | FR-WP-07 | draft |
-| [Was der Bauende nicht prüfen kann, sperrt das Bauen nicht](docs/requirements/FR-WP-06.md) | FR-WP-06 | draft |
-| [Arbeitsstand und Erkenntnisse überstehen einen Wechsel](docs/requirements/FR-WP-08.md) | FR-WP-08 | draft |
-| [Zurück in die Planung, wenn der Plan nicht aufgeht](docs/requirements/FR-WP-09.md) | FR-WP-09 | draft |
+| [Ein Weg für jede Änderung](docs/requirements/FR-LIFE-01.md) | FR-LIFE-01 | draft |
+| [Der Unterschied zum Gebauten ist die offene Arbeit](docs/requirements/FR-LIFE-02.md) | FR-LIFE-02 | draft |
+| [Neu ordnen statt flicken](docs/requirements/FR-LIFE-03.md) | FR-LIFE-03 | draft |
 
-### Das lebende Projekt
+### Die Skills selbst
 
-| Requirement | ID | Status |
+Wie Aufwand und Verbrauch zur Aufgabe passen.
+
+| Anforderung | Kennung | Stand |
 |---|---|---|
-| [Ändern ist der Normalfall, ein Weg für alle Fächer](docs/requirements/FR-SPEC-03.md) | FR-SPEC-03 | draft |
-| [Was eine Änderung mit Paketen macht](docs/requirements/FR-SPEC-11.md) | FR-SPEC-11 | draft |
-
-### Wie die Dokumente aussehen
-
-| Requirement | ID | Status |
-|---|---|---|
-| [Jeder Mensch kann die Dokumente lesen und pflegen](docs/requirements/FR-SPEC-12.md) | FR-SPEC-12 | draft |
-| [Vorgaben sind einzeln wählbar](docs/requirements/FR-SPEC-13.md) | FR-SPEC-13 | draft |
-| [Feste Formate](docs/requirements/FR-SPEC-07.md) | FR-SPEC-07 | draft |
-| [Nur der geltende Stand](docs/requirements/FR-SPEC-08.md) | FR-SPEC-08 | draft |
-| [Eine Datei je Anforderung, höchstens ca. 40 Zeilen](docs/requirements/FR-SPEC-06.md) | FR-SPEC-06 | draft |
-| [IDs, sprechend und stabil](docs/requirements/FR-REQ-02.md) | FR-REQ-02 | draft |
-| [Prüfskript ohne KI](docs/requirements/FR-SPEC-09.md) | FR-SPEC-09 | draft |
-| [Zu viel Text fällt auf, sperrt aber nie](docs/requirements/FR-SPEC-10.md) | FR-SPEC-10 | draft |
-
-### Wie die Skills geliefert werden
-
-| Requirement | ID | Status |
-|---|---|---|
-| [Skills nach offenem Standard](docs/requirements/FR-USE-02.md) | FR-USE-02 | draft |
-| [Fehlende Voraussetzungen werden erkannt](docs/requirements/FR-USE-01.md) | FR-USE-01 | draft |
-| [Struktur im Zielprojekt anlegen und pflegen](docs/requirements/FR-USE-03.md) | FR-USE-03 | draft |
-| [Gemeinsame Planungsregeln stehen einmal im Projekt](docs/requirements/FR-USE-06.md) | FR-USE-06 | draft |
-| [Nur nötige Regeln](docs/requirements/FR-USE-04.md) | FR-USE-04 | draft |
-| [Sparsam mit dem Nutzungslimit](docs/requirements/FR-USE-07.md) | FR-USE-07 | draft |
-| [Jede Festlegung steht in den Anforderungen](docs/requirements/FR-USE-08.md) | FR-USE-08 | draft |
+| [Der Aufwand wächst mit der Aufgabe](docs/requirements/FR-SKILL-01.md) | FR-SKILL-01 | draft |
 
 ## Later
 
-- FR-FLOW-12 – Mehrere Etappen zugleich, damit mehrere Teams über Jahre nicht aufeinander warten
+- Eigener Skill für Recht
 
 ## Open questions
 

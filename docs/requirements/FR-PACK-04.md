@@ -1,0 +1,27 @@
+# FR-PACK-04 – Für nicht Prüfbares entscheidet ein Mensch
+Owner: REQUIREMENTS.md · Group: PACK · Status: draft
+## Statement
+Wenn ein Kriterium hier niemand prüfen kann, muss es sichtbar ungeprüft bleiben, bis es jemand nachholt oder die Projektleitung das Risiko ausdrücklich annimmt.
+## Rationale
+Oft fehlt ein Gerät, ein Browser oder ein Konto. Früher hielt das alles auf, oder das Paket galt still als geprüft. Ausgenommen sind [früh zu prüfende Schwierigkeiten (FR-PLAN-06)](FR-PLAN-06.md): Auf ihnen baut nichts auf, bevor sie bestanden sind.
+source: user, delegated
+## Acceptance criteria
+### AC-PACK-13 – Das Bauen geht weiter
+```gherkin
+Given ein Paket, bei dem nur solche Kriterien offen sind
+When es abgenommen wird
+Then wird es fertig, und jedes Ungeprüfte steht in der Übersicht und in einem Klärungspaket: was fehlt, wer es prüft und wann es bestanden ist.
+```
+### AC-PACK-14 – Jemand entscheidet
+```gherkin
+Given ein ungeprüftes Kriterium am Ende der Etappe
+When es niemand prüfen kann oder will
+Then legt der Agent der Projektleitung die möglichen Folgen vor, und sie lässt es prüfen, ändert die Zusage oder nimmt das Risiko mit Grund an
+And steht die Annahme sichtbar beim Kriterium, und kein Agent trifft sie selbst.
+```
+### AC-PACK-15 – Nichts Ungeprüftes geht unbemerkt hinaus
+```gherkin
+Given ein Kriterium, das weder geprüft noch als Risiko angenommen ist
+When eine Veröffentlichung startet, auch eine automatische
+Then hält das Prüfskript sie auf und nennt das Kriterium.
+```

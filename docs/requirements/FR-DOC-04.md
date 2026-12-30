@@ -1,0 +1,33 @@
+# FR-DOC-04 – Ein Skript prüft und rechnet ohne KI
+Owner: REQUIREMENTS.md · Group: DOC · Status: draft
+## Statement
+Ein mitgeliefertes Prüfskript muss ohne KI und in Sekunden melden, was gegen feste Regeln verstößt, und alles erzeugen, was sich aus den Dateien berechnen lässt.
+## Rationale
+Von Hand gepflegte Listen wichen ab, der Stand der Pakete stand an drei Stellen. Das Skript erkennt nur Wortlaut, nie Sinn. Was Urteil braucht, legt es jemandem vor.
+source: user, delegated
+## Acceptance criteria
+### AC-DOC-12 – Übersichten entstehen von selbst
+```gherkin
+Given geänderte Einzeldateien
+When das Skript läuft
+Then erneuert es Übersichten und eingesetzte Texte und nennt den nächsten Schritt, bereite, laufende und angehaltene Pakete, Ungeprüftes und Kriterien ohne Paket oder Test
+And steht über allem Erzeugten, woher es stammt und dass man es nur dort ändert.
+```
+### AC-DOC-13 – Meldungen helfen weiter
+```gherkin
+Given ein Verstoß gegen Format, Verweise, Kennungen, Länge eines Dokuments oder das Verbot von Protokollen und Personennamen
+When das Skript läuft
+Then nennt es Stelle, Verstoß und Abhilfe in verständlichen Worten.
+```
+### AC-DOC-14 – Planungsfehler halten Begonnenes nicht auf
+```gherkin
+Given ein Verstoß in einem Planungsdokument
+When jemand ein begonnenes Paket weiterbaut
+Then kann er das, nur neue Pakete warten auf die Behebung.
+```
+### AC-DOC-15 – Das Skript entscheidet nicht über Sinn
+```gherkin
+Given ein geänderter Satz oder ein Dokument mit auffällig viel Text
+When das Skript es bemerkt
+Then zeigt es die Stelle und wer urteilen muss, und stuft selbst nichts als gleichbedeutend, erledigt oder unwichtig ein.
+```

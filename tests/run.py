@@ -87,7 +87,7 @@ def scenario_settings(cfg, sc):
 
 
 def criteria(sc):
-    """Criteria for the judge: ACs from docs/requirements plus the scenario's own criteria, {id: text}."""
+    """Criteria for the judge: superseded ACs from tests/fixtures/requirements plus the scenario's own criteria, {id: text}."""
     out = {a: ac_text(a) for a in sc.get("judge_acs", [])}
     out.update(sc.get("criteria", {}))
     if not out:

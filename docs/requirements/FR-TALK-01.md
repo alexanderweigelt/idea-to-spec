@@ -1,0 +1,33 @@
+# FR-TALK-01 – Einstieg mit Vertrag oder grober Idee
+Owner: REQUIREMENTS.md · Group: TALK · Status: draft
+## Statement
+Der Anforderungs-Skill muss mit einem unterschriebenen Vertrag oder mit einem einzigen Satz zur Idee beginnen können und daraus Anforderungen bilden, ohne etwas zu erfinden oder etwas Geschuldetes zu verlieren.
+## Rationale
+Es gibt zwei echte Anfänge. Ein Vertrag oder Lastenheft bindet auch gegenüber dem Kunden. Eine Idee ist oft nur ein Satz, hier führt der Skill mit Rückfragen zum Ergebnis. Zuerst klärt er den Rahmen des ganzen Vorhabens: Ziel, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse. Einzelheiten folgen nur für den Teil, der als Nächstes gebaut wird.
+source: user
+## Acceptance criteria
+### AC-TALK-01 – Ein Satz genügt
+```gherkin
+Given nur ein Satz zur Idee
+When der Skill zum ersten Mal antwortet
+Then beschreibt er kurz, was die Person zuerst benutzen könnte und was später käme, und verlangt keine weiteren Pflichtangaben.
+```
+### AC-TALK-02 – Jede geschuldete Leistung ist auffindbar
+```gherkin
+Given ein übergebener Vertrag
+When der Rahmen steht
+Then steht jede geschuldete Leistung mit ihrer Vertragsstelle in einer Anforderung oder unter „Später“, Fristen und Abnahmebedingungen stehen unter den Vorgaben
+And hat die Projektleitung diese Zuordnung gesehen.
+```
+### AC-TALK-03 – Beim Vertrag nur nach Lücken fragen
+```gherkin
+Given ein Vertrag mit Lücken, Widersprüchen oder einer unhaltbaren Zusage
+When der Skill fragt
+Then fragt er nur dazu und nicht nach dem, was der Vertrag regelt.
+```
+### AC-TALK-04 – Vertrauliches bleibt draußen
+```gherkin
+Given ein Vertrag
+When der Skill ins Projekt schreibt
+Then übernimmt er ohne Auftrag weder den Vertragstext noch Personen, Firmen oder Preise.
+```

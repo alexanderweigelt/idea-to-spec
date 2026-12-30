@@ -1,0 +1,35 @@
+# FR-TALK-02 – Nur fragen, was zählt
+Owner: REQUIREMENTS.md · Group: TALK · Status: draft
+## Statement
+Ein Skill darf nur fragen, was das Ergebnis spürbar ändert, was keine Unterlage beantwortet und was nur dieser Mensch aus seinem Fach wissen kann.
+## Rationale
+Früher drifteten die Fragen in belanglose Einzelheiten ab, ein Lauf stellte 100. Eine Höchstzahl hilft nicht: Sie wäre für ein riesiges Projekt zu klein und für eine kleine Seite zu groß. Spürbar ist, was Umfang, Kosten, Machbarkeit, Prüfbarkeit oder das Erleben der Nutzer ändert.
+source: user
+## Acceptance criteria
+### AC-TALK-05 – Beide Antworten machen einen Unterschied
+```gherkin
+Given eine Frage eines Skills, auch im kleinsten Projekt
+When man jede mögliche Antwort durchspielt
+Then würde der Mensch im Ergebnis einen Unterschied bemerken
+And betrifft sie nicht die Arbeitsweise der Skills, etwa Dateien oder Kennungen.
+```
+### AC-TALK-06 – Bekanntes wird nicht gefragt
+```gherkin
+Given ein Punkt, den eine Vorgabe, ein Standard, ein Dokument oder eine frühere Antwort klärt
+When der Skill ihn behandelt
+Then fragt er nicht danach.
+```
+### AC-TALK-07 – Der Rest wird Annahme oder bleibt frei
+```gherkin
+Given ein offener Punkt, der keine Frage wert ist
+When der Skill ihn behandelt
+Then hält er ihn nur dann als markierte Annahme fest, wenn zwei Leute ihn sonst mit schädlicher Folge verschieden auslegen würden, und überlässt alles andere dem, der baut
+And legt er Annahmen nur einmal gesammelt vor, bei der Freigabe.
+```
+### AC-TALK-08 – Wichtiges kommt ungefragt und sofort
+```gherkin
+Given ein Widerspruch, eine Gefahr für Machbarkeit oder Umfang, ein spürbarer Aufwand für den Menschen oder ein deutlich einfacherer Weg
+When der Skill es bemerkt
+Then sagt er es, bevor er etwas festschreibt, mit einer Empfehlung
+And zeigt er bei Vorgaben, die zusammen kaum einen Weg lassen, welche Lockerung welchen Weg öffnet.
+```
