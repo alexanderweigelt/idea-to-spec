@@ -2,7 +2,7 @@
 
 - Topic: Ausleihe
 - Source: user
-- Approved: project-lead (seal ylbeku)
+- Approved: project-lead (seal yybirl)
 
 ## Statement
 
@@ -11,6 +11,16 @@ Während der Ladendienst angemeldet ist, muss die Website ihm zeigen, welche Geg
 ## Why
 
 Der Ladendienst packt am Vorabend, oft nur mit dem Telefon in der Hand.
+
+## Cases
+
+- Joins later: [Alles für den nächsten Öffnungstag (AC-LOAN-05)](#ac-loan-05--alles-für-den-nächsten-öffnungstag)
+- Leaves early: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](FR-LOAN-02.md#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Comes back: cannot happen – die Liste entsteht bei jedem Öffnen neu
+- Two at once: cannot happen – die Liste wird nur gelesen
+- Interrupted or repeated: [Leer, geklappt, schiefgegangen (UI-STATE-01)](../../DESIGN.md#ui-state-01--leer-geklappt-schiefgegangen)
+- Corrected later: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](FR-LOAN-02.md#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Unusual day or amount: [Alles für den nächsten Öffnungstag (AC-LOAN-05)](#ac-loan-05--alles-für-den-nächsten-öffnungstag)
 
 ## Acceptance criteria
 

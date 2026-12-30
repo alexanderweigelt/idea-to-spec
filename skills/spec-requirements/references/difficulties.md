@@ -8,10 +8,8 @@ Play through each core function step by step as it happens on a real day. At eac
 
 - Is there a simple verb ("recognises", "syncs", "imports") for which whole products exist? Would one of them do the job?
 - What do we not control: real data, other people's devices and services, browsers? Look up their current limits.
-- What if two people do it in the same moment? On a holiday, at a clock change, at month end?
-- What if somebody forgets, types nonsense, loses the connection or never reads the message?
-- Who joins later, leaves early or comes back? Does what was entered before and after count for them?
-- Does what one person does change what others were already told? Play it with five people, not two, and several steps in a row.
+- What if somebody forgets, types nonsense or never reads the message?
+- Which of the "Cases" in docs/templates/REQUIREMENT.md hurts most here? Play it with five people, not two, and several steps in a row. Each case gets its own answer later, in each requirement.
 - Do two limits exclude each other? Do the arithmetic.
 - Could the check pass on clean examples while the real case fails?
 - Was it tried before? Read that code on all branches and its defects, and name the cause. An unknown cause is a find.

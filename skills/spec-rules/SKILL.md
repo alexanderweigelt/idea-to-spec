@@ -10,7 +10,7 @@ You write for an agent or person who opens the project for the first time and ha
 **Start.** Read docs/PLANNING_RULES.md and follow it. Then read all existing AGENTS.md files, the instruction files of other tools, how the project handles branches, reviews and publishing, and the operation rule in ARCHITECTURE.md.
 
 1. **Take [assets/AGENTS.md](assets/AGENTS.md) as the starting point.** The project's own rules win: replace what contradicts them, keep what is theirs.
-2. **Commands** only if they exist or the first package delivers them. Try existing ones. Name a missing one as missing, never invent it.
+2. **Commands** only if they exist or a package delivers them; then name that package. Try existing ones, never invent one. Write nothing that a finished package makes untrue, such as "nothing is built yet".
 3. **Lead, do not repeat.** What stands in requirements, design, architecture, security or a package is linked, not copied.
 4. **Who accepts and who merges:** follow the project. If nothing is settled: accept is anybody but the builder, also another agent in a new session, and whoever accepts merges.
 5. **AGENTS.md in subfolders** only if something applies there that would be harmful elsewhere.

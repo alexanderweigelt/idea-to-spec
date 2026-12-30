@@ -13,14 +13,14 @@ source: delegated
 ```gherkin
 Given ein begonnenes, abgelehntes oder angehaltenes Paket, auch auf einem anderen Branch
 When jemand mit einer frischen Kopie das Prüfskript startet
-Then sieht er Stand, Runde und Ort, weil jeder sein Ergebnis gesichert hat, oder dass es sich nicht feststellen ließ.
+Then sieht er Stand, Runde und Ort, auch wenn sich der Plan inzwischen geändert hat, weil jeder sein Ergebnis gesichert hat, oder dass es sich nicht feststellen ließ.
 ```
 ### AC-PACK-17 – Anhalten statt vorbeibauen
 ```gherkin
 Given ein Paket, dessen Plan nicht aufgeht, weil die Lösung nicht trägt, ein Kriterium unerfüllbar oder nutzlos ist oder etwas fehlt
 When der Bauende das merkt
 Then hält er es mit Grund an und nimmt eines, das nicht darauf aufbaut
-And ändert die Planung Lösung, Umfang oder Zusage, bevor es weitergeht.
+And ändert die Planung Lösung, Umfang oder Zusage; danach nennt das Prüfskript den Branch, auf dem es weitergeht.
 ```
 ### AC-PACK-18 – Kleine Fragen halten nicht auf
 ```gherkin

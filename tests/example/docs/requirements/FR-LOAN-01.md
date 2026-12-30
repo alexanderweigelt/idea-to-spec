@@ -2,7 +2,7 @@
 
 - Topic: Ausleihe
 - Source: user
-- Approved: project-lead (seal iuspwi)
+- Approved: project-lead (seal azbqzi)
 
 ## Statement
 
@@ -11,6 +11,16 @@ Wenn ein angemeldetes Mitglied einen freien Gegenstand und einen Öffnungstag w�
 ## Why
 
 Heute fahren Mitglieder umsonst zum Laden, weil jemand anderes schneller war.
+
+## Cases
+
+- Joins later: [Reserviert heißt für andere belegt (AC-LOAN-01)](#ac-loan-01--reserviert-heißt-für-andere-belegt)
+- Leaves early: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](FR-LOAN-02.md#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Comes back: [Reserviert heißt für andere belegt (AC-LOAN-01)](#ac-loan-01--reserviert-heißt-für-andere-belegt)
+- Two at once: [Im selben Moment gewinnt nur einer (AC-LOAN-02)](#ac-loan-02--im-selben-moment-gewinnt-nur-einer)
+- Interrupted or repeated: [Leer, geklappt, schiefgegangen (UI-STATE-01)](../../DESIGN.md#ui-state-01--leer-geklappt-schiefgegangen)
+- Corrected later: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](FR-LOAN-02.md#ac-loan-04--zurückgenommen-heißt-wieder-frei)
+- Unusual day or amount: [Nur an Öffnungstagen (AC-LOAN-03)](#ac-loan-03--nur-an-öffnungstagen)
 
 ## Acceptance criteria
 

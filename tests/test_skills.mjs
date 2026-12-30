@@ -5,40 +5,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { block, built, project, repo, setup, skills } from './project.mjs';
 
-const repo = fileURLToPath(new URL('..', import.meta.url));
-const skills = path.join(repo, 'skills');
-const setup = path.join(skills, 'spec-requirements/scripts/setup.mjs');
 const names = ['spec-requirements', 'spec-design', 'spec-architecture', 'spec-security', 'spec-review', 'spec-packages', 'spec-rules'];
-
-// A throwaway copy of the example project "Leihladen" in its own Git repository.
-function project({ empty = false } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-'));
-  if (!empty) fs.cpSync(path.join(repo, 'tests/example'), dir, { recursive: true });
-  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_COMMITTER_DATE: `${1.8e9 + clock++} +0000` } });
-  let clock = 0;
-  git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Erika Mustermann'); git('config', 'user.email', 'e@example.org'); git('config', 'commit.gpgsign', 'false');
-  execFileSync('node', [setup, dir]);
-  const p = {
-    dir, git,
-    read: (f) => fs.readFileSync(path.join(dir, f), 'utf8'),
-    write: (f, t) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), t); },
-    edit: (f, from, to) => { const t = p.read(f); assert.ok(from instanceof RegExp ? from.test(t) : t.includes(from), `${f} does not contain ${from}`); p.write(f, t.replace(from, to)); },
-    run: (...a) => { const r = spawnSync('node', ['scripts/spec-check.mjs', ...a], { cwd: dir, encoding: 'utf8' }); assert.equal(r.stderr.includes('    at '), false, r.stderr); return { out: r.stdout + r.stderr, code: r.status }; },
-    commit: (m = 'x') => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', m); },
-    pkg: (id) => `docs/packages/${id}.md`,
-    finish: (id, more = '') => { p.run(); p.edit(p.pkg(id), 'Status: ready', `Status: done${more}`); p.run(); p.commit(`${id} done`); },
-  };
-  p.commit('start');
-  return p;
-}
-const built = () => {
-  const p = project();
-  p.finish('WP-MAIL-01', '\n- Outcome: passed'); p.finish('WP-MEMBER-01'); p.finish('WP-LOAN-01');
-  return p;
-};
-const block = (out, title) => out.split(/\n(?=[A-Z][A-Z ]{3,}.*\n- )/).find((b) => b.trimStart().startsWith(title)) ?? '';
 
 // ------------------------------------------------------------------ the skills
 
@@ -173,14 +142,14 @@ test('same meaning is recorded by somebody else and expires with the next change
   assert.match(p.run().out, /AC-LOAN-02\): changed/);
 });
 
-test('an open package takes the new wording and shows the approved one next to it', () => {
-  const p = project();
+test('a package under work keeps the approved wording until somebody agrees, then shows both', () => {
+  const p = built(); p.set('WP-LOAN-01', 'done', 'building'); p.run(); p.commit();
   p.edit('docs/requirements/FR-LOAN-01.md', 'genau einer die Reservierung', 'mindestens einer die Reservierung'); p.run();
   let t = p.read(p.pkg('WP-LOAN-01'));
-  assert.match(t, /nobody has agreed yet[\s\S]*> Then bekommt genau einer[\s\S]*Then bekommt mindestens einer/);
+  assert.match(t, /nobody has agreed yet[\s\S]*Then bekommt genau einer/); assert.doesNotMatch(t, /mindestens einer/);
   p.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); t = p.read(p.pkg('WP-LOAN-01'));
-  assert.match(t, /Agreed by: project-lead\.\*\* Before:[\s\S]*> Then bekommt genau einer/);
-  p.edit('docs/requirements/FR-LOAN-01.md', 'mindestens einer', 'genau einer'); p.run();
+  assert.match(t, /Agreed by: project-lead\.\*\* Before:[\s\S]*> Then bekommt genau einer[\s\S]*Then bekommt mindestens einer/);
+  p.edit('docs/requirements/FR-LOAN-01.md', 'mindestens einer', 'genau einer'); p.run('approve', 'FR-LOAN-01', '--by', 'project-lead');
   assert.doesNotMatch(p.read(p.pkg('WP-LOAN-01')), /Before:|nobody has agreed/);
 });
 
@@ -211,7 +180,10 @@ test('a new shared rule also reaches what is built, a trap does not', () => {
 
 test('striking something built needs a removal that says what happens to the data', () => {
   const p = built();
-  fs.rmSync(path.join(p.dir, 'docs/requirements/FR-LOAN-02.md')); p.run();
+  fs.rmSync(path.join(p.dir, 'docs/requirements/FR-LOAN-02.md'));
+  assert.match(p.run().out, /FR-LOAN-01\): "Leaves early", "Corrected later" has no answer/, 'a case loses its answer with it');
+  for (const n of ['01', '03']) p.write(`docs/requirements/FR-LOAN-${n}.md`, p.read(`docs/requirements/FR-LOAN-${n}.md`).replace(/: \S*\[.*AC-LOAN-04.*$/gm, ': cannot happen – niemand nimmt etwas zurück'));
+  p.run();
   assert.match(block(p.run().out, 'OPEN'), /AC-LOAN-04\): struck, still built\. No package/);
   const head = '# WP-LOAN-04 – Zurücknehmen entfällt\n\n- Kind: remove\n- Status: ready\n- Round: 0\n\n## Goal\n\nDer Knopf ist weg.\n\n## Not part of this package\n\nNothing is left out.\n\n## Removes\n\n### AC-LOAN-04\n';
   p.write(p.pkg('WP-LOAN-04'), head);
@@ -366,7 +338,7 @@ test('a large portal is stopped by no number', () => {
   p.edit('REQUIREMENTS.md', '## Later', '### Rechnungen\n\nWas ein Mitglied schuldet.\n\n## Later');
   for (let i = 1; i <= 300; i++) {
     const n = String(i).padStart(3, '0');
-    p.write(`docs/requirements/FR-BILL-${n}.md`, `# FR-BILL-${n} – Fall ${i}\n\n- Topic: Rechnungen\n- Source: given (contract § ${i})\n\n## Statement\n\nWenn Fall ${i} eintritt, muss das Portal ihn zeigen.\n\n## Why\n\nVertrag.\n\n## Acceptance criteria\n\n### AC-BILL-${n} – Fall ${i} sichtbar\n\n\`\`\`gherkin\nGiven Fall ${i}\nWhen man öffnet\nThen steht er da\n\`\`\`\n`);
+    p.write(`docs/requirements/FR-BILL-${n}.md`, `# FR-BILL-${n} – Fall ${i}\n\n- Topic: Rechnungen\n- Source: given (contract § ${i})\n\n## Statement\n\nWenn Fall ${i} eintritt, muss das Portal ihn zeigen.\n\n## Why\n\nVertrag.\n\n## Cases\n\n- None: nur eine Anzeige\n\n## Acceptance criteria\n\n### AC-BILL-${n} – Fall ${i} sichtbar\n\n\`\`\`gherkin\nGiven Fall ${i}\nWhen man öffnet\nThen steht er da\n\`\`\`\n`);
   }
   const t = Date.now(), r = p.run();
   assert.doesNotMatch(r.out, /TO FIX/); assert.ok(Date.now() - t < 10000);
@@ -386,7 +358,7 @@ test('an assumption is never shown as agreed', () => {
   const part = holder.match(new RegExp(`### ${id}[\\s\\S]*?<!-- end -->`))[0];
   assert.match(part, /Nobody has agreed to the line marked "Assumption:" yet/);
   assert.doesNotMatch(part, /Agreed by/);
-  p.run('approve', id, '--by', 'project-lead');
+  p.run('approve', id, '--assumptions', '--by', 'project-lead');
   const after = fs.readdirSync(path.join(p.dir, 'docs/packages')).map((f) => p.read(`docs/packages/${f}`)).find((t) => t.includes('Vermutet, nicht gefragt.'));
   assert.doesNotMatch(after.match(new RegExp(`### ${id}[\\s\\S]*?<!-- end -->`))[0], /Nobody has agreed/);
 });
