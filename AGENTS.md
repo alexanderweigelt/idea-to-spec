@@ -7,7 +7,8 @@ Instructions for anyone – human or AI agent – working on this repository.
 | Task | Read |
 |---|---|
 | Decide whether a change is right | [REQUIREMENTS.md](REQUIREMENTS.md) – the single benchmark of this project |
-| Look at the old prompts, superseded and kept for reference | [lib/](lib/README.md), their old requirements in `docs/requirements/` |
+| Look up or write one requirement | `docs/requirements/<ID>.md`, [template](docs/REQUIREMENT_TEMPLATE.md) |
+| Look at the old prompts, superseded and kept for reference | [lib/](lib/README.md) |
 | Test the old prompts (static check, scenario runs with cost limit) | [skills/test-prompts/SKILL.md](skills/test-prompts/SKILL.md) |
 
 Open points are recorded as OQ in REQUIREMENTS.md, never in this file.

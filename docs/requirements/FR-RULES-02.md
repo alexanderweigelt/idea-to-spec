@@ -1,0 +1,30 @@
+# FR-RULES-02 – Agentenregeln bleiben klein
+Owner: REQUIREMENTS.md · Group: RULES · Status: draft
+## Statement
+Die AGENTS.md eines Projekts müssen auf die Fachdokumente verweisen, statt sie zu wiederholen, jede Regel nur einmal enthalten und je Datei höchstens 4 KB und zusammen höchstens 12 KB groß sein.
+## Rationale
+Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte nach [OQ-RULES-01](../../REQUIREMENTS.md#oq-rules-01).
+source: user
+## Acceptance criteria
+### AC-RULES-03
+```gherkin
+Given alle AGENTS.md eines Projekts
+When das Prüfskript läuft
+Then meldet es jede Überschreitung der beiden Grenzen als Fehler.
+```
+### AC-RULES-04
+```gherkin
+Given eine beliebige Regel
+When man in den Fachdokumenten und anderen AGENTS.md nach ihr sucht
+Then steht sie dort nicht noch einmal.
+```
+### AC-RULES-05
+```gherkin
+Given ein Schaden, der zum ersten Mal auftritt
+When der Skill läuft
+Then entsteht daraus keine neue Regel, erst bei Wiederholung.
+```
+## Failure cases in real use
+- Grenze erreicht und neue Regel nötig → [AC-RULES-02](FR-RULES-01.md#ac-rules-02)
+## References
+[FR-SPEC-09](FR-SPEC-09.md), [FR-USE-04](FR-USE-04.md)

@@ -18,3 +18,34 @@ Die Prompts funktionieren in jedem KI-Chat und sind für Entwicklerinnen, Entwic
 ## Neuausrichtung
 
 Die Prompts haben sich im ersten echten Projekt nicht bewährt. Skills lösen sie ab; `lib/` bleibt bis dahin als alter Stand liegen. Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## IDs lesen
+
+Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-FLOW-01: Anforderung Nr. 01 in der Gruppe FLOW. Eine vergebene ID ändert sich nie; der Dateiname einer Anforderung ist ihre ID.
+
+| Art | Bedeutung |
+|---|---|
+| FR | Anforderung (Functional Requirement) |
+| AC | Abnahmekriterium einer Anforderung (Acceptance Criterion) |
+| OQ | offene Frage (Open Question) |
+| ADR | Architekturentscheidung (Architecture Decision Record) |
+| SEC | Sicherheitsanforderung (Security) |
+| DES | Designanforderung (Design) |
+| WP | Arbeitspaket (Work Package) |
+
+| Gruppe | Thema |
+|---|---|
+| SCOPE | Zweck und Abgrenzung |
+| FLOW | Ablauf und Fächer |
+| DIALOG | Gesprächsführung und Prüftiefe |
+| REQ | Anforderungen |
+| SPEC | Dokumente, Prüfung und Freigabe |
+| WP | Arbeitspakete |
+| RULES | Agentenregeln im Zielprojekt |
+| USE | Lieferung und Nutzung |
+
+## Specification
+
+| Document | Responsibility | Status |
+|---|---|---|
+| [REQUIREMENTS.md](REQUIREMENTS.md) | Anforderungen an die Skills | draft |

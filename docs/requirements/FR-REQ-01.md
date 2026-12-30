@@ -20,4 +20,4 @@ Then lässt sich das mit Ja oder Nein beantworten.
 ## Failure cases in real use
 - keine benannt
 ## References
-[OQ-SCOPE-09](../../REQUIREMENTS.md#oq-scope-09)
+[FR-SPEC-07](FR-SPEC-07.md)

@@ -1,9 +1,9 @@
 # FR-DIALOG-02 – Nur Wichtiges fragen, Rest als Annahme
-Owner: REQUIREMENTS.md · Group: DIALOG · Status: confirmed
+Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Die KI muss nur fragen, was weder Vorgaben noch Standards beantworten und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert, und alles andere als markierte Annahme setzen, die der Mensch gesammelt bestätigt; auch jede eigene Folgerung aus einer Entscheidung ist eine Annahme, und eine bestätigte Annahme bleibt als Annahme erkennbar.
+Die KI muss nur fragen, was weder Vorgaben noch Standards beantworten und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert, und alles andere, auch jede eigene Folgerung, als markierte Annahme setzen, die der Mensch gesammelt bestätigt.
 ## Rationale
-[OQ-DIALOG-08](../../REQUIREMENTS.md#oq-dialog-08)
+In Testläufen gab ein Modell Folgerungen als Entscheidung des Menschen aus.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-03
@@ -36,14 +36,7 @@ Given ein Detail, das die KI aus einer Entscheidung folgert, ohne dass der Mensc
 When sie es festhält
 Then ist es eine markierte Annahme und keine Entscheidung mit Quelle „user“.
 ```
-### AC-DIALOG-26
-```gherkin
-Given eine gesammelt bestätigte Annahme
-When die KI sie festhält
-Then ist sie eine geschlossene OQ mit „assumption:“ vor der Frage und der Quelle „user“.
-```
 ## Failure cases in real use
-- widersprüchliche Wünsche → [FR-DIALOG-05](FR-DIALOG-05.md)
-- Folgerung der KI als Entscheidung des Menschen ausgegeben → [AC-DIALOG-25](#ac-dialog-25)
+- Annahme bestätigt → [AC-SPEC-18](FR-SPEC-08.md#ac-spec-18)
 ## References
-[FR-DIALOG-01](FR-DIALOG-01.md), [OQ-DIALOG-08](../../REQUIREMENTS.md#oq-dialog-08)
+[FR-SPEC-08](FR-SPEC-08.md)

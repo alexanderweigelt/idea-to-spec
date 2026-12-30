@@ -1,0 +1,24 @@
+# FR-RULES-01 – Eigener Skill für Agentenregeln
+Owner: REQUIREMENTS.md · Group: RULES · Status: draft
+## Statement
+Ein eigener Skill muss als letzter Schritt und als einzige zuständige Stelle alle AGENTS.md des Zielprojekts anlegen und pflegen: eine im Hauptordner und je eine in Ordnern, die eigene Regeln brauchen.
+## Rationale
+Anerkannte Mittel statt eigener Regeldokumente. AGENTS.md ist agentenneutral und englisch. Branch-, Merge- und Abnahmeregeln fragt der Skill beim Projekt ab; bei autonomer Arbeit darf auch ein anderer Agent als der Autor abnehmen.
+source: user
+## Acceptance criteria
+### AC-RULES-01
+```gherkin
+Given ein Agent ohne Vorwissen und eine Aufgabe
+When er die AGENTS.md im Hauptordner liest
+Then weiß er, welche Datei er für diese Aufgabe braucht und welche nicht.
+```
+### AC-RULES-02
+```gherkin
+Given ein Projekt mit gewachsenen AGENTS.md
+When der Skill läuft
+Then schlägt er vor, was zusammengelegt, ersetzt oder gestrichen wird, und ändert es nach Zustimmung.
+```
+## Failure cases in real use
+- Projekt hat noch keine Arbeitspakete → [FR-USE-01](FR-USE-01.md)
+## References
+[FR-FLOW-01](FR-FLOW-01.md), [FR-RULES-02](FR-RULES-02.md), [FR-RULES-03](FR-RULES-03.md)

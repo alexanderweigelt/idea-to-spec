@@ -1,8 +1,9 @@
 # FR-SPEC-04 – Einheitliches Dokumentgerüst
-Owner: REQUIREMENTS.md · Group: SPEC · Status: confirmed
+Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Jedes Dokument muss dem Gerüst folgen, das sein Prompt vorgibt (Zuständigkeit oben, Inhalt nach Themengruppen, Katalog mit ID, Gruppe, Titel und Status draft/confirmed sowie offene Fragen am Ende, Verweise als Link, dessen sichtbarer Text nur die ID ist, auch jede Nennung einer ID im Fließtext, in Störfällen und in Themenzeilen), ausgenommen AGENTS.md.
+Jedes Fachdokument muss oben seine Zuständigkeit nennen, dann den Inhalt nach Themengruppen (entfällt, wo er nur den Katalog wiederholt), den Katalog und die offenen Fragen, und jede genannte ID muss ein Link sein, dessen sichtbarer Text nur die ID ist; ausgenommen ist AGENTS.md.
 ## Rationale
+Eigene Gerüste der Formate aus [FR-SPEC-07](FR-SPEC-07.md) gehen vor. Eine offene Frage ist ein Eintrag mit leerer Checkbox, ID und Empfehlung, eine Annahme trägt davor „assumption:“.
 source: user
 ## Acceptance criteria
 ### AC-SPEC-07
@@ -30,6 +31,6 @@ When man sie prüft
 Then ist sie eine Gebrauchsanweisung ohne Katalog, und Offenes steht als OQ im Fachdokument.
 ```
 ## Failure cases in real use
-- ID im Fließtext, im Störfall oder in einer Themenzeile ohne Link (Prompt-Tests 14.11.2026) → [AC-SPEC-09](#ac-spec-09)
+- Katalog weicht von den Dateien ab → [AC-SPEC-22](FR-SPEC-09.md#ac-spec-22)
 ## References
-[FR-SPEC-05](FR-SPEC-05.md)
+[FR-SPEC-05](FR-SPEC-05.md), [FR-SPEC-09](FR-SPEC-09.md)

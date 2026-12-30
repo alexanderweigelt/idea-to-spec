@@ -1,17 +1,17 @@
-# FR-FLOW-03 – Dokumentbezüge je Prompt
-Owner: REQUIREMENTS.md · Group: FLOW · Status: confirmed
+# FR-FLOW-03 – Dokumentbezüge je Skill
+Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Jeder Prompt muss nennen, welche Dokumente er zwingend braucht, welche er nutzt, falls vorhanden, und welches er erzeugt.
+Jeder Skill muss nennen, welche Dokumente er zwingend braucht, welche er nutzt, falls vorhanden, und welche er erzeugt.
 ## Rationale
 source: user
 ## Acceptance criteria
 ### AC-FLOW-05
 ```gherkin
-Given ein beliebiger Prompt
+Given ein beliebiger Skill
 When man ihn liest
-Then nennt er die zwingend benötigten Dokumente, die genutzten, falls vorhanden, und das erzeugte Dokument.
+Then nennt er die zwingend benötigten Dokumente, die genutzten, falls vorhanden, und die erzeugten.
 ```
 ## Failure cases in real use
-- Benötigtes Dokument fehlt → [FR-USE-01](FR-USE-01.md)
+- benötigtes Dokument fehlt → [FR-USE-01](FR-USE-01.md)
 ## References
 [FR-USE-01](FR-USE-01.md)

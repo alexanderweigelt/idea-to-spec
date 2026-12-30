@@ -1,23 +1,24 @@
-# FR-FLOW-01 – Empfohlene Abfolge, Anforderungen zuerst
-Owner: REQUIREMENTS.md · Group: FLOW · Status: confirmed
+# FR-FLOW-01 – Reihenfolge der Fächer
+Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Die Prompt-Library muss eine empfohlene Abfolge der Prompts nennen, in der nur festgelegt ist, dass zuerst die Anforderungen geklärt werden.
+Die Skills müssen in dieser Reihenfolge arbeiten: Anforderungen, Recht (nur bei personenbezogenen Daten, fremden Inhalten oder Diensten Dritter), Design (nur mit Benutzeroberfläche), Architektur, Sicherheit, gemeinsame Prüfung, Arbeitspakete, Agentenregeln.
 ## Rationale
+Jedes Fach baut auf den Dateien der vorherigen auf. Sicherheit kommt zuletzt, weil sie alles Bisherige prüft. Eine Übersichtsseite im README erklärt den Ablauf.
 source: user
 ## Acceptance criteria
 ### AC-FLOW-01
 ```gherkin
-Given die Library
-When man ihren Leitfaden liest
-Then nennt er eine empfohlene Reihenfolge aller Prompts.
+Given das README
+When man es liest
+Then nennt es auf einer Seite die Reihenfolge und je Skill, wofür er da ist.
 ```
-### AC-FLOW-02
+### AC-FLOW-10
 ```gherkin
-Given die empfohlene Reihenfolge
-When man prüft, was davon verbindlich ist
-Then ist nur „zuerst die Anforderungen klären“ als fest bezeichnet und alles andere als Empfehlung.
+Given ein Fach, dessen Bedingung nicht zutrifft
+When der nächste Skill startet
+Then wird es ohne Nachteil ausgelassen und der Grund genannt.
 ```
 ## Failure cases in real use
 - Schritt übersprungen → [FR-USE-01](FR-USE-01.md)
 ## References
-[FR-USE-01](FR-USE-01.md)
+[FR-FLOW-06](FR-FLOW-06.md), [FR-USE-01](FR-USE-01.md)

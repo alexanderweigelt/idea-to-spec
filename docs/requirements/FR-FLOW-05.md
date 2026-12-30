@@ -1,14 +1,14 @@
-# FR-FLOW-05 – Höchstens 8 Prompts im Kernablauf
-Owner: REQUIREMENTS.md · Group: FLOW · Status: confirmed
+# FR-FLOW-05 – Höchstens 8 Skills im Kernablauf
+Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Der Kernablauf der Prompt-Library muss aus höchstens 8 Prompts bestehen.
+Der Kernablauf muss aus höchstens 8 Skills bestehen.
 ## Rationale
 source: user
 ## Acceptance criteria
 ### AC-FLOW-09
 ```gherkin
-Given die empfohlene Abfolge
-When man die Prompts des Kernablaufs zählt
+Given der Ablauf nach FR-FLOW-01
+When man seine Skills zählt
 Then sind es höchstens 8.
 ```
 ## Failure cases in real use

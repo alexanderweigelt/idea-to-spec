@@ -1,16 +1,16 @@
 # FR-DIALOG-06 – Alarme sofort, Machbarkeitsprobe zuerst
-Owner: REQUIREMENTS.md · Group: DIALOG · Status: confirmed
+Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Wenn ein Befund Machbarkeit oder Umfang gefährdet, muss der Prompt ihn dem Menschen sofort vorlegen, und was nur ein Versuch klären kann, muss als erstes Arbeitspaket eine Machbarkeitsprobe werden, deren Prüffälle die beim Menschen erfragten Einsatzbedingungen sind.
+Wenn ein Befund Machbarkeit oder Umfang gefährdet, muss die KI ihn dem Menschen sofort vorlegen, und was nur ein Versuch klären kann, muss als erstes Arbeitspaket eine Machbarkeitsprobe werden, deren Prüffälle die beim Menschen erfragten Einsatzbedingungen sind.
 ## Rationale
-[OQ-DIALOG-09](../../REQUIREMENTS.md#oq-dialog-09)
+Nur der Mensch kennt den echten Einsatz; in Testläufen legte ein Modell die Bedingungen selbst fest.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-17
 ```gherkin
 Given ein Befund, der Machbarkeit oder Umfang gefährdet
 When er auftritt
-Then legt der Prompt ihn sofort vor, nicht erst am Ende der Runde.
+Then legt die KI ihn sofort vor, nicht erst am Ende der Runde.
 ```
 ### AC-DIALOG-18
 ```gherkin
@@ -28,4 +28,4 @@ Then hat sie den Menschen nach diesen Bedingungen gefragt, soweit er sie nicht s
 - schwierige Kernfunktion → [AC-DIALOG-18](#ac-dialog-18)
 - Einsatzbedingungen von der KI selbst festgelegt → [AC-DIALOG-27](#ac-dialog-27)
 ## References
-[OQ-DIALOG-09](../../REQUIREMENTS.md#oq-dialog-09), [OQ-DIALOG-02](../../REQUIREMENTS.md#oq-dialog-02), [OQ-SCOPE-06](../../REQUIREMENTS.md#oq-scope-06)
+[FR-DIALOG-04](FR-DIALOG-04.md), [FR-WP-04](FR-WP-04.md)

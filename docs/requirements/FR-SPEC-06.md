@@ -1,8 +1,9 @@
 # FR-SPEC-06 – Eine Datei je Anforderung, höchstens ca. 40 Zeilen
-Owner: REQUIREMENTS.md · Group: SPEC · Status: confirmed
+Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Jede Anforderung muss in einer eigenen Datei von höchstens einer Bildschirmseite (ca. 40 Zeilen) stehen, sonst muss sie geteilt werden.
+Jede Anforderung und jede Architekturentscheidung muss in einer eigenen Datei von höchstens einer Bildschirmseite (ca. 40 Zeilen) stehen, sonst muss sie geteilt werden.
 ## Rationale
+Anforderungen liegen in docs/requirements/, Entscheidungen in docs/decisions/, die Vorlage in docs/REQUIREMENT_TEMPLATE.md.
 source: user
 ## Acceptance criteria
 ### AC-SPEC-12
@@ -18,6 +19,6 @@ When man ihre Zeilen zählt
 Then sind es höchstens ca. 40.
 ```
 ## Failure cases in real use
-- kein Dateizugriff → [OQ-USE-01](../../REQUIREMENTS.md#oq-use-01)
+- keine benannt
 ## References
-[OQ-USE-01](../../REQUIREMENTS.md#oq-use-01)
+[FR-SPEC-09](FR-SPEC-09.md)

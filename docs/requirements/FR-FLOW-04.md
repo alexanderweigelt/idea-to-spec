@@ -1,29 +1,30 @@
-# FR-FLOW-04 – Ein Kopierblock, vorbelegt, anpassbare Stellen markiert
-Owner: REQUIREMENTS.md · Group: FLOW · Status: confirmed
+# FR-FLOW-04 – Ohne Anpassung nutzbar, mit Standards vorbelegt
+Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Jeder Prompt muss sich als ein Block unverändert kopieren und nutzen lassen, mit anerkannten Standards vorbelegt sein und seine anpassbaren Stellen klar markieren.
+Jeder Skill muss sich unverändert nutzen lassen und mit anerkannten Standards vorbelegt sein, von denen das Projekt mit Begründung abweichen darf.
 ## Rationale
+Vorbelegt sind außer den Formaten aus [FR-SPEC-07](FR-SPEC-07.md): WCAG 2.2 AA (nur mit Benutzeroberfläche), OWASP ASVS 5.0 Stufe 2 und STRIDE, DSGVO bei Personenbezug in der EU und Lizenzprüfung.
 source: user
 ## Acceptance criteria
 ### AC-FLOW-06
 ```gherkin
-Given ein beliebiger Prompt
-When man seinen Block unverändert in einen KI-Chat kopiert
-Then lässt sich der Schritt ohne Bearbeitung des Blocks durchführen.
+Given ein installierter Skill und ein Satz zur Idee
+When man ihn startet
+Then lässt sich der Schritt ohne Änderung am Skill durchführen.
 ```
 ### AC-FLOW-07
 ```gherkin
-Given ein beliebiger Prompt
+Given ein beliebiger Skill
 When man seine Vorgaben prüft
 Then ist jede mit einem anerkannten Standard vorbelegt.
 ```
-### AC-FLOW-08
+### AC-FLOW-11
 ```gherkin
-Given ein beliebiger Prompt
-When man die anpassbaren Stellen sucht
-Then sind sie klar markiert.
+Given eine Abweichung von einem Standard oder sein Wegfall
+When man das zuständige Fachdokument liest
+Then steht die Begründung dort.
 ```
 ## Failure cases in real use
 - keine benannt
 ## References
-[OQ-FLOW-01](../../REQUIREMENTS.md#oq-flow-01), [OQ-FLOW-02](../../REQUIREMENTS.md#oq-flow-02)
+[FR-SPEC-07](FR-SPEC-07.md)

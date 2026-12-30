@@ -1,13 +1,13 @@
 # FR-SPEC-05 – Jede Aussage hat eine ID
-Owner: REQUIREMENTS.md · Group: SPEC · Status: confirmed
+Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Jede Aussage muss zu einer Anforderung, Entscheidung oder offenen Frage gehören, ausgenommen der Wegweiser-Abschnitt im README.md und AGENTS.md.
+Jede Aussage muss zu einer Anforderung, Entscheidung oder offenen Frage gehören, ausgenommen README.md und AGENTS.md.
 ## Rationale
 source: user
 ## Acceptance criteria
 ### AC-SPEC-11
 ```gherkin
-Given ein Dokument außer dem Wegweiser-Abschnitt im README.md und AGENTS.md
+Given ein Fachdokument
 When man jede Aussage prüft
 Then gehört sie zu einer Anforderung, Entscheidung oder offenen Frage.
 ```

@@ -1,5 +1,5 @@
 # FR-DIALOG-08 – Kompakter Stand ohne Dateizugriff
-Owner: REQUIREMENTS.md · Group: DIALOG · Status: confirmed
+Owner: REQUIREMENTS.md · Group: DIALOG · Status: withdrawn (entfällt mit lib/)
 ## Statement
 Wenn die KI keinen Dateizugriff hat, muss sie nach jedem abgeschlossenen Thema einen kompakten Stand ausgeben (Entscheidungen, Annahmen, Rest der Liste).
 ## Rationale

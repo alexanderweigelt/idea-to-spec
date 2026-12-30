@@ -1,101 +1,61 @@
-# Anforderungen
+# Requirements
 
-Einziger Maßstab für dieses Projekt. Gilt für die Skills, die lib/ ablösen. lib/ bleibt mit seinen Tests und den alten Anforderungsdateien in docs/requirements/ als alter Stand liegen und wird nicht mehr daran gemessen.
+Dieses Dokument ist zuständig für die Anforderungen an die Skills von „Idea to Spec“ und ihr einziger Maßstab. Die abgelösten Prompts in lib/ werden nicht mehr daran gemessen; sie entfallen samt ihren Tests, sobald die Skills da sind.
 
-## Ziel
+Zum Einstieg: [FR-SCOPE-01](docs/requirements/FR-SCOPE-01.md) (Zweck), [FR-SCOPE-02](docs/requirements/FR-SCOPE-02.md) (Abgrenzung), [FR-FLOW-01](docs/requirements/FR-FLOW-01.md) (Ablauf).
 
-Jemand mit einer groben Idee für ein Webprojekt kommt mit einem KI-Agenten zu einer prüfbaren Spezifikation und zu Arbeitspaketen, die sich ohne Rückfragen umsetzen lassen. Die Spezifikation ist dabei eine kurze Arbeitsgrundlage, die sich täglich ändern darf, und kein Protokoll.
+## Catalog
 
-- Nutzer: Entwickler und Produktverantwortliche, die mit einem Agenten mit Dateizugriff arbeiten.
-- Anlass der Neufassung: Im ersten echten Projekt entstanden fast 120 Pakete für rund 4.100 Zeilen Code, 77 % der Änderungen betrafen nur Dokumente.
-- Nicht enthalten: Anleitung zum Bauen, Testen und Abnehmen (das regelt jedes Projekt selbst), Projekte außerhalb des Webs, Rechtsberatung, Nutzung in einem Chat ohne Dateizugriff.
+| ID | Group | Title | Status |
+|---|---|---|---|
+| [FR-SCOPE-01](docs/requirements/FR-SCOPE-01.md) | SCOPE | Zweck | draft |
+| [FR-SCOPE-02](docs/requirements/FR-SCOPE-02.md) | SCOPE | Abgrenzung | draft |
+| [FR-FLOW-01](docs/requirements/FR-FLOW-01.md) | FLOW | Reihenfolge der Fächer | draft |
+| [FR-FLOW-02](docs/requirements/FR-FLOW-02.md) | FLOW | Einheitlicher Aufbau je Skill | draft |
+| [FR-FLOW-03](docs/requirements/FR-FLOW-03.md) | FLOW | Dokumentbezüge je Skill | draft |
+| [FR-FLOW-04](docs/requirements/FR-FLOW-04.md) | FLOW | Ohne Anpassung nutzbar, mit Standards vorbelegt | draft |
+| [FR-FLOW-05](docs/requirements/FR-FLOW-05.md) | FLOW | Höchstens 8 Skills im Kernablauf | draft |
+| [FR-FLOW-06](docs/requirements/FR-FLOW-06.md) | FLOW | Eigener Skill je Fach | draft |
+| [FR-FLOW-07](docs/requirements/FR-FLOW-07.md) | FLOW | Welche Sprache gilt wo | draft |
+| [FR-DIALOG-01](docs/requirements/FR-DIALOG-01.md) | DIALOG | Gesprächsführung ohne Erfinden, Start mit einem Satz | draft |
+| [FR-DIALOG-02](docs/requirements/FR-DIALOG-02.md) | DIALOG | Nur Wichtiges fragen, Rest als Annahme | draft |
+| [FR-DIALOG-03](docs/requirements/FR-DIALOG-03.md) | DIALOG | Form der Fragen | confirmed |
+| [FR-DIALOG-04](docs/requirements/FR-DIALOG-04.md) | DIALOG | Delegation „entscheide selbst“ | draft |
+| [FR-DIALOG-05](docs/requirements/FR-DIALOG-05.md) | DIALOG | Fachprüfung vor dem Festschreiben | draft |
+| [FR-DIALOG-06](docs/requirements/FR-DIALOG-06.md) | DIALOG | Alarme sofort, Machbarkeitsprobe zuerst | draft |
+| [FR-DIALOG-07](docs/requirements/FR-DIALOG-07.md) | DIALOG | Themenliste je Fragerunde | confirmed |
+| [FR-DIALOG-09](docs/requirements/FR-DIALOG-09.md) | DIALOG | Fachbegriffe erklären | draft |
+| [FR-REQ-01](docs/requirements/FR-REQ-01.md) | REQ | ID und Ja/Nein-Prüfbarkeit | confirmed |
+| [FR-REQ-02](docs/requirements/FR-REQ-02.md) | REQ | Erlaubte ID-Arten, sprechend und stabil | draft |
+| [FR-REQ-03](docs/requirements/FR-REQ-03.md) | REQ | Themen der Anforderungsklärung | draft |
+| [FR-SPEC-01](docs/requirements/FR-SPEC-01.md) | SPEC | Gemeinsame Prüfung vor den Arbeitspaketen | draft |
+| [FR-SPEC-02](docs/requirements/FR-SPEC-02.md) | SPEC | Wann die Spezifikation fertig ist | draft |
+| [FR-SPEC-03](docs/requirements/FR-SPEC-03.md) | SPEC | Änderungen einarbeiten ohne Neuaufbau | draft |
+| [FR-SPEC-04](docs/requirements/FR-SPEC-04.md) | SPEC | Einheitliches Dokumentgerüst | draft |
+| [FR-SPEC-05](docs/requirements/FR-SPEC-05.md) | SPEC | Jede Aussage hat eine ID | draft |
+| [FR-SPEC-06](docs/requirements/FR-SPEC-06.md) | SPEC | Eine Datei je Anforderung, höchstens ca. 40 Zeilen | draft |
+| [FR-SPEC-07](docs/requirements/FR-SPEC-07.md) | SPEC | Feste Formate, die Menschen lesen können | draft |
+| [FR-SPEC-08](docs/requirements/FR-SPEC-08.md) | SPEC | Nur der geltende Stand | draft |
+| [FR-SPEC-09](docs/requirements/FR-SPEC-09.md) | SPEC | Prüfskript ohne KI | draft |
+| [FR-WP-01](docs/requirements/FR-WP-01.md) | WP | Verweise und Abdeckung | confirmed |
+| [FR-WP-02](docs/requirements/FR-WP-02.md) | WP | Inhalt eines Arbeitspakets | draft |
+| [FR-WP-03](docs/requirements/FR-WP-03.md) | WP | Ein Paket ist eine Funktion zum Ausprobieren | draft |
+| [FR-WP-04](docs/requirements/FR-WP-04.md) | WP | Größtes Risiko zuerst | draft |
+| [FR-WP-05](docs/requirements/FR-WP-05.md) | WP | Offene Fragen werden Klärungspakete | draft |
+| [FR-RULES-01](docs/requirements/FR-RULES-01.md) | RULES | Eigener Skill für Agentenregeln | draft |
+| [FR-RULES-02](docs/requirements/FR-RULES-02.md) | RULES | Agentenregeln bleiben klein | draft |
+| [FR-RULES-03](docs/requirements/FR-RULES-03.md) | RULES | Agentenregeln begrenzen die Tests | draft |
+| [FR-USE-01](docs/requirements/FR-USE-01.md) | USE | Übersprungener Schritt wird erkannt | draft |
+| [FR-USE-02](docs/requirements/FR-USE-02.md) | USE | Skills nach offenem Standard | draft |
+| [FR-USE-03](docs/requirements/FR-USE-03.md) | USE | Struktur im Zielprojekt anlegen und pflegen | draft |
+| [FR-USE-04](docs/requirements/FR-USE-04.md) | USE | Nur nötige Regeln | draft |
+| [FR-USE-05](docs/requirements/FR-USE-05.md) | USE | An einem echten Projekt bewährt | draft |
 
-## Lesart
+## Open questions
 
-Jede Anforderung hat Prüfsätze, die man mit Ja oder Nein beantwortet. „Quelle“ nennt nur eine Rolle: user (vom Menschen entschieden) oder delegated (Vorschlag des Agenten, gilt mit der Freigabe). Eine geänderte Anforderung wird überschrieben, eine beantwortete Frage verschwindet. Die Geschichte steht in Git. Eine vergebene ID wird nicht neu vergeben.
-
-## Form der Lieferung
-
-### FR-FORM-01 – Nur Skills
-Das Projekt liefert Skills nach dem offenen SKILL.md-Standard, keine Kopierprompts.
-- Prüfung: Ein Agent, der SKILL.md unterstützt, kann jeden Skill ohne Anpassung nutzen.
-- Quelle: user
-
-### FR-FORM-02 – Nur Regeln, die nötig sind
-Eine Anweisung steht nur da, wenn ein Agent es ohne sie nachweislich falsch macht. Was ein Skript prüfen kann, prüft ein Skript.
-- Prüfung: Zu jeder Anweisung lässt sich der Schaden nennen, den sie verhindert.
-- Quelle: user
-
-### FR-FORM-03 – Am echten Projekt bewährt
-Ein Skill gilt erst als fertig, wenn ein frischer Agent ohne Vorwissen damit an einem echten Projekt gearbeitet hat.
-- Prüfung: Es gibt einen solchen Lauf, und jemand anderes als der Autor hat ihn beurteilt.
-- Quelle: delegated
-
-## Struktur im Zielprojekt
-
-### FR-STRUCT-01 – Ein Skill legt die Struktur an und pflegt sie
-Er erzeugt eine kurze AGENTS.md im Hauptordner, je eine in den Ordnern für Anforderungen, Entscheidungen und Pakete, Vorlagen und ein Prüfskript. Vorhandenes bleibt erhalten.
-- Prüfung: Ein neuer Agent findet allein über die AGENTS.md, was er für seine Aufgabe lesen muss.
-- Quelle: user
-
-### FR-STRUCT-02 – Nur der geltende Stand, an einer Stelle
-Jede Aussage steht genau einmal. Testläufe, Belege, Review-Verlauf und Übergabenotizen kommen nicht in die Dateien, sondern in den Pull Request.
-- Prüfung: Die Dateien enthalten keine beantworteten Fragen, abgelösten Aussagen, Protokolle oder Commit-Hashes.
-- Prüfung: Welcher Commit zu einem Paket gehört, findet man über die Paket-ID in der Commit-Nachricht.
-- Quelle: user (Größe und Weg über die Commit-Nachricht: delegated)
-
-### FR-STRUCT-03 – Prüfskript ohne KI
-Das Skript prüft in Sekunden Form, Größengrenzen, Abdeckung, Abhängigkeiten und Personennamen. Es berechnet, welche Pakete bereit oder blockiert sind.
-- Prüfung: Niemand trägt „blockiert“ oder „abgedeckt“ von Hand ein. Der Status steht nur in der Paketdatei.
-- Quelle: user (Größengrenzen: delegated)
-
-### FR-STRUCT-04 – Keine Personennamen
-Wer entschieden hat, steht nur als Rolle da.
-- Prüfung: Keine erzeugte Datei nennt einen Namen als Entscheider.
-- Quelle: user
-
-## Klären
-
-### FR-CLARIFY-01 – Beraten statt abfragen
-Der Agent erfindet nichts und fragt nur, was Umfang, Kosten, Machbarkeit oder Richtung ändert: ein Thema nach dem anderen, einfach erklärt, mit Auswahl und Empfehlung. Den Rest legt er gesammelt als Annahmen vor. „Entscheide selbst“ ist erlaubt.
-- Prüfung: Ein einziger Satz zur Idee genügt als Start.
-- Prüfung: Keine Frage, deren Antwort schon in den Dateien steht.
-- Quelle: user
-
-### FR-CLARIFY-02 – Gefahren sofort nennen
-Was die Idee kippen kann, spricht der Agent ungefragt und vor der Festlegung an: Plattform, Recht und Datenschutz, Sicherheit, Kosten, Betrieb, Nutzung unter schlechten Bedingungen.
-- Prüfung: Widersprüche wie „reine Web-App“ und „im App Store“ kommen zur Sprache, bevor sie Anforderung werden.
-- Quelle: user
-
-### FR-CLARIFY-03 – Umfang passend zum Projekt
-Anforderungen sind kurz, mit Ja oder Nein prüfbar und beschreiben, was sich nicht von selbst versteht.
-- Prüfung: Ein Mensch kann alle Anforderungen eines kleinen Projekts in einem Zug lesen.
-- Quelle: delegated
-
-### FR-CLARIFY-04 – Ändern ist der Normalfall
-Eine Änderung wird im selben Zug in allen betroffenen Dateien eingearbeitet, samt Folgen für die Sicherheit.
-- Prüfung: Eine Änderung erzeugt keine Folgefragen in anderen Dokumenten und öffnet kein fertiges Paket.
-- Quelle: user (kein Wiederöffnen: delegated)
-
-## Planen
-
-### FR-PLAN-01 – Ein Paket ist eine Funktion zum Ausprobieren
-Es umfasst alles, was die Funktion braucht, samt Tests, und wird in einem Auftrag gebaut und geprüft. Die Zahl der Kriterien, Dateien oder Systemteile ist kein Grund zum Teilen.
-- Prüfung: Der Titel jedes Umsetzungspakets nennt etwas, das ein Mensch danach ausprobieren kann.
-- Prüfung: Jede Anforderung steckt in einem Paket.
-- Quelle: user (genaue Regel: delegated)
-
-### FR-PLAN-02 – Größtes Risiko zuerst
-Was die ganze Lösung kippen kann, wird im ersten Paket unter echten Bedingungen geprüft.
-- Prüfung: Vor dieser Prüfung baut kein anderes Paket darauf auf.
-- Quelle: delegated
-
-### FR-PLAN-03 – Offene Fragen werden Klärungspakete
-Beim Planen verlassen offene Fragen die Fachdateien. Ein Klärungspaket kann andere Pakete blockieren. Hängt von der Antwort ab, welche Pakete es gibt, gehört das Anlegen dieser Pakete zu seinem Ergebnis. Kleinkram entscheidet der Agent im laufenden Paket.
-- Prüfung: Nach dem Planen steht keine offene Frage mehr in den Fachdateien.
-- Quelle: user
-
-## Offene Fragen
-
-- OQ-02 – Bekommen Design, Architektur, Sicherheit und Recht eigene Skills? Empfehlung: nein, vorerst Teil des Klärens. Die bisherigen Maßstäbe (WCAG 2.2 AA, OWASP ASVS Stufe 2, DSGVO) bleiben als Vorgabe.
-- OQ-03 – Wann entfallen lib/, seine Tests und docs/requirements/? Empfehlung: sobald FR-FORM-03 für die Skills erfüllt ist, in einem Zug.
+- [ ] <a id="oq-dialog-04"></a>**OQ-DIALOG-04** – Wie behält man den Überblick über alles Offene und macht in einem neuen Gespräch weiter?
+  - recommendation: Keine eigene Datei; Offenes steht als OQ im Fachdokument, und das Prüfskript listet es auf.
+- [ ] <a id="oq-rules-01"></a>**OQ-RULES-01** – assumption: Genügen 4 KB je AGENTS.md und 12 KB für alle zusammen als Startwerte?
+  - recommendation: Ja, und nach dem ersten echten Projekt anpassen.
+- [ ] <a id="oq-rules-02"></a>**OQ-RULES-02** – Soll AGENTS.md weiterhin eigene Sicherheitsregeln je Technik enthalten?
+  - recommendation: Nein, nur ein Verweis auf SECURITY.md; so steht jede Regel an einer Stelle.

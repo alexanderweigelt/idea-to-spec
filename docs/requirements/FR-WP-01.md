@@ -20,4 +20,4 @@ Then steckt jede Anforderung in mindestens einem Arbeitspaket.
 ## Failure cases in real use
 - keine benannt
 ## References
-[OQ-WP-01](../../REQUIREMENTS.md#oq-wp-01), [OQ-WP-02](../../REQUIREMENTS.md#oq-wp-02)
+[FR-SPEC-09](FR-SPEC-09.md)

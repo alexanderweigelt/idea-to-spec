@@ -1,35 +1,30 @@
-# FR-WP-03 – Teilungsregeln
-Owner: REQUIREMENTS.md · Group: WP · Status: confirmed
+# FR-WP-03 – Ein Paket ist eine Funktion zum Ausprobieren
+Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Wenn ein Arbeitspaket den Aufwand „groß“ hat, sein Ziel ein „und“ braucht, es mehr als 5 Abnahmekriterien hat oder mehr als einen Systemteil berührt, muss es geteilt werden, wobei 5 und 1 Startwerte sind.
+Jedes Umsetzungspaket muss genau eine Funktion umfassen, die ein Mensch danach ausprobieren kann, mit allem, was sie braucht, einschließlich ihrer Tests.
 ## Rationale
-source: user
+Ersetzt die Teilung ab 5 Kriterien, 1 Systemteil, Aufwand „groß“ oder einem „und“ im Ziel; sie erzeugte Pakete von rund 35 Zeilen Code.
+source: delegated
 ## Acceptance criteria
-### AC-WP-05
+### AC-WP-10
 ```gherkin
-Given ein Arbeitspaket mit Aufwand „groß“
+Given ein beliebiges Umsetzungspaket
+When man sein Ziel liest
+Then nennt es etwas, das ein Mensch danach ausprobieren kann.
+```
+### AC-WP-11
+```gherkin
+Given zwei Pakete, die sich nur zusammen ausprobieren lassen
+When die Pakete fertig geschnitten sind
+Then sind sie zu einem zusammengelegt.
+```
+### AC-WP-12
+```gherkin
+Given ein Paket mit zwei Funktionen, die einzeln nützlich sind
 When die Pakete fertig geschnitten sind
 Then ist es geteilt.
-```
-### AC-WP-06
-```gherkin
-Given ein Arbeitspaket, dessen Ziel ein „und“ braucht
-When die Pakete fertig geschnitten sind
-Then ist es geteilt.
-```
-### AC-WP-07
-```gherkin
-Given ein Arbeitspaket mit mehr Abnahmekriterien oder Systemteilen als die Startwerte 5 und 1
-When die Pakete fertig geschnitten sind
-Then ist es geteilt.
-```
-### AC-WP-08
-```gherkin
-Given geänderte Teilungswerte
-When die Pakete geschnitten werden
-Then gelten die geänderten Werte statt 5 und 1.
 ```
 ## Failure cases in real use
-- keine benannt
+- Paket nur für eine Schicht, Einstellung oder Messung → [AC-WP-11](#ac-wp-11)
 ## References
-[FR-WP-02](FR-WP-02.md), [OQ-WP-02](../../REQUIREMENTS.md#oq-wp-02)
+[FR-WP-02](FR-WP-02.md)
