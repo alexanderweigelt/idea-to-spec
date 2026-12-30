@@ -22,7 +22,7 @@ Then setzt sie eine markierte Annahme statt einer Frage.
 ```gherkin
 Given mehrere Annahmen
 When die KI sie vorlegt
-Then kann der Mensch sie gesammelt bestätigen.
+Then nennt sie die mit spürbaren Folgen einzeln, die übrigen nur mit Anzahl und Fundort, und der Mensch kann alle gesammelt bestätigen.
 ```
 ### AC-DIALOG-06
 ```gherkin

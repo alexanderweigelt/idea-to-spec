@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
 Wenn sich nach der Freigabe etwas ändert, muss nur das Betroffene geändert, erneut geprüft und freigegeben werden.
 ## Rationale
-Ändern ist der Normalfall. Früher machte jede Änderung die ganze Freigabe ungültig und öffnete fertige Pakete.
+Ändern ist der Normalfall. Ein Auftrag zur Änderung gilt als Freigabe genau dieser Änderung (delegated). Früher machte jede Änderung die ganze Freigabe ungültig und öffnete fertige Pakete.
 source: user
 ## Acceptance criteria
 ### AC-SPEC-06
@@ -16,13 +16,19 @@ Then bleiben die davon nicht betroffenen Dokumente unverändert und freigegeben.
 ```gherkin
 Given eine geänderte Anforderung
 When man ihren Status liest
-Then steht sie bis zur erneuten Freigabe auf „draft“.
+Then steht sie auf „draft“, bis der Mensch die Änderung freigegeben oder selbst verlangt hat.
 ```
 ### AC-SPEC-17
 ```gherkin
 Given ein fertiges Paket, dessen Anforderung sich ändert
 When neue Arbeit nötig ist
 Then entsteht ein neues Paket, und das fertige bleibt fertig.
+```
+### AC-SPEC-27
+```gherkin
+Given eine vom Menschen verlangte Änderung mit Folgen für Umfang, Kosten, Machbarkeit oder Richtung, die er nicht genannt hat
+When die KI sie einarbeitet
+Then legt sie diese Folgen vor und behandelt sie nicht als freigegeben.
 ```
 ## Failure cases in real use
 - keine benannt
