@@ -23,7 +23,7 @@ Run `node scripts/spec-check.mjs`. If there are no packages, name `spec-packages
 
 ## Tidy up existing files
 
-List what to merge, replace or delete, with the reason in a few words, and change it after the human agrees. If the project is delegated, change it and report. At the size limit, replace a rule instead of adding one.
+List what to merge, replace or delete, with the reason in a few words, and change it after the human agrees. If the project is delegated, change it and report. At a limit, replace a rule instead of adding one or shorten the documents. Never raise a limit or suggest it.
 
 ## End
 

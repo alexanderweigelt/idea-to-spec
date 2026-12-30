@@ -1,7 +1,7 @@
 # FR-FLOW-08 – Planen in Etappen
 Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Die Skills müssen immer nur die nächste Etappe planen, das ist der kleinste Teil, den jemand sinnvoll nutzen kann, und dürfen die folgende erst beginnen, wenn die Funktionen der laufenden gebaut und ausprobiert sind.
+Die Skills müssen immer nur die nächste Etappe planen, das ist der kleinste Teil, den jemand sinnvoll nutzen kann, und dürfen die folgende erst beginnen, wenn alle Pakete der laufenden abgeschlossen sind, auch die Prüfungen durch Menschen.
 ## Rationale
 Wer alles vorab plante, kam nie zum Bauen. Eine Etappe hat höchstens 5 Umsetzungspakete (Startwert). Braucht sie mehr, ist sie zu groß, und ein Teil wandert in eine spätere. Eine Etappe ist keine Bündelung von Paketen: Diese werden weiter einzeln nacheinander gelöst und abgenommen.
 source: delegated
@@ -20,11 +20,11 @@ Then beschreibt es nur, was diese Etappe braucht.
 ```
 ### AC-FLOW-18
 ```gherkin
-Given eine Etappe mit offenen Umsetzungspaketen
+Given eine Etappe mit offenen Paketen
 When jemand die nächste planen will
 Then nennt der Skill die offenen Pakete und beginnt sie nicht.
 ```
 ## Failure cases in real use
 - Entscheidung würde eine spätere Etappe verbauen → [FR-DIALOG-05](FR-DIALOG-05.md)
 ## References
-[FR-SPEC-10](FR-SPEC-10.md), [FR-WP-03](FR-WP-03.md), [FR-WP-04](FR-WP-04.md)
+[FR-SPEC-10](FR-SPEC-10.md), [FR-WP-03](FR-WP-03.md), [FR-WP-04](FR-WP-04.md), [FR-WP-06](FR-WP-06.md)

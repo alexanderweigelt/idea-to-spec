@@ -18,6 +18,12 @@ Given ein mechanisch erkennbarer Verstoß gegen Format, ID-Regeln, Links, Größ
 When das Skript läuft
 Then meldet es Datei und Verstoß und endet mit einem Fehler.
 ```
+### AC-SPEC-32
+```gherkin
+Given ein gemeldeter Fehler
+When das Skript den Stand der Etappe ausgibt
+Then nennt es sie nicht frei zum Bauen.
+```
 ## Failure cases in real use
 - Regel lässt sich nicht mechanisch prüfen → [FR-SPEC-01](FR-SPEC-01.md)
 ## References

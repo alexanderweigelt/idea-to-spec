@@ -35,6 +35,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [FR-WP-02](docs/requirements/FR-WP-02.md) | WP | Inhalt eines Arbeitspakets und Abdeckung | draft |
 | [FR-WP-03](docs/requirements/FR-WP-03.md) | WP | Ein Paket ist eine Funktion zum Ausprobieren | draft |
 | [FR-WP-04](docs/requirements/FR-WP-04.md) | WP | Riskantes sofort erproben | draft |
+| [FR-WP-06](docs/requirements/FR-WP-06.md) | WP | Prüfungen, die nur ein Mensch kann, sperren das Bauen nicht | draft |
 | [FR-RULES-01](docs/requirements/FR-RULES-01.md) | RULES | Eigener Skill für Agentenregeln | draft |
 | [FR-RULES-02](docs/requirements/FR-RULES-02.md) | RULES | Agentenregeln bleiben klein | draft |
 | [FR-RULES-03](docs/requirements/FR-RULES-03.md) | RULES | Agentenregeln begrenzen Tests und Review-Runden | draft |

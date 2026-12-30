@@ -40,9 +40,9 @@ Then steht dort, ob er gelungen oder gescheitert ist, und bei „gescheitert“ 
 ```gherkin
 Given geklärte Anforderungen einer Etappe
 When der Anforderungs-Skill endet
-Then steht in REQUIREMENTS.md das größte Risiko mit einem schwierigen Fall aus dem Alltag oder der Grund, warum es keines gibt.
+Then steht in REQUIREMENTS.md das größte Risiko mit einem schwierigen Fall aus dem Alltag und ein Beleg, dass die Gegenmaßnahme in diesem Fall funktioniert, sonst der Versuch oder die Prüfung, die das klärt, oder der Grund, warum es kein Risiko gibt.
 ```
 ## Failure cases in real use
-- keine benannt
+- Problem ist dokumentiert, Gegenmaßnahme aber nie erprobt → [AC-WP-23](#ac-wp-23)
 ## References
 [FR-DIALOG-06](FR-DIALOG-06.md), [FR-FLOW-08](FR-FLOW-08.md)

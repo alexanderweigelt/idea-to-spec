@@ -1,7 +1,7 @@
 # FR-WP-02 – Inhalt eines Arbeitspakets und Abdeckung
 Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Jedes Arbeitspaket muss in einer eigenen kurzen Datei Ziel, Anforderungen, technisch zwingende Vorgänger und Status nennen, und jede Anforderung der Etappe muss in mindestens einem Paket stecken.
+Jedes Arbeitspaket muss in einer eigenen kurzen Datei Ziel, Anforderungen, technisch zwingende Vorgänger, Status und offene Mängel nennen, und jede Anforderung der Etappe muss in mindestens einem Paket stecken.
 ## Rationale
 Früher waren Pakete größer als die Spezifikation. Der Status (open, done, dropped) steht nur hier. Dateien liegen in docs/work-packages/, die erzeugte Übersicht in WORK_PACKAGES.md.
 source: user

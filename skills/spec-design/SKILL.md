@@ -32,4 +32,4 @@ Use the language of the existing documents; headings stay English.
 
 ## End
 
-Run the script and fix its errors by shortening, never by raising limits. Say in a few sentences what it will look like and what is assumed. Next step: `spec-architecture`.
+Run the script and fix its errors by shortening; never raise a limit or suggest it. Say in a few sentences what it will look like and what is assumed. Next step: `spec-architecture`.

@@ -19,6 +19,8 @@ Read all documents of the stage once as a whole. List findings with number and a
 - gaps: a role without rights, a failure without a behaviour, a requirement the architecture cannot serve
 - criteria nobody can answer with yes or no, requirements nobody asked for
 - security: input from outside, access rights, secrets, personal data
+- the biggest risk: does `Evidence:` prove that the countermeasure works in the difficult case, not only that the problem is known?
+- work the human must do that contradicts their wishes
 - every open question
 
 After a change, look only at what it affects.
@@ -27,6 +29,7 @@ After a change, look only at what it affects.
 
 - The answer follows from a brief, a standard or an earlier decision: decide yourself, source `delegated`.
 - It changes scope, cost, feasibility or direction: ask the project lead, at most 3 questions, each with 2–4 numbered options and a marked recommendation. Beyond that take the recommendation as `Assumption: …` and name noticeable cost aloud. An answer about a detail never approves more scope; have an extension confirmed as such. Risks to feasibility or scope are always shown.
+- Only a human can check it (real device, account, legal question): decide by the recommendation now and make the check an acceptance criterion; `spec-packages` collects these. If the answer can overturn the solution, it is a trial.
 - Only a trial can answer it: create a package from `docs/WORK_PACKAGE_TEMPLATE.md`, `kind: clarify`, or `kind: trial` if the answer can overturn the solution. An implementing agent carries it out. For a trial, stop until its result is in.
 - The project lead accepts a weakness: write `Accepted: <finding and reason>` into the requirement.
 
@@ -40,4 +43,4 @@ Fix each finding here, in all documents that mention its ID or subject; do not s
 
 ## End
 
-Run the script until it says `Free to build`. Report the number of findings you resolved yourself with their IDs. Next step: `spec-packages`.
+Run the script until it says `Free to build`. Too many words: shorten or move scope to `Later`. Never raise a limit or suggest it, not even when told to decide yourself. Report the number of findings you resolved yourself with their IDs. Next step: `spec-packages`.

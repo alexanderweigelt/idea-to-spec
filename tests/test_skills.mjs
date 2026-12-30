@@ -28,12 +28,12 @@ When jemand „Bohrmaschine“ einträgt
 Then steht sie in der Liste.
 \`\`\`
 ${more}`;
-const wp = (n, { status = 'open', kind = 'build', stage = 1, needs = '', covers = 'FR-LOAN-01', more = '' } = {}) => `---
+const wp = (n, { status = 'open', kind = 'build', stage = 1, needs = '', covers = 'FR-LOAN-01', human, more = '' } = {}) => `---
 status: ${status}
 kind: ${kind}
 stage: ${stage}
 needs: [${needs}]
-covers: [${covers}]
+covers: [${covers}]${human ? `\nhuman: [${human}]` : ''}
 ---
 # WP-LOAN-0${n} – Jemand trägt etwas ein
 ## Goal
@@ -70,7 +70,7 @@ function check(files = good, { approved = true, edit = {}, prepare } = {}) {
     if (files['docs/decisions/ADR-STACK-01.md']) {
       writeFileSync(join(dir, 'ARCHITECTURE.md'), '# Architecture\n\n## 9. Architecture Decisions\n<!-- spec-check:decisions -->\n<!-- /spec-check:decisions -->\n\n## Open questions\n');
     }
-    if (files[`${R}1.md`]) change('REQUIREMENTS.md', (t) => t.replace('## Biggest risk', '$&\nKeines, Browser-Speicher ist erprobt.'));
+    if (files[`${R}1.md`]) change('REQUIREMENTS.md', (t) => t.replace('## Biggest risk', '$&\nKeines.\nEvidence: Browser-Speicher ist erprobt.'));
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), text);
@@ -130,7 +130,7 @@ test('the filled templates pass the check', () => {
     .replace('{{draft | confirmed}}', 'confirmed').replace(/source: .*/, 'source: user'));
   const decision = fill(t('DECISION_TEMPLATE.md').replace(/status: .*/, 'status: accepted').replace(/decision-makers: .*/, 'decision-makers: user').replace('{{ADR-GROUP-NN}}', 'ADR-STACK-01'));
   const pack = fill(t('WORK_PACKAGE_TEMPLATE.md').replace(/status: .*/, 'status: open').replace(/kind: .*/, 'kind: trial').replace('{{1}}', '1').replace(/needs: .*/, 'needs: []')
-    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
+    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace(/human: .*\n/, '').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
   const { out } = check({ [`${R}1.md`]: requirement, 'docs/decisions/ADR-STACK-01.md': decision, [`${W}1.md`]: pack, 'ARCHITECTURE.md': fill(t('ARCHITECTURE_TEMPLATE.md')),
     'DESIGN.md': fill(t('DESIGN_TEMPLATE.md')), 'SECURITY.md': fill(t('SECURITY_TEMPLATE.md')),
     'docs/requirements/DES-LOAN-01.md': fr(3).replace('FR-LOAN-03', 'DES-LOAN-01').replace('REQUIREMENTS.md', 'DESIGN.md'),
@@ -161,12 +161,61 @@ test('faulty requirements', () => {
   fails(/group AUTH is not explained/, { 'docs/requirements/FR-AUTH-01.md': fr(3).replace('FR-LOAN-03', 'FR-AUTH-01') });
 });
 
+test('checks only a human can do', () => {
+  const human = (o = {}) => wp(4, { kind: 'clarify', human: 'AC-LOAN-01', needs: 'WP-LOAN-01', more: '## Passed when\n- [AC-LOAN-01](../requirements/FR-LOAN-01.md#ac-loan-01) – user: steht nach einer Woche noch da\n', ...o });
+  const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done' }) };
+  const { code, out, packages } = check({ ...done, [`${W}4.md`]: human() });
+  assert.equal(code, 0, out);
+  assert.match(out, /Not checked by a human \(1\)\n {2}AC-LOAN-01/);
+  assert.match(out, /Stage 1 is not finished/);
+  assert.doesNotMatch(out, /Ready/);
+  assert.match(packages, /WP-LOAN-01\.md.*done, not checked by a human: AC-LOAN-01/);
+  assert.match(packages, /WP-LOAN-04\.md.*waits for a human/);
+  const closed = human({ status: 'done', more: `${human().split('---\n').pop().split('sehen.\n')[1]}## Result\nPassed: geprüft.\n` });
+  assert.match(check({ ...done, [`${W}4.md`]: closed }).out, /Stage 1 is finished/);
+  const second = { edit: { 'REQUIREMENTS.md': (t) => t.replace('Current stage: 1', 'Current stage: 2') } };
+  fails(/stage 1 is not finished: WP-LOAN-04/, { ...done, [`${W}4.md`]: human() }, second);
+  fails(/which only a human can finish/, { [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-04' }), [`${W}4.md`]: human() });
+  fails(/more than one package for human checks: WP-LOAN-04, WP-LOAN-05/, { [`${W}4.md`]: human(), [`${W}5.md`]: human().replace('WP-LOAN-04', 'WP-LOAN-05') });
+  fails(/needs a line for AC-LOAN-01/, { [`${W}4.md`]: human({ more: '## Passed when\nAlles gut.\n' }) });
+  fails(/Result must begin with "Passed: "/, { [`${W}4.md`]: closed.replace('Passed: geprüft', 'Fertig') });
+  fails(/only in a package of kind clarify/, { [`${W}3.md`]: wp(3, { human: 'AC-LOAN-01' }) });
+});
+
+test('no "Free to build" while there are errors', () => {
+  const { out } = check({ ...good, 'AGENTS.md': 'x'.repeat(5000) });
+  assert.match(out, /Not free to build, missing: 1 error/);
+});
+
+test('words: a reserve until the stage has packages, generated ones are measured', () => {
+  const long = { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(5300)}`) } };
+  assert.equal(check(good, long).code, 0);
+  const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
+  const { code, out } = check(unbuilt, long);
+  assert.equal(code, 1);
+  assert.match(out, /at most 5000 until the stage has packages/);
+  assert.match(out, /\(\d\d generated\)/);
+});
+
+test('a requirement changed after its package was finished needs a new one', () => {
+  const commit = (dir) => { git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x'); };
+  const run = (edit, files = good) => check(files, { prepare: (dir) => { git(dir, 'init', '-q'); commit(dir); edit(dir); } }).out;
+  const change = (dir, from, to, file = `${R}2.md`) => writeFileSync(join(dir, file), readFileSync(join(dir, file), 'utf8').replace(from, to));
+  const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }) };
+  assert.match(run((dir) => change(dir, 'in der Liste.', 'ganz oben.'), done), /Needs a package \(1\)\n {2}FR-LOAN-02 \(changed after WP-LOAN-02\)/);
+  assert.match(run((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); commit(dir); change(dir, '.\n', '!\n', `${W}2.md`); commit(dir); }, done), /changed after WP-LOAN-02/);
+  assert.doesNotMatch(run((dir) => { change(dir, 'Grund.', 'Anderer Grund.'); change(dir, '„Bohrmaschine“', '"Bohrmaschine"'); }, done), /Needs a package/);
+  assert.doesNotMatch(run((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); change(dir, 'open', 'done', `${W}2.md`); }), /Needs a package/);
+  assert.doesNotMatch(run((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); writeFileSync(join(dir, `${W}4.md`), wp(4, { covers: 'FR-LOAN-02' })); }, done), /Needs a package/);
+  assert.match(check(done).out, /Could not check whether requirements changed/);
+});
+
 test('faulty links and texts', () => {
   fails(/dead link FR-LOAN-09\.md/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-09.md)\n' }) });
   fails(/dead anchor/, { [`${R}2.md`]: fr(2, { more: '## References\n[x](FR-LOAN-01.md#ac-loan-07)\n' }) });
   fails(/FR-LOAN-09 does not exist/, { [`${R}2.md`]: fr(2, { more: '## References\nFR-LOAN-09\n' }) });
   fails(/Gherkin belongs only/, { [`${W}3.md`]: wp(3, { more: '```gherkin\nGiven x\n```\n' }) });
-  fails(/6\d\d\d words, at most 6000.*Largest: REQUIREMENTS\.md/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(6000)}`) } });
+  fails(/6\d\d\d words \(\d+ generated\), at most 6000;.*Largest: REQUIREMENTS\.md/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(6000)}`) } });
   fails(/AGENTS\.md: 5000 bytes/, { 'AGENTS.md': 'x'.repeat(5000) });
   fails(/all files together/, { 'AGENTS.md': 'x'.repeat(4000), 'a/AGENTS.md': 'x'.repeat(4000), 'b/AGENTS.md': 'x'.repeat(4000), 'c/AGENTS.md': 'x'.repeat(4000) });
   fails(/not an arc42 section/, {}, { edit: { 'ARCHITECTURE.md': (t) => `${t}\n## 5. Ordner\n` } });
@@ -180,7 +229,8 @@ test('faulty design, risk and open questions', () => {
   fails(/wrong place/, design('## Colors\n## Overview'));
   fails(/"Farben" is not a section/, design('## Farben'));
   fails(/version: alpha/, { 'DESIGN.md': '# Design\n' });
-  fails(/"## Biggest risk" is empty/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('Keines, Browser-Speicher ist erprobt.', '') } });
+  fails(/"## Biggest risk" is empty/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/Keines\.\nEvidence:.*/, '') } });
+  fails(/needs a line "Evidence/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('Evidence: ', 'Dokumentiert: ') } });
   fails(/Open questions holds only lines/, {}, { edit: { 'REQUIREMENTS.md': (t) => `${t}- Wie lange?\n` } });
 });
 
@@ -216,7 +266,12 @@ test('faulty packages', () => {
   fails(/covers no requirement/, { [`${W}3.md`]: wp(3, { covers: '' }) });
   fails(/WP-LOAN-08 does not exist/, { [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-08' }) });
   fails(/waits for itself/, { [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-03' }) });
-  fails(/no build package covers FR-LOAN-02/, { [`${W}2.md`]: wp(2) });
+  const { code, out } = check({ ...good, [`${W}2.md`]: wp(2) });
+  assert.equal(code, 0);
+  assert.match(out, /Needs a package \(1\)\n {2}FR-LOAN-02/);
+  assert.match(out, /^Free to build/m);
+  fails(/is done, but has open defects/, { [`${W}1.md`]: wp(1, { status: 'done', more: '## Open defects\n- Meldung bleibt stehen\n' }) });
+  assert.equal(check({ ...good, [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01', more: '## Open defects\n- Meldung bleibt stehen\n' }) }).code, 0);
   fails(/section "Protokoll"/, { [`${W}3.md`]: wp(3, { more: '## Protokoll\n' }) });
   fails(/words, at most 250/, { [`${W}3.md`]: wp(3, { more: 'wort '.repeat(250) }) });
   fails(/"Passed when" is empty/, { [`${W}3.md`]: wp(3, { kind: 'trial' }) });

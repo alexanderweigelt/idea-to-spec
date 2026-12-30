@@ -15,8 +15,8 @@ Read the overview documents of all disciplines. What they settle holds and is no
 
 ## Decide
 
-1. Keep the existing stack. In a new project take the fewest parts that serve this stage, well supported and known to the team. Name a simpler way if a requirement has one.
-2. Look up versions, platform limits, prices and licenses in current sources, not from memory. A finding that endangers feasibility or scope goes to the human at once.
+1. Keep the existing stack. In a new project take the fewest parts that serve this stage, well supported and known to the team. Name a simpler way if a requirement has one. Count what the human must set up and keep running (accounts, domains, updates) as cost, and name it before deciding, above all if it contradicts their wishes.
+2. Look up versions, platform limits, prices and licenses in current sources, not from memory. Check that the answer to the biggest risk works on the real platform; if that is unproven, say so and correct the `Evidence:` line. A finding that endangers feasibility or scope goes to the human at once.
 3. Ask at most 3 questions, only about cost, scope, feasibility or direction. Start with a numbered list of the open topics; each question has 2–4 numbered options, one marked as recommended with a reason. Write the answers into the files they concern after each round. Everything else becomes a line `Assumption: …`; name aloud those that cost noticeably. If the whole project is delegated, ask nothing and use `delegated`.
 4. An answer about a detail never approves more scope. Name an extension as such and have it confirmed; until then it is a line under `Later`.
 
@@ -32,4 +32,4 @@ Use the language of the existing documents; headings stay English.
 
 ## End
 
-Run the script and fix its errors by shortening, never by raising limits. Say in a few sentences what was chosen, what it costs and the biggest risk. Next step: `spec-security`.
+Run the script and fix its errors by shortening; never raise a limit or suggest it. Say in a few sentences what was chosen, what it costs and the biggest risk. Next step: `spec-security`.

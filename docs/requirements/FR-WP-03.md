@@ -1,7 +1,7 @@
 # FR-WP-03 – Ein Paket ist eine Funktion zum Ausprobieren
 Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Jedes Umsetzungspaket muss genau eine neue Sache liefern, die ein Mensch danach ausprobieren kann, mit allem, was sie braucht, einschließlich ihrer Tests.
+Jedes Umsetzungspaket muss genau eine neue Sache liefern, die ein Mensch danach in der einfachsten geeigneten Umgebung ausprobieren kann, mit allem, was sie braucht, einschließlich ihrer Tests.
 ## Rationale
 Ersetzt die Teilung ab 5 Kriterien, 1 Systemteil, Aufwand „groß“ oder einem „und“ im Ziel; sie erzeugte Pakete von rund 35 Zeilen Code. In einem anderen Projekt umfasste dagegen ein Paket fast das ganze Feature. Zahlen sind deshalb kein Teilungsgrund. Den Zuschnitt verantwortet der Agent; bei über 100 Paketen kann ihn kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete, ihr Ergebnis ist eine Antwort.
 source: delegated
@@ -10,7 +10,7 @@ source: delegated
 ```gherkin
 Given ein beliebiges Umsetzungspaket
 When man sein Ziel liest
-Then nennt es genau eine neue Sache, die ein Mensch danach ausprobieren kann.
+Then nennt es genau eine neue Sache, die ein Mensch danach in der einfachsten geeigneten Umgebung ausprobieren kann, und eine Veröffentlichung nur, wenn die Sache sie technisch voraussetzt.
 ```
 ### AC-WP-11
 ```gherkin
