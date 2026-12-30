@@ -5,11 +5,11 @@ description: Check all spec documents of the current stage together, resolve con
 
 # Joint review (project lead with all disciplines)
 
-Needs: `REQUIREMENTS.md`, `ARCHITECTURE.md`. Uses, if present: `LEGAL.md`, `DESIGN.md`, `SECURITY.md`. Changes any of them. No other skill may do that.
+Needs: `REQUIREMENTS.md`, `ARCHITECTURE.md`, `SECURITY.md`, with a user interface also `DESIGN.md`. Uses, if present: `LEGAL.md`. Changes any of them. No other skill may do that.
 
 ## Start
 
-Run `node scripts/spec-check.mjs`. Name missing documents and the skill that creates them; stop if a needed one is missing or if it says `TRIAL OPEN`. Name the reason for each discipline left out: law only applies with personal data, third-party content or services, design only with a user interface. If one applies but is missing, go on and list it as a risk.
+Run `node scripts/spec-check.mjs`. If a needed document is missing, name the skill that creates it and stop. If it says `TRIAL OPEN`, `TRIAL FAILED` or `OUTDATED`, resolve that first. Name the reason for each discipline left out. Law applies with personal data, third-party content or services; if `LEGAL.md` is missing then, go on and list it as a risk.
 
 ## Find
 
@@ -26,8 +26,8 @@ After a change, look only at what it affects.
 ## Resolve
 
 - The answer follows from a brief, a standard or an earlier decision: decide yourself, source `delegated`.
-- It changes scope, cost, feasibility or direction: ask the project lead, at most 3 questions, each with 2–4 numbered options and a marked recommendation. Beyond that take the recommendation as `Assumption: …`. Risks to feasibility or scope are always shown.
-- Only a trial can answer it: create a package from `docs/WORK_PACKAGE_TEMPLATE.md`, `kind: clarify`, or `kind: trial` if the answer can overturn the solution. For a trial, stop until its result is in.
+- It changes scope, cost, feasibility or direction: ask the project lead, at most 3 questions, each with 2–4 numbered options and a marked recommendation. Beyond that take the recommendation as `Assumption: …` and name noticeable cost aloud. An answer about a detail never approves more scope; have an extension confirmed as such. Risks to feasibility or scope are always shown.
+- Only a trial can answer it: create a package from `docs/WORK_PACKAGE_TEMPLATE.md`, `kind: clarify`, or `kind: trial` if the answer can overturn the solution. An implementing agent carries it out. For a trial, stop until its result is in.
 - The project lead accepts a weakness: write `Accepted: <finding and reason>` into the requirement.
 
 Fix each finding here, in all documents that mention its ID or subject; do not send it back to a discipline. The answer goes into the requirement or decision with its source, the question is deleted. Then check your changes once more, including for security. No further round.

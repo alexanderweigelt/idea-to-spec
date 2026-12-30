@@ -16,6 +16,7 @@ const ROLES = ['user', 'given', 'standard', 'delegated'];
 const OWNERS = { FR: ['REQUIREMENTS.md', 'LEGAL.md'], DES: ['DESIGN.md'], SEC: ['SECURITY.md'] };
 const ARC42 = ['Introduction and Goals', 'Constraints', 'Context and Scope', 'Solution Strategy', 'Building Block View', 'Runtime View',
   'Deployment View', 'Crosscutting Concepts', 'Architecture Decisions', 'Quality Requirements', 'Risks and Technical Debt', 'Glossary'];
+const DESIGN = ['Overview', 'Colors', 'Typography', 'Layout', 'Elevation & Depth', 'Shapes', 'Motion & Micro-interaction', 'Voice & Content Strategy', 'Components', "Do's and Don'ts"];
 const SECTIONS = {
   requirement: ['Statement', 'Rationale', 'Acceptance criteria', 'Failure cases in real use', 'References'],
   decision: ['Context and Problem Statement', 'Decision Drivers', 'Considered Options', 'Decision Outcome', 'Pros and Cons of the Options', 'More Information'],
@@ -35,7 +36,10 @@ const section = (text, name) => text.split(/^(?=## )/m).find((p) => p.startsWith
 const front = (text, name) => text.match(/^---\n([\s\S]*?)\n---/)?.[1].match(new RegExp(`^${name}:[ \\t]*(.*?)[ \\t]*$`, 'm'))?.[1];
 const title = (text, id) => text.match(new RegExp(`^# ${id} [–—-] (.+)$`, 'm'))?.[1];
 const git = (...args) => {
-  try { return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 10000, stdio: ['ignore', 'pipe', 'ignore'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_SSH_COMMAND: 'ssh -oBatchMode=yes' } });
+  } catch { return ''; }
 };
 const onlySections = (file, text, allowed) => {
   for (const h of headings(text, 2)) if (!allowed.includes(h)) fail(file, `section "${h}" does not belong here, allowed: ${allowed.join(', ')}`);
@@ -71,11 +75,23 @@ for (const line of section(overview, 'Later').split('\n').filter((l) => l.trim()
 }
 const questions = [];
 for (const file of documents) {
+  for (const l of section(read(file), 'Open questions').split('\n')) if (l.trim() && !/^- OQ-[A-Z][A-Z0-9]*-\d{2,} [–—-] \S/.test(l)) fail(file, `Open questions holds only lines like "- OQ-GROUP-01 – question. Recommendation: …", not "${l.slice(0, 60)}"`);
   for (const [line, id] of prose(read(file)).matchAll(/^- (OQ-[A-Z][A-Z0-9]*-\d{2,}) .*$/gm)) { define(id, file); questions.push(line.slice(2)); }
 }
 for (const h of headings(read('ARCHITECTURE.md'), 2)) {
   const [, n, name] = h.match(/^(\d+)\. (.*)$/) ?? [];
   if (h !== 'Open questions' && (!n || ARC42[n - 1] !== name)) fail('ARCHITECTURE.md', `"${h}" is not an arc42 section, e.g. "5. Building Block View"`);
+}
+
+if (existsSync('DESIGN.md')) {
+  const text = read('DESIGN.md');
+  if (front(text, 'version') !== 'alpha') fail('DESIGN.md', 'the front matter must contain "version: alpha" (design.md format)');
+  let last = -1;
+  for (const h of headings(text, 2).filter((x) => !['Accessibility', 'Catalog', 'Open questions'].includes(x))) {
+    if (!DESIGN.includes(h)) fail('DESIGN.md', `"${h}" is not a section of the design.md format: ${DESIGN.join(', ')}`);
+    else if (DESIGN.indexOf(h) <= last) fail('DESIGN.md', `"${h}" is in the wrong place, order: ${DESIGN.join(', ')}`);
+    last = Math.max(last, DESIGN.indexOf(h));
+  }
 }
 
 // Requirements
@@ -108,6 +124,7 @@ for (const file of list('docs/requirements')) {
     if (odd) fail(file, `${ac}: "${odd.slice(0, 50)}" is not a Gherkin step; one step per line, English keywords`);
   }
 }
+if (requirements.size && !section(overview, 'Biggest risk')) fail('REQUIREMENTS.md', '"## Biggest risk" is empty; name it with a difficult everyday case, or why there is none');
 
 // Decisions
 const decisions = new Map();
@@ -147,6 +164,8 @@ for (const file of list('docs/work-packages')) {
   if (p.kind === 'build' && !p.covers.length) fail(file, 'covers no requirement');
   if (p.kind !== 'build' && !section(text, 'Passed when')) fail(file, '"Passed when" is empty');
   if (p.kind !== 'build' && p.status === 'done' && !section(text, 'Result')) fail(file, 'is done, but Result is empty');
+  if (p.kind === 'trial' && p.status === 'done' && !/^(Passed|Failed): \S/.test(section(text, 'Result'))) fail(file, 'Result of a trial must begin with "Passed: " or "Failed: "');
+  p.failed = p.kind === 'trial' && /^Failed: /.test(section(text, 'Result'));
   if (words(text) > LIMITS.packageWords) fail(file, `${words(text)} words, at most ${LIMITS.packageWords}; evidence and progress belong in the pull request`);
 }
 const number = (id) => Number(id.match(/\d+$/)[0]);
@@ -271,13 +290,27 @@ for (const id of [...(past.match(ID) ?? []), ...defined.keys()]) {
   highest.set(prefix, Math.max(highest.get(prefix) ?? 0, number(id)));
 }
 
+// Is this copy up to date? Only reads, changes nothing in the repository.
+const freshness = () => {
+  if (!git('rev-parse', '--verify', 'HEAD')) return '';
+  const branch = git('branch', '--show-current').trim();
+  const refs = git('ls-remote', 'origin', 'HEAD', ...(branch ? [`refs/heads/${branch}`] : [])).split('\n').filter(Boolean).map((l) => l.split('\t'));
+  if (!refs.length) return 'Could not compare with the remote repository; make sure this copy is up to date.';
+  const behind = refs.filter(([hash]) => git('merge-base', hash, 'HEAD').trim() !== hash).map(([, ref]) => (ref === 'HEAD' ? 'the default branch' : branch));
+  return behind.length ? `OUTDATED: the remote repository has commits on ${behind.join(' and ')} that are missing here. Get them before deciding anything.` : '';
+};
+
 // Report
 const show = (name, items) => { if (items.length) console.log(`${name} (${items.length})\n${items.map((i) => `  ${i}`).join('\n')}`); };
 console.log(`Stage ${stage}${overview.match(/^Current stage: \d+(.*)$/m)?.[1] ?? ''}`);
+const age = freshness();
+if (age) console.log(age);
 console.log(`${requirements.size} requirements, ${decisions.size} decisions, ${total} of ${maxWords} words`);
 if (trials.length) console.log(`TRIAL OPEN: ${trials.map(([id]) => id).join(', ')} can overturn the solution. Plan nothing further until its result is written down.`);
+const failed = ordered.filter(([, p]) => p.failed && p.stage === stage).map(([id]) => id);
+if (failed.length && !approved(stage)) console.log(`TRIAL FAILED: ${failed.join(', ')}. Go on only if goal or solution was changed accordingly.`);
 const missing = [
-  !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md',
+  !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md', !existsSync('SECURITY.md') && 'SECURITY.md',
   drafts.length && `drafts ${drafts.join(', ')}`, proposed.length && `proposed ${proposed.join(', ')}`,
   questions.length && 'open questions', trials.length && 'open trial', !approved(stage) && 'approval in README.md',
 ].filter(Boolean);

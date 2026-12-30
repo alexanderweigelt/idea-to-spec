@@ -8,7 +8,7 @@ source: user
 ## Acceptance criteria
 ### AC-SPEC-03
 ```gherkin
-Given ein Befund, eine Anforderung auf „draft“ oder eine fehlende Freigabe in der Etappe
+Given ein weder gelöster noch bewusst akzeptierter Befund, eine Anforderung auf „draft“ oder eine fehlende Freigabe in der Etappe
 When der Skill für Arbeitspakete startet
 Then sagt er, was fehlt, und legt keine Umsetzungspakete an.
 ```

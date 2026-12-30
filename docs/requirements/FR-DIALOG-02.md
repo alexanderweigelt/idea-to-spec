@@ -40,7 +40,7 @@ Then ist es eine markierte Annahme und keine Entscheidung mit Quelle „user“.
 ```gherkin
 Given eine erreichte Höchstzahl an Fragen
 When noch etwas offen ist
-Then setzt die KI ihre Empfehlung als markierte Annahme.
+Then setzt die KI ihre Empfehlung als markierte Annahme und nennt jede mit spürbaren Kosten sofort im Gespräch.
 ```
 ## Failure cases in real use
 - Folgerung als Entscheidung des Menschen ausgegeben → [AC-DIALOG-25](#ac-dialog-25)

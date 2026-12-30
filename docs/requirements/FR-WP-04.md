@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
 Wenn nur ein Versuch eine Frage klären kann, muss sie ein Klärungspaket werden, und wenn ihre Antwort die ganze Lösung kippen kann, muss der Versuch direkt nach den Anforderungen und vor allen anderen Fächern unter echten Bedingungen laufen.
 ## Rationale
-Frühere Anläufe planten alle Fächer durch, während das größte Risiko ungeprüft blieb; der frühe Zeitpunkt ist deshalb ein Vorschlag (delegated). Das frühe Klärungspaket legt der Anforderungs-Skill an. Der Versuch darf Wegwerfcode sein. Fragen, die ohne Versuch zu beantworten sind, werden kein Paket, sondern entschieden, angenommen oder mit ihrer Funktion nach „Later“ verschoben.
+Frühere Anläufe planten alle Fächer durch, während das größte Risiko ungeprüft blieb; der frühe Zeitpunkt ist deshalb ein Vorschlag (delegated). Das frühe Klärungspaket legt der Anforderungs-Skill an, den Versuch führt der umsetzende Agent aus, nie ein Planungs-Skill. Er darf Wegwerfcode sein. Fragen, die ohne Versuch zu beantworten sind, werden kein Paket, sondern entschieden, angenommen oder mit ihrer Funktion nach „Later“ verschoben.
 source: user
 ## Acceptance criteria
 ### AC-WP-13
@@ -32,9 +32,15 @@ Then nennt es diese Bedingungen, vom Menschen erfragt oder als Annahme markiert,
 ```
 ### AC-WP-22
 ```gherkin
-Given ein gescheiterter Versuch
-When sein Ergebnis vorliegt
-Then legt die KI der Projektleitung vor, wie sich Ziel oder Lösung ändern, bevor weiter geplant wird.
+Given ein abgeschlossener Versuch
+When man sein Paket liest
+Then steht dort, ob er gelungen oder gescheitert ist, und bei „gescheitert“ legt die KI der Projektleitung vor, wie sich Ziel oder Lösung ändern, bevor weiter geplant wird.
+```
+### AC-WP-23
+```gherkin
+Given geklärte Anforderungen einer Etappe
+When der Anforderungs-Skill endet
+Then steht in REQUIREMENTS.md das größte Risiko mit einem schwierigen Fall aus dem Alltag oder der Grund, warum es keines gibt.
 ```
 ## Failure cases in real use
 - keine benannt

@@ -28,7 +28,7 @@ Then ist es geteilt.
 ```gherkin
 Given ein geplanter Zuschnitt
 When der Skill die Paketdateien anlegen will
-Then hat ein Agent ohne den Gesprächsverlauf ihn genau einmal als Ganzes gegen AC-WP-10 bis AC-WP-12 geprüft, und der Skill hat danach ohne weitere Runde zusammengelegt oder geteilt.
+Then ist er genau einmal als Ganzes gegen AC-WP-10 bis AC-WP-12 geprüft, möglichst von einem Agenten ohne den Gesprächsverlauf, und ohne weitere Runde angepasst.
 ```
 ### AC-WP-20
 ```gherkin

@@ -9,7 +9,7 @@ Needs: an approved stage. Uses: all spec documents. Creates: `docs/work-packages
 
 ## Start
 
-Run `node scripts/spec-check.mjs`. If it does not say `Free to build`, name what is missing and the skill for it, and create no build package. Usually that is `spec-review`.
+Run `node scripts/spec-check.mjs`. If it does not say `Free to build`, name what is missing and the skill for it, and create no build package. Usually that is `spec-review`. If it says `OUTDATED`, resolve that first. Then read the documents of all disciplines; what they settle holds.
 
 ## Cut
 
@@ -23,7 +23,7 @@ A package delivers exactly one new thing a person can try out afterwards, with e
 
 ## Check the cut once
 
-Before writing files, give the list (title, goal, covered requirements) to an agent that does not know this conversation, together with the rules under "Cut". Ask which packages to merge or split. Apply what is right, without a second round. If you cannot start another agent, do the check yourself from the list and say so in your report.
+Before writing files, check the whole list (title, goal, covered requirements) against the rules under "Cut": what to merge, what to split? Better, let an agent do it that does not know this conversation. Apply what is right, without a second round.
 
 ## Write
 

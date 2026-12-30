@@ -18,6 +18,18 @@ Given ein neues Gespräch in einem bestehenden Projekt
 When ein Skill startet
 Then erkennt er den Stand aus den Dateien.
 ```
+### AC-USE-11
+```gherkin
+Given Entscheidungen anderer Fächer oder ein veralteter Stand des Repositorys
+When ein Skill startet
+Then liest er die geltenden Entscheidungen aller Fächer und weist auf den veralteten Stand hin, oder darauf, dass er ihn nicht prüfen konnte.
+```
+### AC-USE-12
+```gherkin
+Given ein Gespräch, das nach einer Fragerunde abbricht
+When ein neues beginnt
+Then stehen alle Antworten dieser Runde schon in den zuständigen Dateien, und nur diese wurden geändert.
+```
 ## Failure cases in real use
 - keine benannt
 ## References

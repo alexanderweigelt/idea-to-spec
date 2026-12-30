@@ -56,6 +56,7 @@ const R = 'docs/requirements/FR-LOAN-0';
 const W = 'docs/work-packages/WP-LOAN-0';
 const good = {
   [`${R}1.md`]: fr(1), [`${R}2.md`]: fr(2), 'docs/decisions/ADR-STACK-01.md': adr,
+  'SECURITY.md': '# Security\n\n## Catalog\n<!-- spec-check:catalog -->\n<!-- /spec-check:catalog -->\n## Open questions\n',
   [`${W}1.md`]: wp(1, { status: 'done' }), [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01' }), [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-02' }),
 };
 
@@ -69,6 +70,7 @@ function check(files = good, { approved = true, edit = {}, prepare } = {}) {
     if (files['docs/decisions/ADR-STACK-01.md']) {
       writeFileSync(join(dir, 'ARCHITECTURE.md'), '# Architecture\n\n## 9. Architecture Decisions\n<!-- spec-check:decisions -->\n<!-- /spec-check:decisions -->\n\n## Open questions\n');
     }
+    if (files[`${R}1.md`]) change('REQUIREMENTS.md', (t) => t.replace('## Biggest risk', '$&\nKeines, Browser-Speicher ist erprobt.'));
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), text);
@@ -88,7 +90,7 @@ const fails = (message, files, options) => {
 const errorsOf = (out) => out.split('\n').filter((l) => l.startsWith('ERROR'));
 
 test('skills are small and have a valid header', () => {
-  assert.equal(names.length, 5);
+  assert.equal(names.length, 7);
   for (const name of names) {
     const text = readFileSync(join(skills, name, 'SKILL.md'), 'utf8');
     assert.ok(Buffer.byteLength(text) <= 4096, `${name}: ${Buffer.byteLength(text)} bytes`);
@@ -129,7 +131,10 @@ test('the filled templates pass the check', () => {
   const decision = fill(t('DECISION_TEMPLATE.md').replace(/status: .*/, 'status: accepted').replace(/decision-makers: .*/, 'decision-makers: user').replace('{{ADR-GROUP-NN}}', 'ADR-STACK-01'));
   const pack = fill(t('WORK_PACKAGE_TEMPLATE.md').replace(/status: .*/, 'status: open').replace(/kind: .*/, 'kind: trial').replace('{{1}}', '1').replace(/needs: .*/, 'needs: []')
     .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
-  const { out } = check({ [`${R}1.md`]: requirement, 'docs/decisions/ADR-STACK-01.md': decision, [`${W}1.md`]: pack, 'ARCHITECTURE.md': fill(t('ARCHITECTURE_TEMPLATE.md')) });
+  const { out } = check({ [`${R}1.md`]: requirement, 'docs/decisions/ADR-STACK-01.md': decision, [`${W}1.md`]: pack, 'ARCHITECTURE.md': fill(t('ARCHITECTURE_TEMPLATE.md')),
+    'DESIGN.md': fill(t('DESIGN_TEMPLATE.md')), 'SECURITY.md': fill(t('SECURITY_TEMPLATE.md')),
+    'docs/requirements/DES-LOAN-01.md': fr(3).replace('FR-LOAN-03', 'DES-LOAN-01').replace('REQUIREMENTS.md', 'DESIGN.md'),
+    'docs/requirements/SEC-LOAN-01.md': fr(4).replace('FR-LOAN-04', 'SEC-LOAN-01').replace('REQUIREMENTS.md', 'SECURITY.md') });
   assert.deepEqual(errorsOf(out), []);
   assert.match(out, /TRIAL OPEN: WP-LOAN-01/);
 });
@@ -167,6 +172,37 @@ test('faulty links and texts', () => {
   fails(/not an arc42 section/, {}, { edit: { 'ARCHITECTURE.md': (t) => `${t}\n## 5. Ordner\n` } });
   fails(/Later holds only lines/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Later', '## Later\nIrgendwas') } });
   fails(/FR-LOAN-02 is already defined/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Later', '## Later\n- FR-LOAN-02 – Erinnerung') } });
+});
+
+test('faulty design, risk and open questions', () => {
+  const design = (body) => ({ 'DESIGN.md': `---\nversion: alpha\n---\n# Design\n${body}\n## Catalog\n<!-- spec-check:catalog -->\n<!-- /spec-check:catalog -->\n` });
+  assert.equal(check({ ...good, ...design('## Overview\n## Colors') }).code, 0);
+  fails(/wrong place/, design('## Colors\n## Overview'));
+  fails(/"Farben" is not a section/, design('## Farben'));
+  fails(/version: alpha/, { 'DESIGN.md': '# Design\n' });
+  fails(/"## Biggest risk" is empty/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('Keines, Browser-Speicher ist erprobt.', '') } });
+  fails(/Open questions holds only lines/, {}, { edit: { 'REQUIREMENTS.md': (t) => `${t}- Wie lange?\n` } });
+});
+
+test('a trial says whether it passed', () => {
+  const trial = (result) => ({ [`${W}3.md`]: wp(3, { kind: 'trial', status: 'done', more: `## Passed when\nx\n## Result\n${result}\n` }) });
+  fails(/must begin with "Passed: " or "Failed: "/, trial('Fertig.'));
+  assert.equal(check({ ...good, ...trial('Passed: geht.') }).code, 0);
+  assert.match(check({ ...good, ...trial('Failed: geht nicht.') }, { approved: false }).out, /TRIAL FAILED: WP-LOAN-03/);
+});
+
+test('an outdated copy is noticed without changing the repository', () => {
+  const remote = mkdtempSync(join(tmpdir(), 'remote-'));
+  const prepare = (ahead) => (dir) => {
+    git(dir, 'init', '-q', '-b', 'main'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'x');
+    git(dir, 'init', '-q', '--bare', '-b', 'main', join(remote, String(ahead))); git(dir, 'remote', 'add', 'origin', join(remote, String(ahead)));
+    git(dir, 'push', '-q', 'origin', 'main');
+    if (ahead) { git(dir, 'commit', '-qm', 'y', '--allow-empty'); git(dir, 'push', '-q', 'origin', 'main'); git(dir, 'reset', '-q', '--hard', 'HEAD~1'); }
+  };
+  assert.match(check(good, { prepare: prepare(1) }).out, /OUTDATED: .*default branch/);
+  assert.doesNotMatch(check(good, { prepare: prepare(0) }).out, /OUTDATED|Could not compare/);
+  assert.match(check(good, { prepare: (dir) => { git(dir, 'init', '-q'); git(dir, 'commit', '-qm', 'x', '--allow-empty'); } }).out, /Could not compare/);
+  rmSync(remote, { recursive: true });
 });
 
 test('faulty decisions', () => {

@@ -12,9 +12,9 @@ Geplant wird in Etappen: immer nur der kleinste Teil, den jemand sinnvoll nutzen
 |---|---|---|
 | 1 | [spec-requirements](skills/spec-requirements/SKILL.md) | klärt Ziel und Anforderungen, legt die Projektstruktur an, lässt das größte Risiko sofort erproben |
 | 2 | Recht (folgt) | nur bei personenbezogenen Daten, fremden Inhalten oder Diensten Dritter |
-| 3 | Design (folgt) | nur mit Benutzeroberfläche |
+| 3 | [spec-design](skills/spec-design/SKILL.md) | nur mit Benutzeroberfläche: Gestaltung und Barrierefreiheit |
 | 4 | [spec-architecture](skills/spec-architecture/SKILL.md) | entscheidet Aufbau, Technik und Betrieb |
-| 5 | Sicherheit (folgt) | prüft alle Fächer auf Sicherheitsfolgen |
+| 5 | [spec-security](skills/spec-security/SKILL.md) | prüft alle Fächer auf Sicherheitsfolgen |
 | 6 | [spec-review](skills/spec-review/SKILL.md) | löst Widersprüche und Lücken aller Fächer, holt die Freigabe ein |
 | 7 | [spec-packages](skills/spec-packages/SKILL.md) | schneidet Arbeitspakete, jedes eine Sache zum Ausprobieren |
 | 8 | [spec-rules](skills/spec-rules/SKILL.md) | schreibt kurze Regeln für die Agenten, die danach bauen (AGENTS.md) |

@@ -11,4 +11,4 @@ covers: [{{FR-GROUP-NN}}]
 ## Passed when
 {{clarify and trial only: the real conditions as cases, and the result that counts as success}}
 ## Result
-{{clarify and trial only, when done: one sentence and a link to the requirement or decision that holds the answer}}
+{{clarify and trial only, when done: what was tried and what came out; a trial begins with "Passed: " or "Failed: "}}

@@ -4,7 +4,7 @@ Dieses Dokument ist zuständig für die Anforderungen an die Skills von „Idea 
 
 Zum Einstieg: [FR-SCOPE-01](docs/requirements/FR-SCOPE-01.md) (Zweck), [FR-SCOPE-02](docs/requirements/FR-SCOPE-02.md) (Abgrenzung), [FR-FLOW-01](docs/requirements/FR-FLOW-01.md) (Ablauf), [FR-FLOW-08](docs/requirements/FR-FLOW-08.md) (Etappen).
 
-Erste Etappe: die Skills für Anforderungen, Architektur, gemeinsame Prüfung, Arbeitspakete und Agentenregeln samt Vorlagen und Prüfskript. Die übrigen folgen, wenn damit eine laufende Funktion entstanden ist ([FR-USE-05](docs/requirements/FR-USE-05.md)).
+Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. Recht folgt, wenn damit eine laufende Funktion entstanden ist ([FR-USE-05](docs/requirements/FR-USE-05.md)).
 
 ## Catalog
 
