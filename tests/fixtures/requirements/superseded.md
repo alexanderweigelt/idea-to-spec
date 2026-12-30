@@ -99,3 +99,9 @@ Given eine beliebige Anforderungsdatei
 When man ihre Zeilen zählt
 Then sind es höchstens ca. 40.
 ```
+### AC-DIALOG-23 – Fachbegriffe werden erklärt
+```gherkin
+Given eine Entscheidungsfrage des Anforderungs-Skills mit einem nötigen Fachbegriff
+When man sie liest
+Then erklärt ein Halbsatz den Begriff.
+```
