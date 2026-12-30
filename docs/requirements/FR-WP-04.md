@@ -1,24 +1,42 @@
-# FR-WP-04 – Größtes Risiko zuerst
+# FR-WP-04 – Riskantes sofort erproben
 Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Die Reihenfolge der Pakete muss mit dem beginnen, was die ganze Lösung kippen kann, und nur technisch zwingende Vorgänger nennen.
+Wenn nur ein Versuch eine Frage klären kann, muss sie ein Klärungspaket werden, und wenn ihre Antwort die ganze Lösung kippen kann, muss der Versuch direkt nach den Anforderungen und vor allen anderen Fächern unter echten Bedingungen laufen.
 ## Rationale
-Im ersten echten Projekt wurde das wichtigste Risiko erst spät geprüft, und bis zu 104 Pakete waren blockiert.
-source: delegated
+Frühere Anläufe planten alle Fächer durch, während das größte Risiko ungeprüft blieb; der frühe Zeitpunkt ist deshalb ein Vorschlag (delegated). Das frühe Klärungspaket legt der Anforderungs-Skill an. Der Versuch darf Wegwerfcode sein. Fragen, die ohne Versuch zu beantworten sind, werden kein Paket, sondern entschieden, angenommen oder mit ihrer Funktion nach „Later“ verschoben.
+source: user
 ## Acceptance criteria
 ### AC-WP-13
 ```gherkin
-Given ein Risiko, das die ganze Lösung kippen kann
-When man die Reihenfolge liest
-Then steht das Paket, das es prüft, vor allen Paketen, die darauf aufbauen.
+Given ein Klärungspaket, dessen Antwort die ganze Lösung kippen kann, ohne Ergebnis
+When der Skill eines weiteren Fachs startet
+Then nennt er das fehlende Ergebnis und beginnt nicht.
 ```
-### AC-WP-14
+### AC-WP-15
 ```gherkin
-Given ein Paket mit Vorgänger
-When man den Vorgänger weglässt
-Then lässt sich das Paket technisch nicht beginnen.
+Given die fertig geschnittenen Pakete einer Etappe
+When man die Fachdokumente durchsucht
+Then steht dort keine offene Frage mehr, die diese Etappe betrifft.
+```
+### AC-WP-16
+```gherkin
+Given eine Frage, deren Antwort bestimmt, welche Pakete es gibt
+When ihr Klärungspaket angelegt wird
+Then gehört das Anlegen der Folgepakete zu seinem Ergebnis.
+```
+### AC-WP-21
+```gherkin
+Given ein Risiko, das von den Bedingungen im echten Einsatz abhängt
+When das Klärungspaket entsteht
+Then nennt es diese Bedingungen, vom Menschen erfragt oder als Annahme markiert, als Prüffälle und ab wann der Versuch gelungen ist.
+```
+### AC-WP-22
+```gherkin
+Given ein gescheiterter Versuch
+When sein Ergebnis vorliegt
+Then legt die KI der Projektleitung vor, wie sich Ziel oder Lösung ändern, bevor weiter geplant wird.
 ```
 ## Failure cases in real use
-- Risiko nur durch Versuch klärbar → [AC-DIALOG-18](FR-DIALOG-06.md#ac-dialog-18)
+- keine benannt
 ## References
-[FR-DIALOG-06](FR-DIALOG-06.md)
+[FR-DIALOG-06](FR-DIALOG-06.md), [FR-FLOW-08](FR-FLOW-08.md)

@@ -10,7 +10,7 @@ source: user
 ```gherkin
 Given geänderte Einzeldateien
 When das Skript läuft
-Then erzeugt es Kataloge, Abdeckungstabelle und die Liste bereiter und blockierter Pakete daraus.
+Then erzeugt es Kataloge und Paketübersicht daraus und zeigt für die laufende Etappe bereite und blockierte Pakete, offene Fragen und Annahmen.
 ```
 ### AC-SPEC-23
 ```gherkin
@@ -21,4 +21,4 @@ Then meldet es Datei und Verstoß und endet mit einem Fehler.
 ## Failure cases in real use
 - Regel lässt sich nicht mechanisch prüfen → [FR-SPEC-01](FR-SPEC-01.md)
 ## References
-[FR-SPEC-04](FR-SPEC-04.md), [FR-SPEC-08](FR-SPEC-08.md), [FR-WP-01](FR-WP-01.md)
+[FR-SPEC-08](FR-SPEC-08.md), [FR-SPEC-10](FR-SPEC-10.md), [FR-WP-02](FR-WP-02.md)

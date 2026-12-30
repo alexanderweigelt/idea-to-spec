@@ -1,16 +1,22 @@
-# FR-REQ-02 – Erlaubte ID-Arten, sprechend und stabil
+# FR-REQ-02 – IDs, sprechend und stabil
 Owner: REQUIREMENTS.md · Group: REQ · Status: draft
 ## Statement
-Die Skills müssen nur die ID-Arten FR, AC, OQ, ADR, SEC, DES und WP verwenden, IDs als Art-Gruppe-Nummer bilden (z. B. SEC-AUTH-01), wobei die Gruppe aus REQUIREMENTS.md oder dem Standard des Fachs stammt, und eine vergebene ID nie ändern oder neu vergeben.
+Anforderungen, Abnahmekriterien, Entscheidungen, offene Fragen und Pakete müssen eine ID der Form Art-Gruppe-Nummer haben (z. B. SEC-AUTH-01), die nie geändert oder neu vergeben wird.
 ## Rationale
-Der README-Abschnitt „IDs lesen“ erklärt Arten und Gruppen. Dateinamen sind die reine ID, damit Links stabil bleiben.
+Arten sind FR, SEC, DES (Anforderungen), AC, ADR, OQ und WP. Erläuternde Sätze brauchen keine ID. Dateinamen sind die reine ID. Der README-Abschnitt „IDs lesen“ erklärt Arten und Gruppen.
 source: user
 ## Acceptance criteria
+### AC-REQ-02
+```gherkin
+Given eine beliebige Anforderung
+When man ihre Erfüllung prüft
+Then lässt sich das mit Ja oder Nein beantworten.
+```
 ### AC-REQ-03
 ```gherkin
 Given alle Dokumente einer Spezifikation
 When man die ID-Arten sammelt
-Then kommen nur FR, AC, OQ, ADR, SEC, DES und WP vor.
+Then kommen nur die genannten vor.
 ```
 ### AC-REQ-04
 ```gherkin
@@ -25,6 +31,6 @@ When man die IDs vergleicht
 Then ist keine vergebene ID geändert oder neu vergeben, auch keine einer gelöschten Anforderung.
 ```
 ## Failure cases in real use
-- gelöschte Anforderung → [AC-REQ-05](#ac-req-05)
+- keine benannt
 ## References
 [FR-SPEC-09](FR-SPEC-09.md)

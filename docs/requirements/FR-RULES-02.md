@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: RULES · Status: draft
 ## Statement
 Die AGENTS.md eines Projekts müssen auf die Fachdokumente verweisen, statt sie zu wiederholen, jede Regel nur einmal enthalten und je Datei höchstens 4 KB und zusammen höchstens 12 KB groß sein.
 ## Rationale
-Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte nach [OQ-RULES-01](../../REQUIREMENTS.md#oq-rules-01).
+Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte (delegated). Auch Sicherheitsregeln je Technik stehen nur in SECURITY.md (delegated).
 source: user
 ## Acceptance criteria
 ### AC-RULES-03

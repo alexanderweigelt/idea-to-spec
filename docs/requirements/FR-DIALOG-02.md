@@ -1,9 +1,9 @@
-# FR-DIALOG-02 – Nur Wichtiges fragen, Rest als Annahme
+# FR-DIALOG-02 – Nur Wichtiges und begrenzt fragen, Rest als Annahme
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Die KI muss nur fragen, was weder Vorgaben noch Standards beantworten und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert, und alles andere, auch jede eigene Folgerung, als markierte Annahme setzen, die der Mensch gesammelt bestätigt.
+Die KI muss nur fragen, was weder Vorgaben noch Standards beantworten und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert, je Etappe höchstens 9 Fragen im Anforderungs-Skill und höchstens 3 in jedem weiteren, und alles andere, auch jede eigene Folgerung, als markierte Annahme setzen.
 ## Rationale
-In Testläufen gab ein Modell Folgerungen als Entscheidung des Menschen aus.
+Ein simulierter Lauf stellte 100 Fragen. Die Grenzen sind Startwerte (delegated) und gelten je Skill, damit jeder sie ohne gemeinsamen Zähler einhält. Zusammen sind es höchstens 30 je Etappe.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-03
@@ -36,7 +36,14 @@ Given ein Detail, das die KI aus einer Entscheidung folgert, ohne dass der Mensc
 When sie es festhält
 Then ist es eine markierte Annahme und keine Entscheidung mit Quelle „user“.
 ```
+### AC-DIALOG-28
+```gherkin
+Given eine erreichte Höchstzahl an Fragen
+When noch etwas offen ist
+Then setzt die KI ihre Empfehlung als markierte Annahme.
+```
 ## Failure cases in real use
-- Annahme bestätigt → [AC-SPEC-18](FR-SPEC-08.md#ac-spec-18)
+- Folgerung als Entscheidung des Menschen ausgegeben → [AC-DIALOG-25](#ac-dialog-25)
+- Alarm nach der letzten Frage → [FR-DIALOG-06](FR-DIALOG-06.md)
 ## References
-[FR-SPEC-08](FR-SPEC-08.md)
+[FR-DIALOG-01](FR-DIALOG-01.md), [FR-SPEC-08](FR-SPEC-08.md)

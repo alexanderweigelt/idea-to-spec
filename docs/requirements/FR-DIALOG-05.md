@@ -30,6 +30,7 @@ When die KI sie meldet
 Then sind es nur spürbare, die wichtigsten zuerst, jeder mit Empfehlung.
 ```
 ## Failure cases in real use
+- Entscheidung verbaut eine spätere Etappe → [AC-DIALOG-13](#ac-dialog-13)
 - Grenze der Plattform → [AC-DIALOG-13](#ac-dialog-13)
 - rechtliche Folge → [AC-DIALOG-13](#ac-dialog-13)
 - widersprüchliche Wünsche → [AC-DIALOG-13](#ac-dialog-13)

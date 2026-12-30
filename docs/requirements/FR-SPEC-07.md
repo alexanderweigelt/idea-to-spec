@@ -1,9 +1,9 @@
 # FR-SPEC-07 – Feste Formate, die Menschen lesen können
 Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Die Dokumente müssen in festen, anerkannten Formaten geschrieben sein, die ein Mensch ohne KI versteht und die der Agent nicht selbst wählt.
+Die Dokumente müssen in der Sprache des Nutzers und in festen, anerkannten Formaten geschrieben sein, die ein Mensch ohne KI versteht und die der Agent nicht selbst wählt.
 ## Rationale
-Am Projekt arbeiten auch Menschen, und Gherkin dient den automatisierten Tests.
+Am Projekt arbeiten auch Menschen, und Gherkin dient den automatisierten Tests. Gerüst und Form stecken in den Vorlagen, nicht in Regeltexten. Skills, AGENTS.md, IDs, Feldnamen und Code sind englisch.
 
 | Inhalt | Format |
 |---|---|
@@ -26,6 +26,12 @@ Then ist es das in dieser Anforderung genannte.
 Given ein Mensch, der das Fach kennt, aber am Gespräch nicht beteiligt war
 When er eine Anforderung liest
 Then kann er ohne Nachfrage sagen, was erfüllt sein muss.
+```
+### AC-SPEC-28
+```gherkin
+Given ein Nutzer, der deutsch schreibt
+When ein Skill mit ihm arbeitet
+Then sind Gespräch und Dokumente deutsch, außer das Projekt hat eine andere Dokumentsprache festgelegt.
 ```
 ## Failure cases in real use
 - keine benannt

@@ -36,9 +36,9 @@ Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-FLOW-01: Anforderung Nr.
 | Gruppe | Thema |
 |---|---|
 | SCOPE | Zweck und Abgrenzung |
-| FLOW | Ablauf und Fächer |
+| FLOW | Ablauf, Etappen und Fächer |
 | DIALOG | Gesprächsführung und Prüftiefe |
-| REQ | Anforderungen |
+| REQ | Anforderungen und IDs |
 | SPEC | Dokumente, Prüfung und Freigabe |
 | WP | Arbeitspakete |
 | RULES | Agentenregeln im Zielprojekt |
