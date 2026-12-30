@@ -4,7 +4,7 @@
 
 ### SEC-INPUT-01 – {{What must not be possible}}
 
-- Applies to: {{everything, topic names or planning}}
+- Applies to: {{IDs of requirements or criteria, topic names, everything or planning}}
 - Source: standard (ASVS 5.0, {{number}})
 
 {{What the product does, and how somebody can see it: with this input, this happens.}}

@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Jedes Abnahmekriterium muss mit Ja oder Nein prüfbar sein und darf nicht bestehen können, wenn der Nutzer nichts davon hat.
+## Beispiel
+- **Schlecht:** „Nach der Absage wird eine Nachricht verschickt.“ Das stimmt auch, wenn sie leer ist. Oder: „Der Plan ist übersichtlich.“ Ein Tester sagt Ja, der andere Nein.
+- **Gut:** „Der Trainer liest auf seinem Handy, welches Training an welchem Tag ausfällt.“
 ## Rationale
 In einem Projekt galt „lesbar“ als erfüllt, sobald der Kontrast stimmte. Das bestand auch unlesbarer Buchstabensalat, geprüft an einem sauberen Musterbild. Besonders gründlich geht der Skill bei allem vor, woran der zentrale Nutzen oder eine gefundene Schwierigkeit hängt.
 source: user, delegated

@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: LIFE · Status: draft
 ## Statement
 Wenn etwas hinzukommt, sich ändert, verschoben oder gestrichen wird, muss das zuständige Fach die vorhandene Aussage an ihrer Stelle umschreiben und daraus die Arbeit ableiten.
+## Beispiel
+- **Schlecht:** Auch Eltern sollen den Plan sehen. Unter „Nur Trainer sehen den Plan“ kommt ein zweiter Satz: „Eltern auch.“
+- **Gut:** Der vorhandene Satz heißt jetzt: „Trainer und Eltern sehen den Plan, nur Trainer buchen.“
 ## Rationale
 Die Spezifikation lebt so lange wie das Produkt. Der Anstoß kann aus jedem Fach, vom Nutzer oder aus dem Bauen kommen, jederzeit. Die Frage am Anfang lautet immer: Welche vorhandene Aussage stimmt dadurch nicht mehr? Nur wenn es keine gibt, entsteht eine neue.
 source: user, delegated
@@ -31,5 +34,5 @@ And werden alle Teile erst zusammen veröffentlicht.
 Given ein neuer Wunsch mitten in einer Etappe
 When der Skill ihn aufnimmt
 Then empfiehlt er jetzt oder später und nennt, was dafür weichen müsste
-And kommt, was eine Gefahr behebt, sofort an die erste Stelle und darf einzeln veröffentlicht werden.
+And kommt, was eine Gefahr behebt, sofort an die erste Stelle und wird vom zuletzt veröffentlichten Stand aus gebaut, damit es einzeln hinausgehen kann, ohne Unfertiges mitzunehmen.
 ```

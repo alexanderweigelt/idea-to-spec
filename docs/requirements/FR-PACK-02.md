@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
 Jedes Paket zum Bauen muss genau eine neue Sache liefern, die ein Mensch danach ausprobieren kann, mit allem, was sie dafür braucht, auch ihren Tests.
+## Beispiel
+- **Schlecht:** „Knopf blau machen“ ist zu klein, „die ganze App“ zu groß. „Datenbank einrichten“ kann niemand ausprobieren.
+- **Gut:** „Halle buchen“: Danach tippt ein Trainer eine Stunde an und sieht sie als belegt.
 ## Rationale
 Teilen nach festen Zahlen ergab Pakete mit rund 35 Zeilen Code, andere Pläne hatten versteckte Kreise. Den Zuschnitt verantwortet der Agent, nie der Mensch. Pakete laufen nacheinander, Riskantes zuerst, gleichzeitig nur, wenn mehrere Teams es wollen.
 source: user, delegated
@@ -11,6 +14,7 @@ source: user, delegated
 Given ein geplanter Zuschnitt
 When der Skill ihn einmal als Ganzes prüft
 Then ist Kleinkram ohne eigenen sichtbaren Nutzen in dem Paket, das ihn braucht
+And bringt das erste nur mit, was Starten und Testen verlangen; Veröffentlichen und Sichern kommen mit dem Paket, vor dessen echter Nutzung sie nötig sind
 And sind zwei Dinge nur getrennt, wenn jedes für sich nützt und man sie nicht in einem Zug ausprobiert.
 ```
 ### AC-PACK-06 – Wirklich machbar

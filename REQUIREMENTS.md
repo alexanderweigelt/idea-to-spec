@@ -14,13 +14,13 @@ Idea to Spec ist eine Sammlung von Skills, also Anleitungen für einen KI-Agente
 
 ## Die fünf Grundgedanken
 
-Aus ihnen folgen die meisten Anforderungen. Ist etwas nicht geregelt, entscheiden sie.
+Aus ihnen folgen die meisten Anforderungen. Ist etwas nicht geregelt, entscheiden sie. Alle Beispiele hier und in den Anforderungen erzählen vom selben ausgedachten Vorhaben: Ein Sportverein will einen Hallenplan im Internet, in dem Trainer die Halle buchen.
 
-1. **Geschrieben für jemanden, der nicht dabei war.** Er hat nur das Dokument vor sich und muss damit handeln können.
-2. **Jede Aussage hat einen Ort und einen Verantwortlichen.** Der Ort ist ein Thema oder die gemeinsame Grundlage. Dort steht, was heute gilt, und nur mit Zustimmung des Verantwortlichen ändert es sich.
-3. **Aufwand nur, wo er im Ergebnis etwas ändert.** Das gilt für Fragen, Text, Regeln, Prüfungen und Verbrauch, bei jeder Projektgröße.
-4. **Erst die Wirklichkeit entscheidet.** Was scheitern könnte, wird früh unter echten Bedingungen geprüft. Hält eine Zusage nicht stand, ändert sich der Plan und notfalls das Ziel. Was niemand prüfen kann, nimmt ein Mensch ausdrücklich in Kauf.
-5. **Ändern ist der Normalfall.** Offene Arbeit ist der Unterschied zwischen dem, was gelten soll, und dem, was zuletzt abgenommen wurde. Der erste Plan ist nur die erste Änderung.
+1. **Geschrieben für jemanden, der nicht dabei war.** Er hat nur das Dokument vor sich und muss damit handeln können. *„Siehe FR-12“ hilft ihm nicht, „Absagen kommen in fünf Minuten an“ schon.*
+2. **Jede Aussage hat einen Ort und einen Verantwortlichen.** Der Ort ist ein Thema oder die gemeinsame Grundlage. Dort steht, was heute gilt, und nur mit Zustimmung des Verantwortlichen ändert es sich. *Wer buchen darf, steht an einer Stelle, und nur die Projektleitung ändert es.*
+3. **Aufwand nur, wo er im Ergebnis etwas ändert.** Das gilt für Fragen, Text, Regeln, Prüfungen und Verbrauch, bei jeder Projektgröße. *„Darf jeder Trainer sofort buchen?“ ist eine Frage wert, „Punkt oder Strich im Datum?“ nicht.*
+4. **Erst die Wirklichkeit entscheidet.** Was scheitern könnte, wird früh unter echten Bedingungen geprüft. Hält eine Zusage nicht stand, ändert sich der Plan und notfalls das Ziel. Was niemand prüfen kann, nimmt ein Mensch ausdrücklich in Kauf. *Bevor die Absage-Nachricht gebaut wird, bekommen drei echte Handys eine zum Test.*
+5. **Ändern ist der Normalfall.** Offene Arbeit ist der Unterschied zwischen dem, was gelten soll, und dem, was zuletzt abgenommen wurde. Der erste Plan ist nur die erste Änderung. *Dürfen nun auch Eltern den Plan sehen, ändert man diesen Satz, und die Übersicht zeigt, dass das noch nicht gebaut ist.*
 
 ## Wichtige Wörter
 

@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: TALK · Status: draft
 ## Statement
 Die Skills müssen nach einem einzigen Start von selbst aufeinander folgen und dürfen nur anhalten, wenn ein Mensch antworten, etwas ausprobieren, freigeben oder sein Fach übernehmen muss.
+## Beispiel
+- **Schlecht:** Nach zehn Minuten Pause fragt der Skill alles noch einmal. Oder der Rechner geht kaputt, und sieben Antworten sind weg.
+- **Gut:** Am nächsten Tag sagt die Projektleitung „Mach weiter“. Alles Beantwortete ist da, auch auf einem anderen Rechner.
 ## Rationale
 Der Weg zur Spezifikation war für Menschen eine Qual: sieben einzelne Starts, wiederholte Bestätigungen, kein Überblick. In kleinen Projekten hat eine Person alle Rollen, in großen betreut jede Abteilung ihr Fach.
 source: user, delegated
@@ -24,11 +27,13 @@ And bekommt sie nur Fragen aus ihrem Fach.
 Given ein Gespräch, das nach einer Antwort abbricht
 When jemand später in einem neuen „Mach weiter“ sagt
 Then steht alles Beantwortete schon in den Dateien, und es geht beim nächsten offenen Schritt weiter, ohne Wiederholung
+And ist es vor jeder Nachricht ohne Rückfrage in Git gesichert, wo es einen gemeinsamen Speicherort gibt, auch dort, und getrennt vom Hauptstand, bis der Plan vollständig ist
 And weist der Skill darauf hin, wenn die Dateien veraltet sind.
 ```
 ### AC-TALK-16 – Entschiedenes sehen und ändern
 ```gherkin
 Given Entscheidungen, die ein Skill selbst getroffen hat
-When ein Fach fertig ist
-Then nennt er jede, die der Mensch im Ergebnis bemerken würde, und ein Satz genügt, um sie zu ändern.
+When die nächste Nachricht ohnehin ansteht, spätestens die Bitte um Freigabe
+Then nennt sie jede, die der Mensch im Ergebnis bemerken würde, und ein Satz genügt, um sie zu ändern
+And schickt ein Fach, das nichts zu fragen hat, dafür keine eigene Nachricht.
 ```

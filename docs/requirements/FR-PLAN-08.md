@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
 Bevor Arbeitspakete für eine Etappe entstehen, muss eine gemeinsame Prüfung Widersprüche und Lücken zwischen den Fächern lösen und die Projektleitung die Etappe freigeben.
+## Beispiel
+- **Schlecht:** Das Design zeigt einen Knopf „Absage zurücknehmen“, die Technik löscht abgesagte Termine sofort. Beim Bauen fällt es auf.
+- **Gut:** Die Prüfung findet das vorher. Die Projektleitung liest danach eine Seite und sagt Ja.
 ## Rationale
 Jedes Fach sieht nur sein Stück. Nur dieser Schritt darf Inhalte mehrerer Fächer ändern, mit Zustimmung der Verantwortlichen, wenn sich ihre Zusagen ändern. Vollständig heißt nicht lückenlos: In einer Probe halfen von 28 gemeldeten Stellen etwa acht, und das Ausarbeiten der übrigen brachte neue Mängel. Deshalb liest nur eine unbeteiligte Person oder ein unbeteiligter Agent.
 source: user, delegated
@@ -24,7 +27,7 @@ And hat er nur gemeldet, wo Leute verschieden urteilen würden, Daten verloren g
 ```gherkin
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
-Then sieht sie auf höchstens einer Seite Zweck, Umfang, Ausschlüsse, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage.
+Then sieht sie in einer einzigen kurzen Nachricht Zweck, Umfang, Ausschlüsse, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage.
 ```
 ### AC-PLAN-32 – Ohne Freigabe keine Baupakete
 ```gherkin

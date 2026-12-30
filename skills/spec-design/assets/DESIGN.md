@@ -11,6 +11,8 @@ typography:
     fontFamily: {{...}}
     fontSize: {{16px}}
     lineHeight: {{1.5}}
+  heading:
+    fontSize: {{24px}}
 spacing:
   md: {{16px}}
 ---
@@ -35,7 +37,7 @@ spacing:
 
 ### UI-STATE-01 – {{What people see when nothing is there, it worked, or it failed}}
 
-- Applies to: {{everything or topic names}}
+- Applies to: {{IDs of requirements or criteria, topic names or everything}}
 - Source: {{...}}
 
 {{Empty: ... Success: ... Error: ... Undo: ...}}

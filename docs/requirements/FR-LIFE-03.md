@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: LIFE · Status: draft
 ## Statement
 Wenn eine Änderung nur noch als weiterer Flicken möglich wäre, muss der Skill das betroffene Thema als Ganzes neu schreiben, bevor er die Änderung aufnimmt.
+## Beispiel
+- **Schlecht:** Trainer dürfen buchen, außer in den Ferien, außer der Cheftrainer, außer mittwochs.
+- **Gut:** Vor der nächsten Ausnahme wird „Wer darf wann buchen?“ einmal im Ganzen neu geschrieben, etwa als kleine Tabelle.
 ## Rationale
 Die Anforderungen dieses Projekts wuchsen durch viele einzelne Ergänzungen auf 50 Dateien mit 188 Kriterien. Dasselbe droht jedem Projekt, das über Jahre gepflegt wird. Ein Wunsch über mehrere Themen ist kein Anlass, er wird [aufgeteilt (FR-LIFE-01)](FR-LIFE-01.md). Was eine Gefahr behebt, wird sofort eingearbeitet und erst danach neu geordnet.
 source: user, delegated

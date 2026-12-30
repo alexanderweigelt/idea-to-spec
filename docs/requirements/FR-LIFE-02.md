@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: LIFE · Status: draft
 ## Statement
 Das Projekt muss jederzeit zeigen, worin die geltende Spezifikation von dem abweicht, was zuletzt gebaut und abgenommen wurde.
+## Beispiel
+- **Schlecht:** Jemand kürzt die Absagefrist im Text. Ein halbes Jahr später fällt auf, dass die Seite noch die alte verwendet.
+- **Gut:** Die Übersicht zeigt sofort: „Absagefrist: gebaut sind fünf Minuten, verlangt sind zwei.“ Daraus wird ein neues Paket.
 ## Rationale
 Verglichen wird mit dem Wortlaut, der im fertigen Paket steht. Er wird nach der Abnahme nie verändert und nie gelöscht. Am Anfang ist nichts gebaut, also ist alles offen. So brauchen erste Planung, Änderung und Streichung keine eigenen Verfahren, und Fertiges bleibt fertig.
 source: delegated
@@ -24,13 +27,13 @@ And gilt die Änderung im Zweifel als inhaltlich, und der Vermerk erlischt mit d
 ```gherkin
 Given eine gebaute Funktion, die gestrichen oder auf später verschoben wird
 When der zuständige Skill sie herausnimmt
-Then entsteht ein Rückbaupaket, das prüfbar sagt, was verschwindet, was bleibt und was mit vorhandenen Daten geschieht: behalten, übertragen, ausgeben oder löschen
+Then entsteht ein Rückbaupaket, das prüfbar sagt, was verschwindet, was bleibt und was mit vorhandenen Daten geschieht: behalten, übertragen, ausgeben oder löschen; weil die Anforderung schon gestrichen ist, stehen diese Prüfschritte im Paket selbst
 And zeigt das Prüfskript das Gestrichene als offen, bis dieses Paket abgenommen ist
 And hat die Projektleitung über die Daten entschieden, nachdem alle Themen und Fächer, die sie brauchen, gehört wurden.
 ```
 ### AC-LIFE-08 – Eine geänderte Grundlage erreicht alles Gebaute
 ```gherkin
-Given eine geänderte gemeinsame Regel, etwa zu Sicherheit, Farbe oder Technik
+Given eine geänderte oder neue gemeinsame Regel, etwa zu Sicherheit, Farbe oder Technik
 When sie gilt
-Then steht jedes fertige Paket, das sie verwendet, als offen da, bis ein Umbaupaket alle Stellen erneuert oder jemand anderes als der Verfasser begründet, dass nichts umzubauen ist.
+Then steht jedes fertige Paket, für das sie gilt, als offen da, bis ein Umbaupaket alle Stellen erneuert oder jemand anderes als der Verfasser begründet, dass nichts umzubauen ist.
 ```

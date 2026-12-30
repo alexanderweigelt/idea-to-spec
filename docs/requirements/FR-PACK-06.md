@@ -2,6 +2,9 @@
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
 Ein eigener Skill muss als letzter Schritt kurze AGENTS.md-Dateien schreiben und pflegen, die bauende Agenten zu den richtigen Dokumenten führen.
+## Beispiel
+- **Schlecht:** 50 Seiten Regeln, in denen der Startbefehl untergeht.
+- **Gut:** Eine Seite: So startest du, hier liegen die Aufträge, dann hältst du an, der da nimmt ab.
 ## Rationale
 In einem Projekt wuchsen diese Regeln auf 49 KB, und Agenten hielten sie nicht mehr ein. Die Grenzen sind Startwerte: 4 KB je Datei, 12 KB für alles, was in einem Ordner zusammen gilt. Kein anderer Skill ändert diese Dateien. Liest ein Werkzeug sie nicht, verweist dessen eigene Datei darauf.
 source: user, delegated (Grenzen)

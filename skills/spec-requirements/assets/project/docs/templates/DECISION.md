@@ -3,7 +3,7 @@ status: accepted
 ---
 # ADR-GROUP-01 – {{Decision in words}}
 
-- Applies to: {{everything, topic names or planning}}
+- Applies to: {{IDs of requirements or criteria, topic names, everything or planning}}
 - Source: {{user, given, standard or delegated}}
 
 ## Context and Problem Statement

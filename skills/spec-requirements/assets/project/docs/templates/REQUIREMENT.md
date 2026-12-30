@@ -9,7 +9,7 @@
 
 ## Why
 
-{{One to three sentences.}}
+{{One to three sentences, with a case from real use that shows it.}}
 
 ## Acceptance criteria
 
