@@ -7,7 +7,7 @@ description: Decide structure, technology and operation of a web project for the
 
 Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `DESIGN.md`, existing code. Creates: `ARCHITECTURE.md`, `docs/decisions/`.
 
-Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, say that `spec-requirements` must set it up, and stop.
+First read `docs/PLANNING_RULES.md` and follow it. If it is missing, stop and name `spec-requirements`.
 
 ## Decide
 
@@ -18,10 +18,10 @@ Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, 
 ## Write
 
 - `ARCHITECTURE.md` from `docs/ARCHITECTURE_TEMPLATE.md`. Link requirements, do not repeat them. Section 7 says how to start it locally, how to publish and how to go back. An automatic publication runs `node scripts/spec-check.mjs --release` first, so that nothing goes out that a human still has to check. Section 8 names the tool that runs the acceptance criteria as tests. Section 11 names what `Later` would find hard to change.
-- One file from `docs/DECISION_TEMPLATE.md` only for what several packages share or what is hard to undo, such as stack, storage, hosting or login. Usually 2 to 5, status `proposed`.
+- One file from `docs/DECISION_TEMPLATE.md` only for what several packages share or what is hard to undo, such as stack, storage, hosting or login. Status `proposed`.
 - Settle what two people building different packages would otherwise do differently: data fields and their limits, where data lives, error behaviour: what the user sees, what is stored, when a message goes away. No file lists.
 - A changed decision gets a new file; the old one becomes `superseded by ADR-…`.
 
 ## End
 
-Say briefly what was chosen, what it costs and the biggest risk. Next: `spec-security`.
+Say briefly what was chosen, what it costs and the biggest risk.

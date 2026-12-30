@@ -4,7 +4,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 Jedes Arbeitspaket muss wie ein Ticket eindeutig, erschöpfend und für sich verständlich sein.
 ## Rationale
 Es nennt Ziel, versprochene Abnahmekriterien, geltende Vorgaben, Vorgänger, Stand und offene Mängel. Vorgänger ist, was zum Anfangen oder zum Abnehmen fehlen würde. Jedes Kriterium der Etappe steckt in einem Paket.
-Höchstens 250 Wörter ohne Erzeugtes und Mängel (Startwert). Der Wortlaut steht im Paket, damit niemand ihn in mehreren Dateien suchen muss; nach dem Abschluss bleibt er, wie er abgenommen wurde. Kriterien statt ganzer Anforderungen, weil ein Paket sonst an einem hängt, das erst ein späteres erfüllbar macht; eine Anforderungs-ID steht für alle ihre Kriterien. Dateien liegen in docs/work-packages/, die erzeugte Übersicht in WORK_PACKAGES.md.
+Ein Umsetzungspaket hat höchstens 250 Wörter ohne Erzeugtes und Mängel (Startwert); bei Prüfungen durch Menschen gibt es keine Grenze, weil sie mit der Etappe wachsen. Der Wortlaut steht im Paket, damit niemand ihn in mehreren Dateien suchen muss; nach dem Abschluss bleibt er, wie er abgenommen wurde. Kriterien statt ganzer Anforderungen, weil ein Paket sonst an einem hängt, das erst ein späteres erfüllbar macht; eine Anforderungs-ID steht für alle ihre Kriterien. Die Nummer gilt über alle Gruppen und ist die Reihenfolge, Riskantes zuerst. Dateien liegen in docs/work-packages/, die erzeugte Übersicht in WORK_PACKAGES.md.
 Ein Entwickler nimmt sich eines, ein Agent arbeitet eines nach dem anderen ab.
 source: user
 ## Acceptance criteria

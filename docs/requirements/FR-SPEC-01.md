@@ -6,7 +6,7 @@ Bevor die Pakete einer Etappe entstehen, muss ein Prüf-Skill Widersprüche, Lü
 Was Umfang, Kosten, Machbarkeit oder Richtung ändert, entscheidet die Projektleitung, den Rest der Skill. Er gibt nichts an die Fach-Skills zurück.
 Vollständig heißt nicht lückenlos: In der sechsten Probe meldeten zwei Leser 28 Stellen zum ersten Paket. Etwa 8 halfen. Das Ausarbeiten der übrigen verlängerte den Text um ein Viertel und brachte die beiden einzigen Mängel.
 Früher brauchten 12 Befunde vier Fachläufe, und jeder Lauf erzeugte neue Fragen. Nur hier darf ein Skill Inhalte mehrerer Fächer ändern. Alle Fachverantwortlichen können teilnehmen.
-source: user
+source: user, delegated (Lesung und Freiheit des Bauenden)
 ## Acceptance criteria
 ### AC-SPEC-01 – Widersprüche und Lücken finden
 ```gherkin
@@ -31,7 +31,7 @@ Then löst er ihn selbst mit Quelle „delegated“ und nennt am Ende nur die An
 Given eine Etappe, deren Befunde gelöst sind
 When die Freigabe ansteht
 Then hat ein Unbeteiligter sie als Entwickler und einer als Tester gelesen, je einmal
-And hat jeder höchstens die 10 schädlichsten Stellen gemeldet, die schlimmste zuerst
+And hat jeder die schädlichen Stellen gemeldet, die schlimmste zuerst, je mit dem Schaden
 And zählt nur, wo zwei Leute ein Kriterium verschieden beurteilen würden, Daten verloren gehen oder das Ergebnis unbrauchbar wird
 And steht das bei der Freigabe, sonst legt das Prüfskript die Etappe nicht zum Schneiden frei.
 ```

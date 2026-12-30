@@ -17,7 +17,7 @@ Then sagt er, was fehlt, und legt keine Umsetzungspakete an.
 ```gherkin
 Given eine Etappe, die freigegeben werden soll
 When der Prüf-Skill um die Freigabe bittet
-Then legt er im Gespräch eine Zusammenfassung von höchstens einer Seite mit Zweck, Umfang, Ausschlüssen, Risiken und Annahmen vor.
+Then legt er im Gespräch eine Zusammenfassung von höchstens einer Seite mit Zweck, Umfang, Ausschlüssen, Risiken und Annahmen vor, auch bei einer großen Etappe.
 ```
 ### AC-SPEC-45 – Ungeprüftes Recht wird bewusst angenommen
 ```gherkin

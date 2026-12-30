@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
 Jedes Fach muss einen eigenen Skill haben, der anhand der vorhandenen Dateien arbeitet und Inhalte nur in seinen eigenen Dokumenten festlegt, beim ersten Mal wie bei jeder Änderung.
 ## Rationale
-So kann jede Abteilung ihr Fach selbst betreuen. In kleinen Projekten übernimmt eine Person mehrere Rollen.
+So kann jede Abteilung ihr Fach selbst betreuen. In kleinen Projekten übernimmt eine Person mehrere Rollen, dann gilt [Ein Start genügt, angehalten wird nur für den Menschen (FR-DIALOG-10)](FR-DIALOG-10.md).
 
 | Rolle | Dokument | Zuständig für |
 |---|---|---|

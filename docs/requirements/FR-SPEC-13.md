@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
 Was Design, Architektur und Sicherheit fürs Bauen festlegen, muss in kleinen, einzeln benannten Abschnitten stehen, die ein Paket auswählt und das Prüfskript einsetzt.
 ## Rationale
-In der fünften Probe standen Entscheidungen in den Dokumenten, aber nicht im Paket, obwohl der Skill es verlangte. Ein Entwickler schlug deshalb das Gegenteil vor. Eine geänderte Farbe oder Sicherheitsregel fiel nach dem Bauen niemandem auf. Ein Abschnitt ist eine Überschrift dritter Ebene mit höchstens 120 Wörtern (Startwert), bei einer Architekturentscheidung ihr Ergebnis. Formate und Gliederung der Dokumente bleiben.
+In der fünften Probe standen Entscheidungen in den Dokumenten, aber nicht im Paket, obwohl der Skill es verlangte. Ein Entwickler schlug deshalb das Gegenteil vor. Eine geänderte Farbe oder Sicherheitsregel fiel nach dem Bauen niemandem auf. Ein Abschnitt ist eine Überschrift dritter Ebene mit höchstens 120 Wörtern (Startwert, gilt je Abschnitt und damit bei jeder Projektgröße), bei einer Architekturentscheidung ihr Ergebnis. Formate und Gliederung der Dokumente bleiben.
 source: delegated
 ## Acceptance criteria
 ### AC-SPEC-46 – Text ohne Abschnitt fällt auf

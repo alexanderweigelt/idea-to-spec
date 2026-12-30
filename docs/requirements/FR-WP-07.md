@@ -4,8 +4,8 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 Wer ein Paket abnimmt, muss zu einem Ergebnis kommen und darf es nur wegen eines Mangels ablehnen.
 ## Rationale
 Ein Mangel ist ein nachstellbarer Verstoß gegen ein Kriterium des Pakets oder eine Vorgabe, die dafür schon gilt.
-Ein Paket brauchte bis zu 11 Runden, Entschiedenes wurde wieder geöffnet, und Tests waren grün trotz Mängeln. Wer selbst baut, könnte sonst sein Kriterium passend machen.
-source: delegated
+Bei autonomer Arbeit darf auch ein anderer Agent abnehmen. Ein Paket brauchte bis zu 11 Runden, Entschiedenes wurde wieder geöffnet, und Tests waren grün trotz Mängeln. Wer selbst baut, könnte sonst sein Kriterium passend machen.
+source: user, delegated
 ## Acceptance criteria
 ### AC-WP-30 – Was ein Mangel ist
 ```gherkin

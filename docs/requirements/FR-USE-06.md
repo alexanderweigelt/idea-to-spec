@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: USE · Status: draft
 ## Statement
 Der Anforderungs-Skill muss die Regeln, die für jedes Fach gelten, einmal ins Zielprojekt schreiben, und alle weiteren Skills müssen sie dort lesen und befolgen.
 ## Rationale
-Früher stand dieselbe Regel in jedem Fachprompt. Das kostete Platz, und die Fassungen liefen auseinander. Die Datei heißt docs/PLANNING_RULES.md und ist englisch wie die Skills. In einer SKILL.md bleibt nur das eigene Fach. In die AGENTS.md gehören diese Regeln nicht, denn die liest auch, wer baut.
+Früher stand dieselbe Regel in jedem Fachprompt. Das kostete Platz, und die Fassungen liefen auseinander. Die Datei heißt docs/PLANNING_RULES.md und ist englisch wie die Skills. In einer SKILL.md bleibt nur das eigene Fach. Der gemeinsame Teil hat selbst höchstens 4 KB. In die AGENTS.md gehören diese Regeln nicht, denn die liest auch, wer baut.
 source: user
 ## Acceptance criteria
 ### AC-USE-14 – Keine Regel doppelt
@@ -28,6 +28,6 @@ Then sind die gemeinsamen Regeln aktuell und die Ergänzungen unverändert.
 ```gherkin
 Given die Planungsregeln eines Projekts
 When das Prüfskript läuft
-Then meldet es mehr als 4 KB als Fehler
+Then meldet es mehr als 4 KB eigene Ergänzungen als Fehler
 And verweist die AGENTS.md nicht zum Bauen darauf.
 ```

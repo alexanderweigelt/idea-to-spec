@@ -7,7 +7,7 @@ description: Create, shrink and maintain the AGENTS.md files of a web project, s
 
 Needs: `docs/work-packages/`. Uses: `ARCHITECTURE.md`, `CONTRIBUTING.md`, build files, existing `AGENTS.md`. Creates: `AGENTS.md` in the root, and in folders that need rules of their own. No other skill touches these files.
 
-Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, say that `spec-requirements` must set it up, and stop. The planning rules stay there: whoever builds does not need them.
+First read `docs/PLANNING_RULES.md` and follow it. If it is missing, stop and name `spec-requirements`.
 
 ## Write
 
@@ -25,4 +25,4 @@ List what to merge, replace or delete and why, and change it after the human agr
 
 ## End
 
-At most 4 KB per file and 12 KB together. Is it clear to an agent without prior knowledge what to read for one package? Say which package to build first.
+At most 4 KB per file, and 12 KB for a folder with those above it. Is it clear to an agent without prior knowledge what to read for one package? Say which package to build first.

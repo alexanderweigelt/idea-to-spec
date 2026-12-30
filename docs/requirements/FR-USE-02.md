@@ -22,7 +22,7 @@ Then erkennt er den Stand aus den Dateien.
 ```gherkin
 Given Entscheidungen anderer Fächer oder ein veralteter Stand des Repositorys
 When ein Skill startet
-Then liest er die geltenden Entscheidungen aller Fächer und weist auf den veralteten Stand hin, oder darauf, dass er ihn nicht prüfen konnte.
+Then liest er die geltenden Entscheidungen aller Fächer, nicht jede ihrer Dateien, und weist auf den veralteten Stand hin, oder darauf, dass er ihn nicht prüfen konnte.
 ```
 ### AC-USE-12 – Abbruch ohne Verlust
 ```gherkin

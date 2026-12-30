@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: RULES · Status: draft
 ## Statement
 Die AGENTS.md eines Projekts müssen klein bleiben und auf die Fachdokumente verweisen, statt sie zu wiederholen.
 ## Rationale
-Je Datei sind höchstens 4 KB erlaubt, zusammen höchstens 12 KB. Jede Regel steht nur einmal.
+Je Datei sind höchstens 4 KB erlaubt. Was ein Agent für einen Ordner zusammen lesen muss, also dessen Datei und die der Ordner darüber, sind höchstens 12 KB; ein großes Projekt darf mehr Ordner haben. Jede Regel steht nur einmal.
 Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte (delegated).
 source: user
 ## Acceptance criteria

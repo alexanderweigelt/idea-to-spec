@@ -1,10 +1,10 @@
-# FR-DIALOG-02 – Nur Wichtiges und begrenzt fragen, Rest als Annahme
+# FR-DIALOG-02 – Nur fragen, was zählt, Rest als Annahme
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Die KI darf nur fragen, was keine Vorgabe und kein Standard beantwortet und was Umfang, Kosten, Machbarkeit oder Prüfbarkeit ändert.
+Die KI darf nur fragen, was keine Unterlage beantwortet, das Ergebnis spürbar ändert und nur der Mensch aus seinem Fach beantworten kann.
 ## Rationale
-Alles andere wird eine markierte Annahme, auch jede eigene Folgerung. Je Etappe stellt der Anforderungs-Skill höchstens 9 Fragen, jeder weitere höchstens 3.
-Ein simulierter Lauf stellte 100 Fragen. Die Grenzen sind Startwerte (delegated) und gelten je Skill, damit jeder sie ohne gemeinsamen Zähler einhält. Zusammen sind es höchstens 30 je Etappe.
+Alles andere wird eine markierte Annahme, auch jede eigene Folgerung. Unterlagen sind Vorgaben, Verträge, Dokumente und Standards. Spürbar ist, was Umfang, Kosten, Machbarkeit, Prüfbarkeit oder das Erleben der Person ändert.
+Früher drifteten Fragen in belanglose Details ab, ein simulierter Lauf stellte 100. Eine feste Höchstzahl löst das nicht: Sie ist für ein riesiges Projekt zu klein und für eine winzige Seite zu groß.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-03 – Geregeltes wird nicht gefragt
@@ -38,11 +38,18 @@ Given ein Detail, das die KI aus einer Entscheidung folgert, ohne dass der Mensc
 When sie es festhält
 Then ist es eine markierte Annahme und keine Entscheidung mit Quelle „user“.
 ```
-### AC-DIALOG-28 – Höchstzahl an Fragen erreicht
+### AC-DIALOG-28 – Jederzeit genug
 ```gherkin
-Given eine erreichte Höchstzahl an Fragen
-When noch etwas offen ist
-Then setzt die KI ihre Empfehlung als markierte Annahme und nennt jede mit spürbaren Kosten sofort im Gespräch.
+Given offene wichtige Fragen
+When der Mensch aufhören will oder den Rest der KI überlässt
+Then setzt sie ihre Empfehlungen als markierte Annahmen und nennt jede mit spürbaren Folgen sofort.
+```
+### AC-DIALOG-41 – Nichts Belangloses
+```gherkin
+Given eine Frage, auch im kleinsten Projekt
+When man beide Antworten durchspielt
+Then würde der Mensch im Ergebnis einen Unterschied bemerken
+And betrifft sie nicht die Arbeitsweise der Skills, etwa Grenzen, Dateien oder IDs.
 ```
 ## Failure cases in real use
 - Alarm nach der letzten Frage → [Alarme sofort (FR-DIALOG-06)](FR-DIALOG-06.md)

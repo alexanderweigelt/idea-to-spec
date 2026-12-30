@@ -7,7 +7,7 @@ description: Decide appearance, layout, components and accessibility of a web pr
 
 Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `ARCHITECTURE.md`, brand rules, existing interface. Creates: `DESIGN.md`, `DES` requirements in `docs/requirements/`.
 
-Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, say that `spec-requirements` must set it up, and stop. No user interface: say so and go on to `spec-architecture`.
+First read `docs/PLANNING_RULES.md` and follow it. If it is missing, stop and name `spec-requirements`. No user interface: say so and go on to `spec-architecture`.
 
 ## Decide
 
@@ -19,9 +19,9 @@ Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, 
 
 - `DESIGN.md` from `docs/DESIGN_TEMPLATE.md`. The values in the front matter are binding, the text explains how to use them. Check the contrast of text and background by calculation.
 - Accessibility covers the interface, WCAG 2.2 AA. Deviations need a reason.
-- A `DES` requirement from `docs/REQUIREMENT_TEMPLATE.md`, owner `DESIGN.md`, only for what can be tested and is not in a requirement yet. Usually 1 to 3.
+- A `DES` requirement from `docs/REQUIREMENT_TEMPLATE.md`, owner `DESIGN.md`, only for what can be tested and is not in a requirement yet.
 - Each screen and component says what it shows first, when empty and in every error, in exact words, in which order, and what makes a message go away.
 
 ## End
 
-Let the human see it: a throwaway HTML page with the main screen and its states in these values, outside the repository. Say what is assumed. Agreed changes go into `DESIGN.md`. Next: `spec-architecture`.
+Let the human see it: a throwaway HTML page with the main screen and its states in these values, outside the repository. Do not wait: changes are welcome until the approval.

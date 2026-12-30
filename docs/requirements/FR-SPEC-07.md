@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
 Die Dokumente müssen in der Sprache des Nutzers und in festen, anerkannten Formaten geschrieben sein, die der Agent nicht selbst wählt.
 ## Rationale
-Am Projekt arbeiten auch Menschen, und Gherkin dient den automatisierten Tests. Gerüst und Form stecken in den Vorlagen, nicht in Regeltexten. Skills, AGENTS.md, IDs, Feldnamen und Code sind englisch.
+Am Projekt arbeiten auch Menschen, und Gherkin dient den automatisierten Tests. Gerüst und Form stecken in den Vorlagen, nicht in Regeltexten. Skills, AGENTS.md, IDs, Feldnamen, Gherkin-Schlüsselwörter und Code sind englisch (delegated).
 
 | Inhalt | Format |
 |---|---|

@@ -134,10 +134,14 @@ test('setup: a new project passes the check, existing files stay as they are', (
 test('shared planning rules: once in the project, not in the skills', () => {
   for (const name of names) {
     const skill = readFileSync(join(skills, name, 'SKILL.md'), 'utf8');
-    assert.match(skill, /Read `docs\/PLANNING_RULES\.md`/, name);
+    assert.match(skill, /[Rr]ead `docs\/PLANNING_RULES\.md`/, name);
     assert.doesNotMatch(skill, /OUTDATED|PLANNING BLOCKED|numbered options|at most \d questions|raise a limit|decide yourself"|OQ-GROUP/i, name);
   }
-  fails(/PLANNING_RULES\.md: \d+ bytes, at most 4096/, {}, { prepare: (dir) => text(dir, 'docs/PLANNING_RULES.md', (t) => t + 'x'.repeat(4000)) });
+  const shared = readFileSync(join(skills, 'spec-requirements/assets/project/docs/PLANNING_RULES.md'));
+  assert.ok(shared.length <= 4096, `${shared.length} bytes`);
+  const own = (n) => ({ prepare: (dir) => text(dir, 'docs/PLANNING_RULES.md', (t) => t + 'x'.repeat(n)) });
+  assert.equal(check(good, own(4000)).code, 0);
+  fails(/PLANNING_RULES\.md: \d+ bytes, at most 4096 of your own/, {}, own(4200));
   assert.match(check(good, { prepare: (dir) => rmSync(join(dir, 'docs/PLANNING_RULES.md')) }).out, /missing: docs\/PLANNING_RULES\.md, which spec-requirements sets up/);
 });
 
@@ -216,7 +220,7 @@ test('checks only a human can do', () => {
   const second = { edit: { 'REQUIREMENTS.md': (t) => t.replace('Current stage: 1', 'Current stage: 2') } };
   fails(/stage 1 is not finished: WP-LOAN-04/, { ...done, [`${W}4.md`]: human() }, second);
   fails(/which only a human can finish/, { [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-04' }), [`${W}4.md`]: human() });
-  fails(/more than one open package for human checks: WP-LOAN-04, WP-LOAN-05/, { [`${W}4.md`]: human(), [`${W}5.md`]: human().replace('WP-LOAN-04', 'WP-LOAN-05') });
+  fails(/more than one open package for human checks by \S+: WP-LOAN-04, WP-LOAN-05/, { [`${W}4.md`]: human(), [`${W}5.md`]: human().replace('WP-LOAN-04', 'WP-LOAN-05') });
   fails(/needs a line for AC-LOAN-01/, { [`${W}4.md`]: human({ more: '## Passed when\nAlles gut.\n' }) });
   fails(/Result must begin with "Passed: "/, { [`${W}4.md`]: closed.replace('Passed: geprüft', 'Fertig') });
   fails(/only in a package of kind clarify or trial/, { [`${W}3.md`]: wp(3, { human: 'user' }) });
@@ -247,17 +251,16 @@ test('no new packages while there are errors', () => {
   assert.match(out, /Not ready for new packages, missing: repair of 1 error/);
 });
 
-test('words: too much text stops the planning, never the building', () => {
+test('words: too much text is a hint that grows with the project, never a stop', () => {
   const long = (n) => ({ edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(n)}`) } });
-  const during = check(good, long(8000));
-  assert.equal(during.code, 0);
-  assert.match(during.out, /NOTE 8\d\d\d words .*Largest: REQUIREMENTS\.md/);
   const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
-  assert.match(check(unbuilt, long(5000)).out, /^Ready for new packages[\s\S]*NOTE 5\d\d\d words/m);
-  const { code, out } = check(unbuilt, long(8000));
-  assert.equal(code, 1);
-  assert.match(out, /ERROR specification: 8\d\d\d words .*move scope to Later/);
-  const count = (files) => Number(check(files).out.match(/(\d+) of 8000 words/)[1]);
+  for (const files of [good, unbuilt]) {
+    const { code, out } = check(files, long(20000));
+    assert.equal(code, 0);
+    assert.match(out, /NOTE 20\d\d\d words .*Largest: REQUIREMENTS\.md.*For 2 requirements about 1900 are usual/);
+  }
+  assert.doesNotMatch(check(good, long(1000)).out, /are usual/);
+  const count = (files) => Number(check(files).out.match(/(\d+) words/)[1]);
   assert.equal(count(good), count({ ...good, [`${W}4.md`]: wp(4), 'AGENTS.md': 'Regeln für alle.' }));
   assert.equal(count({ ...good, 'docs/requirements/alt/notiz.md': 'wort '.repeat(50) }), count(good) + 50);
 });
@@ -437,7 +440,10 @@ test('faulty links and texts', () => {
   fails(/FR-LOAN-09 does not exist/, { [`${R}2.md`]: fr(2, { more: '## Failure cases in real use\nFR-LOAN-09\n' }) });
   fails(/Gherkin belongs only/, { [`${W}3.md`]: wp(3, { more: '```gherkin\nGiven x\n```\n' }) });
   fails(/AGENTS\.md: 5000 bytes/, { 'AGENTS.md': 'x'.repeat(5000) });
-  fails(/all files together/, { 'AGENTS.md': 'x'.repeat(4000), 'a/AGENTS.md': 'x'.repeat(4000), 'b/AGENTS.md': 'x'.repeat(4000), 'c/AGENTS.md': 'x'.repeat(4000) });
+  // What an agent reads for one folder is limited, not the number of folders.
+  const agents = (...dirs) => Object.fromEntries(dirs.map((d) => [`${d}AGENTS.md`, 'x'.repeat(4000)]));
+  assert.equal(check({ ...good, ...agents('', 'a/', 'b/', 'c/', 'ab/') }).code, 0);
+  fails(/a\/b\/c\/AGENTS\.md: 16000 bytes together/, agents('', 'a/', 'a/b/', 'a/b/c/'));
   fails(/not an arc42 section/, {}, { edit: { 'ARCHITECTURE.md': (t) => `${t}\n## 5. Ordner\n` } });
   fails(/Later holds only lines/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Later', '## Later\nIrgendwas') } });
   fails(/FR-LOAN-02 is already defined/, {}, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Later', '## Later\n- FR-LOAN-02 – Erinnerung') } });
@@ -535,9 +541,10 @@ test('faulty packages', () => {
   const more = (last) => Object.fromEntries([4, 5, 6, 7, 8, 9].filter((n) => n <= last).map((n) => [`${W}${n}.md`, wp(n)]));
   assert.doesNotMatch(check({ ...good, ...more(6) }).out, /NOTE/);
   const hint = check({ ...good, ...more(9) });
-  assert.match(hint.out, /NOTE 8 open build packages/);
-  assert.equal(hint.code, 0);
-  fails(/ERROR .*9 open build packages.*merge packages, or let spec-review/, { ...more(9), 'docs/work-packages/WP-LOAN-10.md': wp(3).replace('WP-LOAN-03', 'WP-LOAN-10') });
+  assert.doesNotMatch(hint.out, /open build packages in/);
+  const many = check({ ...good, ...more(9), 'docs/work-packages/WP-LOAN-10.md': wp(3).replace('WP-LOAN-03', 'WP-LOAN-10') });
+  assert.match(many.out, /NOTE 9 open build packages in stage 1\. Would a smaller part/);
+  assert.equal(many.code, 0);
 });
 
 test('stages, approval and open questions', () => {
@@ -569,4 +576,23 @@ test('history: names and commit hashes are found, deleted IDs are not offered ag
   } });
   const { out } = check({ ...good, [`${R}7.md`]: fr(7) }, { prepare: (dir) => { commit(dir); rmSync(join(dir, `${R}7.md`)); } });
   assert.match(out, /FR-LOAN-08/);
+});
+
+test('the script names the next planning step', () => {
+  const next = (files, options) => check(files, options).out.match(/^Next planning step: (.*)$/m)?.[1];
+  const goal = (t) => t.replace('## Goal\n', '## Goal\nVerleihen.\n');
+  const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
+  const at = (files, options = {}) => next(files, { ...options, edit: { 'REQUIREMENTS.md': goal } });
+  assert.equal(next({}, { approved: false }), 'spec-requirements');
+  const { 'docs/decisions/ADR-STACK-01.md': d, 'SECURITY.md': s, ...first } = unbuilt;
+  const linkless = Object.fromEntries(Object.entries(first));
+  assert.match(at(linkless, { approved: false }), /^spec-design, or spec-architecture/);
+  assert.equal(at({ ...linkless, 'DESIGN.md': bar.replace('[Regel](SECURITY.md#eingaben)', 'Regel') }, { approved: false }), 'spec-architecture');
+  assert.equal(at({ ...first, 'docs/decisions/ADR-STACK-01.md': d }, { approved: false }), 'spec-security');
+  assert.equal(at(unbuilt, { approved: false }), 'spec-review');
+  assert.equal(at(unbuilt), 'spec-packages');
+  assert.equal(at(good), 'spec-rules');
+  assert.equal(at({ ...good, 'AGENTS.md': 'Regeln.' }), undefined);
+  const small = { prepare: (dir) => text(dir, 'README.md', (t) => t.replace('read by developer and tester', 'read by an outsider')) };
+  assert.equal(at(unbuilt, small), 'spec-packages');
 });

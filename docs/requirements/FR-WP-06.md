@@ -10,7 +10,7 @@ source: delegated
 ```gherkin
 Given ein solches Kriterium, auch wenn es sich erst beim Bauen zeigt
 When es erkannt ist
-Then steht es im einen offenen Klärungspaket der Etappe, mit Rolle, Erfolgskriterium und Vorbereitung durch Agenten
+Then steht es im offenen Klärungspaket der Rolle, die es prüft, mit Erfolgskriterium und Vorbereitung durch Agenten
 And steht es zusätzlich im Umsetzungspaket, das etwas dafür baut
 And wartet kein Umsetzungspaket auf das Klärungspaket
 And wird es auch abgenommen, wenn nur eine Umgebung fehlt, etwa ein Browser.

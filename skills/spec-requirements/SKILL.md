@@ -1,6 +1,6 @@
 ---
 name: spec-requirements
-description: Turn a web project idea or a signed contract into short, testable requirements for the next usable stage and set up the spec structure. First planning step; also for changes, after a failed trial or for the next stage.
+description: Turn a web project idea or a signed contract into short, testable requirements for the next usable stage and set up the spec structure. First planning step; also to continue planning, for changes, after a failed trial or for the next stage.
 ---
 
 # Requirements (project lead)
@@ -16,7 +16,7 @@ Needs: one sentence about the idea, or a contract. Creates: `REQUIREMENTS.md`, `
 
 ## 1. Frame
 
-Fill `REQUIREMENTS.md` briefly, no requirement files yet: goal with central benefit, users, constraints, core functions, exclusions. Constraints include the devices the human has for trying things out. Every other wish is a line under `Later`: `- FR-GROUP-01 – title`. The README begins with one or two sentences on what the product does.
+Begin by saying what the person could use first and what later, then ask. Fill `REQUIREMENTS.md` briefly, no requirement files yet: goal with central benefit, users, who else looks after a discipline, constraints, core functions, exclusions. Constraints include the devices the human has for trying things out. Every other wish is a line under `Later`: `- FR-GROUP-01 – title`. The README begins with one or two sentences on what the product does.
 
 Check the constraints together. Clarify ambiguous ones: does "no account" also bind the provider? If hardly any way remains, show which single loosening opens which way. Never reinterpret one, not even as an assumption: the human would notice only in the finished product.
 
@@ -31,10 +31,10 @@ Name it with a difficult everyday case and your countermeasure. If that fails, d
 
 ## 3. Stage
 
-The smallest part someone can sensibly use, at most 5 things to try out: `Current stage: 1 – <name>`. One file per requirement from `docs/REQUIREMENT_TEMPLATE.md`: flows, roles and rights, quality goals. Omit the obvious; name what does not apply.
+The smallest part someone can sensibly use: `Current stage: 1 – <name>`. One file per requirement from `docs/REQUIREMENT_TEMPLATE.md`: flows, roles and rights, quality goals. Omit the obvious; name what does not apply.
 
 Read each criterion as a tester who has nothing else: starting state, action and visible result are there, and two testers reach the same answer. A measured value has number, condition and way of measuring; an unsure number is a starting value, marked as an assumption.
 
 ## End
 
-Requirements stay `draft` until `spec-review`. Report what the stage delivers and omits and the risk. Next: for a trial the sentence to give an agent, "Carry out docs/work-packages/WP-….md"; else `spec-design` with a user interface, `spec-architecture` without.
+Requirements stay `draft` until `spec-review`. Say what the stage delivers and omits, and the risk. For a trial, give the sentence for an agent: "Carry out docs/work-packages/WP-….md".

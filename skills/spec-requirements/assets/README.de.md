@@ -31,4 +31,6 @@ Zuerst lesen: [REQUIREMENTS.md](REQUIREMENTS.md) sagt, was gebaut wird und warum
 
 Etwas von Hand ändern: die Datei der Anforderung im Texteditor ändern, dann `node scripts/spec-check.mjs` ausführen. Das Skript erneuert alle erzeugten Stellen, prüft die Dokumente und sagt, was noch zu tun ist.
 
+Weiterplanen: Sage deinem Agenten „Mach mit der Spezifikation weiter“. Er liest den Stand aus den Dateien.
+
 Freigaben:

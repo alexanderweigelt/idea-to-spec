@@ -11,12 +11,12 @@ import { basename, dirname, join, normalize, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const LIMITS = {
-  wordsHint: 5000, wordsPerStage: 8000, // hint, stop: documents, requirements and decisions; packages, AGENTS.md and generated parts do not count
+  words: 1500, wordsPerRequirement: 200, // hint only, for documents, requirements and decisions together
   ruleWords: 120, // one section a package can choose
-  packagesHint: 5, packagesPerStage: 8, // open build packages of the current stage
+  packagesHint: 8, // open build packages of the current stage, hint only
   packageWords: 250, rounds: 3, // without generated parts and defects; the third round is the last one
   fileLines: 40, // without blank lines
-  rulesFile: 4 * 1024, rulesAll: 12 * 1024, // bytes of AGENTS.md; the first one also of docs/PLANNING_RULES.md
+  rulesFile: 4 * 1024, rulesAll: 12 * 1024, // bytes: one AGENTS.md, and all that apply in one folder; the first one also for what a project adds to docs/PLANNING_RULES.md
 };
 const ROLES = ['user', 'given', 'standard', 'delegated'];
 const OWNERS = { FR: ['REQUIREMENTS.md', 'LEGAL.md'], DES: ['DESIGN.md'], SEC: ['SECURITY.md'] };
@@ -244,7 +244,7 @@ for (const file of list('docs/work-packages')) {
   if (p.kind === 'trial' && p.status === 'done' && !/^(Passed|Failed): \S/.test(section(text, 'Result'))) fail(file, 'Result of a trial must begin with "Passed: " or "Failed: "');
   p.failed = p.kind === 'trial' && p.status === 'done' && /^Failed: /.test(section(text, 'Result'));
   const own = words(byHand(text)) - words(p.defects);
-  if (own > LIMITS.packageWords) fail(file, `${own} words, at most ${LIMITS.packageWords}; evidence and progress belong in the pull request`);
+  if (p.kind === 'build' && own > LIMITS.packageWords) fail(file, `${own} words, at most ${LIMITS.packageWords}; evidence and progress belong in the pull request`);
 }
 const number = (id) => Number(id.match(/\d+$/)[0]);
 const numbered = [...packages].sort(([a], [b]) => number(a) - number(b));
@@ -290,7 +290,7 @@ for (const [id, p] of open) {
 // Stages, approval and coverage
 const readme = read('README.md');
 const approved = (n) => new RegExp(`^- Stage ${n}: approved \\((${ROLES.join('|')}), \\d{4}-\\d{2}-\\d{2}\\)`, 'm').test(readme);
-const readFirst = (n) => new RegExp(`^- Stage ${n}: approved \\(.*\\), read by developer and tester`, 'm').test(readme);
+const readFirst = (n) => new RegExp(`^- Stage ${n}: approved \\(.*\\), read by (developer and tester|an outsider)`, 'm').test(readme);
 const drafts = [...requirements].filter(([, r]) => r.status !== 'confirmed').map(([id]) => id);
 const proposed = [...decisions].filter(([, d]) => d.status === 'proposed').map(([id]) => id);
 const builds = (n) => ordered.filter(([, p]) => p.kind === 'build' && p.stage === n && p.status !== 'dropped');
@@ -300,15 +300,16 @@ for (let n = 1; n < stage; n += 1) {
   if (!builds(n).length) fail('REQUIREMENTS.md', `stage ${stage} has begun, but nothing of stage ${n} was built`);
 }
 const openBuilds = builds(stage).filter(([, p]) => p.live);
-const tooMany = `${openBuilds.length} open build packages in stage ${stage}, usually at most ${LIMITS.packagesHint}, never more than ${LIMITS.packagesPerStage}; merge packages, or let spec-review move scope to Later`;
-if (openBuilds.length > LIMITS.packagesPerStage) fail('docs/work-packages', tooMany);
 if (openBuilds.length) {
   if (!approved(stage)) fail('README.md', `build packages exist, but the line "- Stage ${stage}: approved (user, YYYY-MM-DD)" is missing`);
   if (questions.length) fail('docs/work-packages', `build packages exist, but questions are open: ${questions.join(' | ')}`);
 }
 for (let n = 1; n <= stage; n += 1) {
-  const checks = ordered.filter(([, p]) => p.stage === n && p.checks.length && p.live).map(([id]) => id);
-  if (checks.length > 1) fail('docs/work-packages', `stage ${n} has more than one open package for human checks: ${checks.join(', ')}; merge them`);
+  const checks = ordered.filter(([, p]) => p.stage === n && p.checks.length && p.live);
+  for (const who of new Set(checks.map(([, p]) => p.who))) {
+    const mine = checks.filter(([, p]) => p.who === who).map(([id]) => id);
+    if (mine.length > 1) fail('docs/work-packages', `stage ${n} has more than one open package for human checks by ${who}: ${mine.join(', ')}; merge them`);
+  }
 }
 
 // Nobody should have to look an ID up: a bare ID in a text becomes a link with its title.
@@ -595,19 +596,21 @@ for (const file of files) {
 for (const group of new Set([...defined.keys()].map((id) => id.split('-')[1]))) {
   if (!new RegExp(`^\\| *${group} *\\| *[^| ]`, 'm').test(readme)) fail('README.md', `the group ${group} is not explained in the table of groups ("| ${group} | topic |")`);
 }
-const maxWords = LIMITS.wordsPerStage * Math.max(stage, 1);
+const fitting = LIMITS.words + LIMITS.wordsPerRequirement * requirements.size;
 const notes = [];
-if (total > LIMITS.wordsHint * Math.max(stage, 1)) {
+if (total > fitting) {
   const text = `${total} words in documents, requirements and decisions. Largest: ${sizes.sort((a, b) => b[1] - a[1]).slice(0, 3).map(([f, n]) => `${f} (${n})`).join(', ')}`;
-  if (total > maxWords && !builds(stage).length) fail('specification', `${text}. At most ${maxWords}; shorten or move scope to Later`);
-  else notes.push(`${text}. From ${LIMITS.wordsHint} per stage on it gets hard to keep in view: shorten what nobody needs. This stops nothing`);
+  notes.push(`${text}. For ${requirements.size} requirements about ${fitting} are usual: shorten what nobody needs. This stops nothing`);
 }
 const planning = 'docs/PLANNING_RULES.md';
-if (Buffer.byteLength(read(planning)) > LIMITS.rulesFile) fail(planning, `${Buffer.byteLength(read(planning))} bytes, at most ${LIMITS.rulesFile}; shorten the rules of this project below the end mark`);
+const added = Buffer.byteLength(read(planning).replace(/<!-- planning-rules:[\s\S]*<!-- \/planning-rules -->/, ''));
+if (added > LIMITS.rulesFile) fail(planning, `${added} bytes, at most ${LIMITS.rulesFile} of your own; shorten the rules of this project below the end mark`);
 const bytes = rules.map((f) => [f, Buffer.byteLength(read(f))]);
 for (const [f, n] of bytes) if (n > LIMITS.rulesFile) fail(f, `${n} bytes, at most ${LIMITS.rulesFile}`);
-const allBytes = bytes.reduce((sum, [, n]) => sum + n, 0);
-if (allBytes > LIMITS.rulesAll) fail('AGENTS.md', `all files together ${allBytes} bytes, at most ${LIMITS.rulesAll}`);
+for (const [f] of bytes) {
+  const all = bytes.filter(([g]) => dirname(g) === '.' || `${dirname(f)}/`.startsWith(`${dirname(g)}/`)).reduce((sum, [, n]) => sum + n, 0);
+  if (all > LIMITS.rulesAll) fail(f, `${all} bytes together with the files of the folders above it, at most ${LIMITS.rulesAll}`);
+}
 
 // Next free IDs, including those only the history knows, so that none is reused
 const highest = new Map();
@@ -658,7 +661,7 @@ const tell = (text) => console.log(wordy(text));
 const print = (name, items) => { if (items.length) tell(`${name} (${items.length})\n${items.map((i) => `  ${i}`).join('\n')}`); };
 console.log(`Stage ${stage}${overview.match(/^Current stage: \d+(.*)$/m)?.[1] ?? ''}`);
 remote.forEach(tell);
-console.log(`${requirements.size} requirements, ${decisions.size} decisions, ${total} of ${maxWords} words`);
+console.log(`${requirements.size} requirements, ${decisions.size} decisions, ${total} words`);
 for (const b of blocks) tell(`PLANNING BLOCKED: ${b}`);
 const missing = [
   !existsSync(planning) && `${planning}, which spec-requirements sets up`, !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md', !existsSync('SECURITY.md') && 'SECURITY.md',
@@ -666,6 +669,20 @@ const missing = [
   questions.length && 'answers to the open questions', blocks.length && 'answer to the biggest risk', !builds(stage).length && approved(stage) && !readFirst(stage) && 'reading by two outsiders before the approval; spec-review does it and adds ", read by developer and tester" to the line in README.md', !approved(stage) && (new RegExp(`^- Stage ${stage}: ready for reading`, 'm').test(readme) ? 'reading by two outsiders, the next step of spec-review, then approval in README.md' : 'approval in README.md'),
   errors.length && `repair of ${errors.length} error(s) below`,
 ].filter(Boolean);
+// Where planning goes on, also for somebody who comes back in a new conversation
+const next = () => {
+  if (errors.length) return 'repair the errors below';
+  if (!requirements.size || !overview.match(/^## Goal\s*\n+(?!#)\S/m)) return 'spec-requirements';
+  if (blocks.length) return 'the trial or answer to the biggest risk, see above';
+  if (!existsSync('ARCHITECTURE.md')) return existsSync('DESIGN.md') ? 'spec-architecture' : 'spec-design, or spec-architecture without a user interface';
+  if (!existsSync('SECURITY.md')) return 'spec-security';
+  if (!approved(stage) || drafts.length || proposed.length || questions.length) return `${stage > 1 && !approved(stage) ? 'the disciplines for which this stage changes something, then ' : ''}spec-review`;
+  if (!builds(stage).length) return readFirst(stage) ? 'spec-packages' : 'spec-review, reading by outsiders';
+  if (uncovered.length) return 'a package for what is listed under "Needs a package"';
+  if (!existsSync('AGENTS.md')) return 'spec-rules';
+  return '';
+};
+if (next()) console.log(`Next planning step: ${next()}`);
 tell(missing.length ? `Not ready for new packages, missing: ${missing.join('; ')}` : 'Ready for new packages');
 if (updated.size) console.log(`Renewed by this run: ${[...updated].join(', ')}`);
 print('Open questions', questions);
@@ -691,7 +708,7 @@ if (builds(stage).length) {
 }
 if (git('rev-parse', '--is-shallow-repository').trim() === 'true') console.log('Next free IDs: unknown, this copy lacks the Git history. Run "git fetch --unshallow" first.');
 else if (highest.size) console.log(`Next free IDs: ${[...highest].sort().map(([p, n]) => `${p}-${String(n + 1).padStart(2, '0')}`).join(', ')}`);
-if (openBuilds.length > LIMITS.packagesHint && openBuilds.length <= LIMITS.packagesPerStage) notes.push(tooMany);
+if (openBuilds.length > LIMITS.packagesHint) notes.push(`${openBuilds.length} open build packages in stage ${stage}. Would a smaller part be useful already? With several teams this is fine`);
 if (untested.length) notes.push(`no test names these criteria of finished packages; fine only if they were tried out by hand: ${untested.join(', ')}`);
 for (const n of notes) tell(`NOTE ${n}`);
 for (const e of errors) {

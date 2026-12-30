@@ -14,13 +14,17 @@ Idea to Spec erzeugt eine Spezifikation mit Arbeitspaketen, mit der ein Entwickl
 
 ## Der Weg
 
-1. **Einstieg.** Entweder liegt ein unterschriebener Vertrag vor. Dann entstehen die Anforderungen daraus, und nichts Geschuldetes geht verloren. Oder es gibt nur eine grobe Idee. Dann führt der Skill mit wenigen, gut vorbereiteten Fragen zu fertigen Anforderungen.
+1. **Einstieg.** Entweder liegt ein unterschriebener Vertrag vor. Dann entstehen die Anforderungen daraus, und nichts Geschuldetes geht verloren. Oder es gibt nur eine grobe Idee. Dann führt der Skill mit gut vorbereiteten Fragen zu fertigen Anforderungen. Er fragt nur, was das Ergebnis spürbar ändert und nur der Mensch wissen kann.
 2. **Größtes Risiko.** Könnte das Vorhaben an einer Sache ganz scheitern, wird sie zuerst ausprobiert.
 3. **Fächer.** Die Fachrichtungen legen nacheinander ihre Rahmenbedingungen fest, immer nur für den nächsten nutzbaren Teil, die Etappe.
 4. **Gemeinsame Prüfung.** Widersprüche und Lücken werden gelöst, dann gibt die Projektleitung die Etappe frei.
 5. **Arbeitspakete.** Die Etappe wird in wenige Pakete geteilt.
 6. **Bauen und abnehmen.** Ein Entwickler nimmt sich ein Paket, oder ein Agent arbeitet eines nach dem anderen ab. Jemand anderes probiert das Ergebnis aus. Jede Abnahme kommt zu einem Ende.
 7. **Leben.** Nach der Veröffentlichung geht es weiter. Anforderungen kommen hinzu, fallen weg oder werden verschoben, Design, Sicherheit und Architektur ändern sich. Dafür gibt es jederzeit denselben Weg: an einer Stelle ändern, Betroffenes erkennen, zustimmen lassen, daraus Pakete machen. Eine kleine Änderung bleibt ein kleiner Vorgang.
+
+## Wie es sich für den Menschen anfühlt
+
+Ein Satz genügt zum Start, danach geht es im selben Gespräch weiter, auch wenn eine Person alle Rollen hat. Angehalten wird nur, wenn der Mensch etwas beantworten, ausprobieren oder freigeben muss. Er weiß immer, wo er steht, sieht, was für ihn entschieden wurde, und kann jederzeit aufhören und später weitermachen. Der Aufwand und der Verbrauch wachsen mit dem Vorhaben: Eine kleine Seite ist schnell geplant, ein großes Portal wird von keiner festen Zahl aufgehalten.
 
 ## Was ein Arbeitspaket ist
 
@@ -51,11 +55,13 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Ein Vertrag als bindender Einstieg](docs/requirements/FR-REQ-04.md) | FR-REQ-04 | draft |
 | [Gesprächsführung ohne Erfinden, Start mit einem Satz](docs/requirements/FR-DIALOG-01.md) | FR-DIALOG-01 | draft |
 | [Themen der Anforderungsklärung](docs/requirements/FR-REQ-03.md) | FR-REQ-03 | draft |
-| [Nur Wichtiges und begrenzt fragen, Rest als Annahme](docs/requirements/FR-DIALOG-02.md) | FR-DIALOG-02 | draft |
+| [Nur fragen, was zählt, Rest als Annahme](docs/requirements/FR-DIALOG-02.md) | FR-DIALOG-02 | draft |
 | [Form der Fragen](docs/requirements/FR-DIALOG-03.md) | FR-DIALOG-03 | draft |
 | [Delegation „entscheide selbst“](docs/requirements/FR-DIALOG-04.md) | FR-DIALOG-04 | draft |
 | [Fachprüfung vor dem Festschreiben](docs/requirements/FR-DIALOG-05.md) | FR-DIALOG-05 | draft |
 | [Alarme sofort](docs/requirements/FR-DIALOG-06.md) | FR-DIALOG-06 | draft |
+| [Ein Start genügt, angehalten wird nur für den Menschen](docs/requirements/FR-DIALOG-10.md) | FR-DIALOG-10 | draft |
+| [Der Mensch weiß, wo er steht und was für ihn entschieden wurde](docs/requirements/FR-DIALOG-11.md) | FR-DIALOG-11 | draft |
 
 ### Etappen, Risiko und Fächer
 
@@ -66,6 +72,8 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Reihenfolge der Fächer](docs/requirements/FR-FLOW-01.md) | FR-FLOW-01 | draft |
 | [Eigener Skill je Fach](docs/requirements/FR-FLOW-06.md) | FR-FLOW-06 | draft |
 | [Ohne Anpassung nutzbar, mit Standards vorbelegt](docs/requirements/FR-FLOW-04.md) | FR-FLOW-04 | draft |
+| [Der Aufwand wächst mit dem Vorhaben](docs/requirements/FR-FLOW-09.md) | FR-FLOW-09 | draft |
+| [Was jedes Fach mindestens bedenkt](docs/requirements/FR-FLOW-10.md) | FR-FLOW-10 | draft |
 
 ### Gemeinsame Prüfung und Freigabe
 
@@ -110,7 +118,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Eine Datei je Anforderung, höchstens ca. 40 Zeilen](docs/requirements/FR-SPEC-06.md) | FR-SPEC-06 | draft |
 | [IDs, sprechend und stabil](docs/requirements/FR-REQ-02.md) | FR-REQ-02 | draft |
 | [Prüfskript ohne KI](docs/requirements/FR-SPEC-09.md) | FR-SPEC-09 | draft |
-| [Textgrenze bremst das Planen, nie das Bauen](docs/requirements/FR-SPEC-10.md) | FR-SPEC-10 | draft |
+| [Zu viel Text fällt auf, sperrt aber nie](docs/requirements/FR-SPEC-10.md) | FR-SPEC-10 | draft |
 
 ### Wie die Skills geliefert werden
 
@@ -121,6 +129,8 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Struktur im Zielprojekt anlegen und pflegen](docs/requirements/FR-USE-03.md) | FR-USE-03 | draft |
 | [Gemeinsame Planungsregeln stehen einmal im Projekt](docs/requirements/FR-USE-06.md) | FR-USE-06 | draft |
 | [Nur nötige Regeln](docs/requirements/FR-USE-04.md) | FR-USE-04 | draft |
+| [Sparsam mit dem Nutzungslimit](docs/requirements/FR-USE-07.md) | FR-USE-07 | draft |
+| [Jede Festlegung steht in den Anforderungen](docs/requirements/FR-USE-08.md) | FR-USE-08 | draft |
 
 ## Open questions
 

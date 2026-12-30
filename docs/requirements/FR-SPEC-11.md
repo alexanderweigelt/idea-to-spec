@@ -31,7 +31,7 @@ And entfällt die Anforderung erst nach dem Rückbau oder wird dann eine Zeile u
 Given eine geänderte Vorgabe ohne Kriterium, die Gebautes betrifft, etwa eine ersetzte Architekturentscheidung oder eine Farbe
 When das Fach sie einarbeitet
 Then legt es ein Umbaupaket an, das die Vorgabe verspricht und den Verbleib der Daten und die erneut zu prüfenden Kriterien nennt
-And meldet das Skript eine [Vorgabe ohne Umbau (FR-SPEC-13)](FR-SPEC-13.md).
+And meldet das Skript eine [Vorgabe ohne Umbau (FR-SPEC-13)](FR-SPEC-13.md), außer eine neue Architekturentscheidung nennt selbst den Grund, warum nichts umzubauen ist.
 ```
 ### AC-SPEC-40 – Änderung nach der Veröffentlichung
 ```gherkin

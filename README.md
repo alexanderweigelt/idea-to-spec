@@ -30,7 +30,7 @@ git clone --depth 1 https://github.com/alexanderweigelt/idea-to-spec /tmp/idea-t
 mkdir -p .claude/skills && cp -R /tmp/idea-to-spec/skills/spec-* .claude/skills/
 ```
 
-`.claude/skills` gilt für Claude Code; für andere Agenten nimm deren Skill-Ordner. Danach genügt ein Satz: „Nutze spec-requirements. Ich möchte …“. Mit „Entscheide selbst für das ganze Vorhaben“ arbeitet der Agent ohne Rückfragen und meldet nur, was Machbarkeit oder Umfang gefährdet.
+`.claude/skills` gilt für Claude Code; für andere Agenten nimm deren Skill-Ordner. Danach genügt ein Satz: „Nutze spec-requirements. Ich möchte …“. Der Agent führt dich im selben Gespräch durch alle Schritte und hält nur an, wenn er etwas von dir braucht. Du kannst jederzeit aufhören und später sagen: „Mach mit der Spezifikation weiter“. Betreut jemand anderes ein Fach, sag es am Anfang; dann startet diese Person ihren Skill selbst. Mit „Entscheide selbst für das ganze Vorhaben“ arbeitet der Agent ohne Rückfragen und meldet nur, was Machbarkeit oder Umfang gefährdet.
 
 ## IDs lesen
 

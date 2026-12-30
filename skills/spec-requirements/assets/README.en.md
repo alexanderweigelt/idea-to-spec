@@ -31,4 +31,6 @@ Read first: [REQUIREMENTS.md](REQUIREMENTS.md) says what gets built and why. To 
 
 To change something by hand: edit the file of the requirement, then run `node scripts/spec-check.mjs`. It renews every generated part, checks the documents and says what is left to do.
 
+To go on planning, tell your agent "Continue with the specification". It reads the state from the files.
+
 Approvals:

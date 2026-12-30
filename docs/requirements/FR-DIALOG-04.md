@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
 Wenn der Mensch „entscheide selbst“ sagt, muss die KI die gerade vorgelegten Punkte nach ihren Empfehlungen und innerhalb der Vorgaben entscheiden.
 ## Rationale
-Für das ganze Vorhaben gilt das nur, wenn der Mensch es ausdrücklich sagt.
+Dass auch neuer Umfang und leichtere Kriterien ausgenommen sind, ist delegated. Für das ganze Vorhaben gilt das nur, wenn der Mensch es ausdrücklich sagt.
 In der zweiten Probe wurde aus „Der Rest: Entscheide du“ ein Freibrief für alles. Befunde aus der [Fachprüfung (FR-DIALOG-05)](FR-DIALOG-05.md) und Alarme legt die KI trotzdem vor. Ist das ganze Vorhaben delegiert, gehört die Freigabe der Etappe dazu.
 source: user
 ## Acceptance criteria
