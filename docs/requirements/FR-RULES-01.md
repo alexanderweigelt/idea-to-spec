@@ -18,6 +18,12 @@ Given ein Projekt mit gewachsenen AGENTS.md
 When der Skill läuft
 Then schlägt er vor, was zusammengelegt, ersetzt oder gestrichen wird, und ändert es nach Zustimmung.
 ```
+### AC-RULES-09
+```gherkin
+Given ein Paket, das sich beim Bauen als zu klein oder zu groß erweist
+When der umsetzende Agent in AGENTS.md nachliest
+Then erlaubt sie ihm, es selbst neu zu schneiden, ohne den Menschen zu fragen.
+```
 ## Failure cases in real use
 - Projekt hat noch keine Arbeitspakete → [FR-USE-01](FR-USE-01.md)
 ## References

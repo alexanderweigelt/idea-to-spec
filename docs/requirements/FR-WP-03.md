@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
 Jedes Umsetzungspaket muss genau eine neue Sache liefern, die ein Mensch danach ausprobieren kann, mit allem, was sie braucht, einschließlich ihrer Tests.
 ## Rationale
-Ersetzt die Teilung ab 5 Kriterien, 1 Systemteil, Aufwand „groß“ oder einem „und“ im Ziel; sie erzeugte Pakete von rund 35 Zeilen Code. In einem anderen Projekt umfasste dagegen ein Paket fast das ganze Feature. Zahlen sind deshalb kein Teilungsgrund. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete und Machbarkeitsproben, ihr Ergebnis ist eine Antwort.
+Ersetzt die Teilung ab 5 Kriterien, 1 Systemteil, Aufwand „groß“ oder einem „und“ im Ziel; sie erzeugte Pakete von rund 35 Zeilen Code. In einem anderen Projekt umfasste dagegen ein Paket fast das ganze Feature. Zahlen sind deshalb kein Teilungsgrund. Den Zuschnitt verantwortet der Agent; bei über 100 Paketen kann ihn kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete und Machbarkeitsproben, ihr Ergebnis ist eine Antwort.
 source: delegated
 ## Acceptance criteria
 ### AC-WP-10
@@ -24,14 +24,21 @@ Given ein Paket mit zwei Dingen, die sich unabhängig voneinander ausprobieren u
 When die Pakete fertig geschnitten sind
 Then ist es geteilt.
 ```
-### AC-WP-18
+### AC-WP-19
 ```gherkin
 Given ein geplanter Zuschnitt
 When der Skill die Paketdateien anlegen will
-Then hat der Mensch vorher die Liste der Pakettitel bestätigt.
+Then hat ein Agent ohne den Gesprächsverlauf ihn genau einmal als Ganzes gegen AC-WP-10 bis AC-WP-12 geprüft, und der Skill hat danach ohne weitere Runde zusammengelegt oder geteilt.
+```
+### AC-WP-20
+```gherkin
+Given fertig geschnittene Pakete
+When der Skill dem Menschen berichtet
+Then nennt er nur Anzahl, Reihenfolge in Kurzform und das erste Paket und verlangt keine Bestätigung des Zuschnitts.
 ```
 ## Failure cases in real use
 - Paket nur für eine Schicht, Einstellung oder Messung → [AC-WP-11](#ac-wp-11)
 - Paket umfasst fast das ganze Feature → [AC-WP-12](#ac-wp-12)
+- falscher Zuschnitt fällt erst beim Bauen auf → [AC-RULES-09](FR-RULES-01.md#ac-rules-09)
 ## References
-[FR-WP-02](FR-WP-02.md)
+[FR-RULES-01](FR-RULES-01.md), [FR-WP-02](FR-WP-02.md)
