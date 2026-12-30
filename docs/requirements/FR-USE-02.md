@@ -1,23 +1,32 @@
-# FR-USE-02 – Funktioniert in jedem KI-Chat
-Owner: REQUIREMENTS.md · Group: USE · Status: confirmed
+# FR-USE-02 – Skills nach offenem Standard
+Owner: REQUIREMENTS.md · Group: USE · Status: draft
 ## Statement
-Die Prompt-Library muss in jedem KI-Chat ohne Sonderfunktionen eines bestimmten Tools funktionieren.
+Das Projekt muss nur Skills nach dem offenen SKILL.md-Standard liefern, die in jedem Agenten mit Dateizugriff ohne Sonderfunktionen eines bestimmten Tools funktionieren.
 ## Rationale
+Keine Kopierprompts und keine Nutzung in einem Chat ohne Dateizugriff.
 source: user
 ## Acceptance criteria
-### AC-USE-02
+### AC-USE-02 – Kein bestimmtes Werkzeug nötig
 ```gherkin
-Given ein beliebiger Prompt
+Given ein beliebiger Skill
 When man ihn prüft
 Then setzt er keine Sonderfunktion eines bestimmten Tools voraus.
 ```
-### AC-USE-03
+### AC-USE-04 – Neues Gespräch, gleicher Stand
 ```gherkin
-Given ein KI-Chat ohne Dateizugriff
-When man einen Prompt nutzt
-Then erhält man sein Ergebnis als Text, jede Datei mit ihrem Pfad unmittelbar vor ihrem Inhalt.
+Given ein neues Gespräch in einem bestehenden Projekt
+When ein Skill startet
+Then erkennt er den Stand aus den Dateien.
 ```
-## Failure cases in real use
-- kein Dateizugriff → [AC-USE-03](#ac-use-03), [OQ-USE-01](../../REQUIREMENTS.md#oq-use-01)
-## References
-[FR-DIALOG-08](FR-DIALOG-08.md), [OQ-USE-01](../../REQUIREMENTS.md#oq-use-01)
+### AC-USE-11 – Geltendes und Veraltetes erkennen
+```gherkin
+Given Entscheidungen anderer Fächer oder ein veralteter Stand des Repositorys
+When ein Skill startet
+Then liest er die geltenden Entscheidungen aller Fächer, nicht jede ihrer Dateien, und weist auf den veralteten Stand hin, oder darauf, dass er ihn nicht prüfen konnte.
+```
+### AC-USE-12 – Abbruch ohne Verlust
+```gherkin
+Given ein Gespräch, das nach einer Fragerunde abbricht
+When ein neues beginnt
+Then stehen alle Antworten dieser Runde schon in den zuständigen Dateien, und nur diese wurden geändert.
+```

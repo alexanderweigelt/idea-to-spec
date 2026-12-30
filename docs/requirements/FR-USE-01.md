@@ -1,17 +1,13 @@
-# FR-USE-01 – Übersprungener Schritt wird erkannt
-Owner: REQUIREMENTS.md · Group: USE · Status: confirmed
+# FR-USE-01 – Fehlende Voraussetzungen werden erkannt
+Owner: REQUIREMENTS.md · Group: USE · Status: draft
 ## Statement
-Wenn ein Schritt übersprungen wurde, muss der nächste Prompt das merken und sagen, was fehlt.
+Jeder Skill muss nennen, welche Dokumente er zwingend braucht, welche er nutzt, falls vorhanden, und welche er erzeugt, und beim Start sagen, was davon fehlt.
 ## Rationale
 source: user
 ## Acceptance criteria
-### AC-USE-01
+### AC-USE-01 – Fehlendes wird genannt
 ```gherkin
 Given ein übersprungener Schritt
-When der nächste Prompt startet
+When der nächste Skill startet
 Then sagt er, welches Dokument oder welcher Schritt fehlt.
 ```
-## Failure cases in real use
-- keine benannt
-## References
-[FR-FLOW-03](FR-FLOW-03.md)

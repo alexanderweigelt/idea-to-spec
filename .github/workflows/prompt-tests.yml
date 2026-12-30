@@ -43,6 +43,7 @@ jobs:
           python-version: "3.12"
       - run: python tests/static_check.py
       - run: python tests/test_runner.py
+      - run: node --test tests/test_skills.mjs
 
   scenario:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/'))
