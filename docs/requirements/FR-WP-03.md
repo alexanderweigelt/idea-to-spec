@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
 Jedes Umsetzungspaket muss genau eine neue Sache liefern, die ein Mensch danach in der einfachsten geeigneten Umgebung ausprobieren kann, mit allem, was sie braucht, einschließlich ihrer Tests.
 ## Rationale
-Ersetzt die Teilung ab 5 Kriterien, 1 Systemteil, Aufwand „groß“ oder einem „und“ im Ziel; sie erzeugte Pakete von rund 35 Zeilen Code. In einem anderen Projekt umfasste dagegen ein Paket fast das ganze Feature. Zahlen sind deshalb kein Teilungsgrund. Den Zuschnitt verantwortet der Agent; bei über 100 Paketen kann ihn kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete, ihr Ergebnis ist eine Antwort.
+Teilen nach Zahlen erzeugte Pakete von rund 35 Zeilen Code; in einem anderen Projekt umfasste ein Paket fast das ganze Feature. Den Zuschnitt verantwortet der Agent, denn viele Pakete kann kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete, ihr Ergebnis ist eine Antwort.
 source: delegated
 ## Acceptance criteria
 ### AC-WP-10

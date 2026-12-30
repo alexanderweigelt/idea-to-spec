@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
 Abnahmekriterien, die nur ein Mensch erfüllen kann (z. B. Konto, echtes Gerät, Rechtsklärung), müssen je Etappe in höchstens einem offenen Klärungspaket stehen, auf das kein Umsetzungspaket wartet und ohne das die Etappe nicht fertig ist.
 ## Rationale
-In der ersten Probe enthielt das erste Paket die Veröffentlichung. Kein Agent konnte es abschließen, und alle weiteren hingen daran. Hängt eine Bauentscheidung an einer solchen Prüfung, gilt bis dahin die Empfehlung. Kippt die Antwort die ganze Lösung, gilt [FR-WP-04](FR-WP-04.md). Eine Testadresse nur für die Prüfung ist keine Veröffentlichung.
+In der ersten Probe konnte kein Agent das erste Paket abschließen, und alle weiteren hingen daran. Hängt eine Bauentscheidung an einer solchen Prüfung, gilt bis dahin die Empfehlung. Bliebe beim Scheitern kein Nutzen, gilt [FR-WP-04](FR-WP-04.md). Eine Testadresse nur für die Prüfung ist keine Veröffentlichung.
 source: delegated
 ## Acceptance criteria
 ### AC-WP-24

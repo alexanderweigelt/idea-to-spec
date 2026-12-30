@@ -24,7 +24,5 @@ Given Wünsche unter „Later“
 When man die Freigabe der Etappe prüft
 Then verhindern sie diese nicht.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SPEC-01](FR-SPEC-01.md), [FR-SPEC-03](FR-SPEC-03.md)

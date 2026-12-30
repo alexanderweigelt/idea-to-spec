@@ -12,7 +12,5 @@ Given alle Skills
 When man ihre Anweisungen liest
 Then baut, testet oder nimmt keiner ein Paket ab; Regeln dafür erzeugt nur der Skill nach FR-RULES-01.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-RULES-01](FR-RULES-01.md)

@@ -9,7 +9,7 @@ Needs: requirements of the current stage, `ARCHITECTURE.md`. Uses, if present: `
 
 ## Start
 
-1. Run `node scripts/spec-check.mjs`. Name missing documents and the skill that creates them, and stop. If it says `TRIAL OPEN`, `TRIAL FAILED` or `OUTDATED`, tell the human and resolve that first.
+1. Run `node scripts/spec-check.mjs`. Name missing documents and the skill that creates them, and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop without a proposal. If `OUTDATED`, resolve that first.
 2. Read the documents of all disciplines and their decisions. What they settle holds and is not asked again.
 
 ## Decide

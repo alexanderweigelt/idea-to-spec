@@ -18,7 +18,5 @@ Given ein Mangel am Skill, der während der Erprobung auffällt
 When er behoben ist
 Then geht das Projekt vom erreichten Stand weiter und beginnt nicht neu.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SCOPE-01](FR-SCOPE-01.md)

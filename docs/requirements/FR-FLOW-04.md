@@ -24,7 +24,5 @@ Given ein Projekt ohne Anmeldung, personenbezogene Daten und Zahlungen
 When der Sicherheits-Skill läuft
 Then verlangt er weder Stufe 2 noch eine Bedrohungsanalyse nach STRIDE.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SPEC-07](FR-SPEC-07.md)

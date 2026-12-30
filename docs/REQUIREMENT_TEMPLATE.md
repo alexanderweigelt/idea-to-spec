@@ -13,6 +13,6 @@ When …
 Then …
 ```
 ## Failure cases in real use
-- <case> → <link to the AC or OQ, visible text only the ID>
+- <case> → <link to the AC or OQ, visible text only the ID; leave the section out if empty>
 ## References
 <ID links only, or "none">

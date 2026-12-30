@@ -9,7 +9,7 @@ Needs: `docs/work-packages/`. Uses: `ARCHITECTURE.md`, `CONTRIBUTING.md`, build 
 
 ## Start
 
-Run `node scripts/spec-check.mjs`. If there are no packages, name `spec-packages` and stop. If it says `OUTDATED`, resolve that first. Read the overview documents of all disciplines; what they settle holds.
+Run `node scripts/spec-check.mjs`. If there are no packages, name `spec-packages` and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop; if `OUTDATED`, resolve that first. Read the overview documents of all disciplines; what they settle holds.
 
 ## Write
 

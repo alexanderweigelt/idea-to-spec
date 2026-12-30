@@ -30,7 +30,5 @@ Given eine Spezifikation vor und nach einer Änderung
 When man die IDs vergleicht
 Then ist keine vergebene ID geändert oder neu vergeben, auch keine einer gelöschten Anforderung.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SPEC-09](FR-SPEC-09.md)

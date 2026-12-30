@@ -36,7 +36,5 @@ Given eine Anforderung, deren Satz oder Kriterien nach dem Abschluss ihrer Paket
 When das Prüfskript läuft
 Then führt es sie als „ohne Paket“, bis ein neues Paket sie nennt, oder sagt, dass es das ohne vollständige Git-Geschichte nicht prüfen kann.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-REQ-02](FR-REQ-02.md), [FR-SPEC-02](FR-SPEC-02.md)

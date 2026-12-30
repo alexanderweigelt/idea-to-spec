@@ -1,30 +1,28 @@
 # FR-DIALOG-04 – Delegation „entscheide selbst“
 Owner: REQUIREMENTS.md · Group: DIALOG · Status: draft
 ## Statement
-Wenn der Mensch für ein Thema oder das ganze Vorhaben „entscheide selbst“ sagt, muss die KI darin nach ihren Empfehlungen mit Quelle „delegated“ entscheiden und Alarme nach [FR-DIALOG-06](FR-DIALOG-06.md) trotzdem vorlegen.
+Wenn der Mensch „entscheide selbst“ sagt, muss die KI die gerade vorgelegten Punkte, und nur bei ausdrücklicher Ansage das ganze Vorhaben, nach ihren Empfehlungen innerhalb der Vorgaben mit Quelle „delegated“ entscheiden.
 ## Rationale
-Ist nur ein Thema delegiert, legt sie auch Befunde nach [FR-DIALOG-05](FR-DIALOG-05.md) vor. Ist das ganze Vorhaben delegiert, gehört die Freigabe der Etappe dazu.
+In der zweiten Probe wurde aus „Der Rest: Entscheide du“ ein Freibrief für alles, und aus einer eigenen App eine fertige. Befunde nach [FR-DIALOG-05](FR-DIALOG-05.md) und Alarme legt die KI trotzdem vor. Ist das ganze Vorhaben delegiert, gehört die Freigabe der Etappe dazu.
 source: user
 ## Acceptance criteria
 ### AC-DIALOG-11
 ```gherkin
-Given „entscheide selbst“ für ein Thema
-When die KI darin entscheidet
-Then entspricht jede Entscheidung ihrer Empfehlung und trägt die Quelle „delegated“.
-```
-### AC-DIALOG-12
-```gherkin
-Given ein delegiertes Thema mit einem Befund nach FR-DIALOG-05
+Given „entscheide selbst“ zu vorgelegten Punkten
 When die KI entscheidet
-Then legt sie den Befund dem Menschen vor.
+Then entspricht nur für diese Punkte jede Entscheidung ihrer Empfehlung und trägt die Quelle „delegated“.
 ```
 ### AC-DIALOG-29
 ```gherkin
-Given „entscheide selbst“ für das ganze Vorhaben
+Given „entscheide selbst“ ausdrücklich für das ganze Vorhaben
 When ein Skill arbeitet, auch in einem neuen Gespräch
-Then erkennt er das aus REQUIREMENTS.md, stellt er keine Fragen, setzt markierte Annahmen, gibt die Etappe mit Quelle „delegated“ frei und meldet nur Alarme zu Machbarkeit und Umfang.
+Then erkennt er das aus REQUIREMENTS.md, setzt markierte Annahmen, gibt die Etappe mit Quelle „delegated“ frei und fragt nur noch bei Alarmen und nach AC-WP-27.
 ```
-## Failure cases in real use
-- keine benannt
+### AC-DIALOG-32
+```gherkin
+Given eine Empfehlung, die eine Vorgabe lockert oder das Ziel ändert, etwa eine fertige App statt einer eigenen
+When der Mensch „entscheide selbst“ gesagt hat
+Then bleibt sie eine Empfehlung, bis er sie eigens bestätigt.
+```
 ## References
 [FR-DIALOG-05](FR-DIALOG-05.md)

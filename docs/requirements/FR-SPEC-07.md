@@ -33,7 +33,5 @@ Given ein Nutzer, der deutsch schreibt
 When ein Skill mit ihm arbeitet
 Then sind Gespräch und Dokumente deutsch, außer das Projekt hat eine andere Dokumentsprache festgelegt.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-FLOW-04](FR-FLOW-04.md), [FR-SPEC-06](FR-SPEC-06.md)

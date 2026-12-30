@@ -24,7 +24,5 @@ Given alle Dokumente der Spezifikation
 When man sie durchsucht
 Then enthalten sie keine Testprotokolle, Review-Verläufe oder Commit-Hashes.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SPEC-09](FR-SPEC-09.md), [FR-WP-02](FR-WP-02.md)

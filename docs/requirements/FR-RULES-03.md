@@ -36,7 +36,5 @@ Given eine Abnahme, die Mängel offen lässt
 When der nächste Agent das Paket liest, auch ohne Pull Request
 Then stehen dort genau die noch offenen Mängel; ein behobener ist gelöscht, und mit offenen Mängeln ist das Paket nicht „done“.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-RULES-01](FR-RULES-01.md), [FR-WP-02](FR-WP-02.md)

@@ -30,7 +30,5 @@ Given ein Gespräch, das nach einer Fragerunde abbricht
 When ein neues beginnt
 Then stehen alle Antworten dieser Runde schon in den zuständigen Dateien, und nur diese wurden geändert.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-USE-03](FR-USE-03.md)

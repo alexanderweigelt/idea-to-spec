@@ -12,7 +12,5 @@ Given jemand mit nur einer groben Idee
 When die Pakete der ersten Etappe umgesetzt sind
 Then gibt es eine laufende Funktion, die er ausprobieren kann, und eine freigegebene Spezifikation dazu.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-FLOW-08](FR-FLOW-08.md), [FR-SPEC-02](FR-SPEC-02.md)

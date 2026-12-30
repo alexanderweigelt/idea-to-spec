@@ -18,7 +18,5 @@ Given eine beliebige SKILL.md
 When man ihre Größe misst
 Then sind es höchstens 4 KB.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SPEC-09](FR-SPEC-09.md)

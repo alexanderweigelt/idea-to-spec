@@ -9,7 +9,7 @@ Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `ARCHITE
 
 ## Start
 
-1. Run `node scripts/spec-check.mjs`. If the script or the requirements are missing, name `spec-requirements` and stop. If it says `TRIAL OPEN`, `TRIAL FAILED` or `OUTDATED`, tell the human and resolve that first.
+1. Run `node scripts/spec-check.mjs`. If the script or the requirements are missing, name `spec-requirements` and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop without a proposal. If `OUTDATED`, resolve that first.
 2. Read the overview documents of all disciplines. What they settle holds and is not asked again.
 3. No user interface: say so and go on to `spec-architecture`.
 

@@ -11,7 +11,5 @@ Given ein übersprungener Schritt
 When der nächste Skill startet
 Then sagt er, welches Dokument oder welcher Schritt fehlt.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-FLOW-01](FR-FLOW-01.md), [FR-WP-04](FR-WP-04.md)

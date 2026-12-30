@@ -9,14 +9,14 @@ Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `DESIGN.
 
 ## Start
 
-Run `node scripts/spec-check.mjs`. If the script or the requirements are missing, name `spec-requirements` and stop. If it says `TRIAL OPEN`, `TRIAL FAILED` or `OUTDATED`, tell the human and resolve that first.
+Run `node scripts/spec-check.mjs`. If the script or the requirements are missing, name `spec-requirements` and stop. If it says `PLANNING BLOCKED`, pass the reason on and stop without a proposal. If `OUTDATED`, resolve that first.
 
 Read the overview documents of all disciplines. What they settle holds and is not asked again.
 
 ## Decide
 
 1. Keep the existing stack. In a new project take the fewest parts that serve this stage, well supported and known to the team. Name a simpler way if a requirement has one. Count what the human must set up and keep running (accounts, domains, updates) as cost, and name it before deciding, above all if it contradicts their wishes.
-2. Look up versions, platform limits, prices and licenses in current sources, not from memory. Check that the answer to the biggest risk works on the real platform; if that is unproven, say so and correct the `Evidence:` line. A finding that endangers feasibility or scope goes to the human at once.
+2. Look up versions, platform limits, prices and licenses in current sources, not from memory. A finding that endangers feasibility or scope goes to the human at once.
 3. Ask at most 3 questions, only about cost, scope, feasibility or direction. Start with a numbered list of the open topics; each question has 2–4 numbered options, one marked as recommended with a reason. Write the answers into the files they concern after each round. Everything else becomes a line `Assumption: …`; name aloud those that cost noticeably. If the whole project is delegated, ask nothing and use `delegated`.
 4. An answer about a detail never approves more scope. Name an extension as such and have it confirmed; until then it is a line under `Later`.
 

@@ -18,7 +18,5 @@ Given eine beliebige Anforderungsdatei
 When man ihre Zeilen zählt
 Then sind es höchstens ca. 40.
 ```
-## Failure cases in real use
-- keine benannt
 ## References
 [FR-SPEC-09](FR-SPEC-09.md)
