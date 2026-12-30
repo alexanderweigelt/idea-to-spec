@@ -4,11 +4,11 @@ Einziger Maßstab für dieses Projekt. Gilt für die Skills, die lib/ ablösen. 
 
 ## Ziel
 
-Jemand mit einer groben Idee für ein Webprojekt kommt mit einem KI-Agenten zu Software, die tut, was vereinbart wurde. Die Spezifikation ist dabei eine kurze Arbeitsgrundlage, die sich täglich ändern darf, und kein Protokoll.
+Jemand mit einer groben Idee für ein Webprojekt kommt mit einem KI-Agenten zu einer prüfbaren Spezifikation und zu Arbeitspaketen, die sich ohne Rückfragen umsetzen lassen. Die Spezifikation ist dabei eine kurze Arbeitsgrundlage, die sich täglich ändern darf, und kein Protokoll.
 
 - Nutzer: Entwickler und Produktverantwortliche, die mit einem Agenten mit Dateizugriff arbeiten.
 - Anlass der Neufassung: Im ersten echten Projekt entstanden fast 120 Pakete für rund 4.100 Zeilen Code, 77 % der Änderungen betrafen nur Dokumente.
-- Nicht enthalten: Projekte außerhalb des Webs, Rechtsberatung, Nutzung in einem Chat ohne Dateizugriff.
+- Nicht enthalten: Anleitung zum Bauen, Testen und Abnehmen (das regelt jedes Projekt selbst), Projekte außerhalb des Webs, Rechtsberatung, Nutzung in einem Chat ohne Dateizugriff.
 
 ## Lesart
 
@@ -95,27 +95,7 @@ Beim Planen verlassen offene Fragen die Fachdateien. Ein Klärungspaket kann and
 - Prüfung: Nach dem Planen steht keine offene Frage mehr in den Fachdateien.
 - Quelle: user
 
-## Umsetzen
-
-### FR-BUILD-01 – Verantwortung für das Ganze
-Der umsetzende Agent klärt vor jedem Paket Ziel, kleinsten Weg, Tests und Grund zum Anhalten. Er entscheidet Kleinigkeiten selbst. Umfang, Richtung, Kosten, Löschen und schwer Umkehrbares bleiben beim Menschen.
-- Prüfung: Nach jedem Block wird das Produkt gegen die Anforderungen ausprobiert, nicht nur Paket für Paket.
-- Quelle: user
-
-### FR-BUILD-02 – Begrenzt testen
-Je Paket laufen nur die benannten Tests, die volle Reihe einmal am Blockende. Ergebnisse gelten, bis sich ihre Grundlage ändert.
-- Prüfung: Kein voller Lauf je Paket oder je Korrektur.
-- Prüfung: Kein Test verdeckt Fehler durch Wiederholen, ein Lauf mit null Tests gilt als gescheitert.
-- Quelle: user
-
-### FR-BUILD-03 – Abnahme durch jemand anderen
-Der Autor nimmt nie selbst ab. Der Prüfer bekommt einen klaren Auftrag und sucht echte Fehler, keine Stilfragen. Bei autonomer Arbeit darf ein Agent wie Codex, OpenCode oder GitHub Copilot den Pull Request abnehmen.
-- Prüfung: Nach zwei Runden ist abgenommen oder die Ursache benannt.
-- Prüfung: In den Hauptzweig gelangt nichts ohne Ja des Menschen.
-- Quelle: user (Halt nach zwei Runden: delegated)
-
 ## Offene Fragen
 
-- OQ-01 – Gehört die Umsetzung zum Umfang? Früher galt: nur Regeln dafür. Empfehlung: ja, der Abschnitt „Umsetzen“ bleibt, denn dort entstand der meiste Schaden.
 - OQ-02 – Bekommen Design, Architektur, Sicherheit und Recht eigene Skills? Empfehlung: nein, vorerst Teil des Klärens. Die bisherigen Maßstäbe (WCAG 2.2 AA, OWASP ASVS Stufe 2, DSGVO) bleiben als Vorgabe.
 - OQ-03 – Wann entfallen lib/, seine Tests und docs/requirements/? Empfehlung: sobald FR-FORM-03 für die Skills erfüllt ist, in einem Zug.
