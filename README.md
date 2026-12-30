@@ -15,49 +15,6 @@ Die Prompts funktionieren in jedem KI-Chat und sind für Entwicklerinnen, Entwic
 
 **Der Leitfaden mit Prompt-Übersicht steht in [lib/README.md](lib/README.md).** Dort findest du auch alle Prompts.
 
-Die Anforderungen an dieses Projekt selbst stehen in [REQUIREMENTS.md](REQUIREMENTS.md); jede Anforderung hat eine eigene Datei in [docs/requirements/](docs/requirements/).
+## Neuausrichtung
 
-## Skills (Entwurf, Nachfolger der Prompts)
-
-Drei Skills nach dem offenen SKILL.md-Standard für Agenten mit Dateizugriff. Sie halten die Spezifikation als kurzen, geltenden Stand im Projekt:
-
-| Skill | Wozu |
-|---|---|
-| [spec-clarify](skills/spec-clarify/SKILL.md) | Idee oder Änderung klären, Projektstruktur anlegen |
-| [spec-plan](skills/spec-plan/SKILL.md) | in wenige, ausprobierbare Arbeitspakete schneiden |
-| [spec-build](skills/spec-build/SKILL.md) | Pakete bauen, testen, prüfen lassen, abschließen |
-
-Zum Nutzen die drei Ordner in den Skill-Ordner des Projekts kopieren, zum Beispiel `.claude/skills/` für Claude Code, und dem Agenten die Idee schreiben. Im Zielprojekt wird Node ab Version 20 gebraucht.
-
-## IDs lesen
-
-Jede ID hat die Form Art-Gruppe-Nummer, zum Beispiel FR-FLOW-01: Anforderung Nr. 01 in der Gruppe FLOW. Eine vergebene ID ändert sich nie; der Dateiname einer Anforderung ist ihre ID.
-
-| Art | Bedeutung |
-|---|---|
-| FR | Anforderung (Functional Requirement) |
-| AC | Abnahmekriterium einer Anforderung (Acceptance Criterion) |
-| OQ | offene Frage (Open Question); mit Haken: getroffene Entscheidung |
-| ADR | Architekturentscheidung (Architecture Decision Record) |
-| SEC | Sicherheitsanforderung (Security) |
-| DES | Designanforderung (Design) |
-| WP | Arbeitspaket (Work Package) |
-
-Themengruppen dieses Projekts:
-
-| Gruppe | Thema |
-|---|---|
-| SCOPE | Zweck und Abgrenzung |
-| FLOW | Ablauf und Aufbau |
-| DIALOG | Gesprächsführung und Prüftiefe |
-| REQ | Anforderungen |
-| SPEC | Spezifikation und Prüfung |
-| WP | Arbeitspakete |
-| USE | Nutzung |
-| SKILL | Skills als Nachfolger der Prompts |
-
-## Specification
-
-| Document | Responsibility | Status |
-|---|---|---|
-| [REQUIREMENTS.md](REQUIREMENTS.md) | Anforderungen an die Prompt-Library | confirmed |
+Die Prompts haben sich im ersten echten Projekt nicht bewährt. Skills lösen sie ab; `lib/` bleibt bis dahin als alter Stand liegen. Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).

@@ -1,6 +1,6 @@
 name: Prompt tests
 
-# Stage 1 (static, free, plus offline checks of the runner and of the script the skills install) on every push and pull request.
+# Stage 1 (static, free, plus offline runner checks with stored answers) on every push and pull request.
 # Stage 2 (scenario runs, paid) by hand (Actions > Prompt tests > Run workflow)
 # and automatically as one regression run when a release/<version> branch is pushed.
 # Stage 2 has no write access: results are uploaded as a workflow artifact, never committed.
@@ -43,7 +43,6 @@ jobs:
           python-version: "3.12"
       - run: python tests/static_check.py
       - run: python tests/test_runner.py
-      - run: node --test tests/test_spec_check.mjs
 
   scenario:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/'))
