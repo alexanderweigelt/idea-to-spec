@@ -104,6 +104,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | Requirement | ID | Status |
 |---|---|---|
 | [Jeder Mensch kann die Dokumente lesen und pflegen](docs/requirements/FR-SPEC-12.md) | FR-SPEC-12 | draft |
+| [Vorgaben sind einzeln wählbar](docs/requirements/FR-SPEC-13.md) | FR-SPEC-13 | draft |
 | [Feste Formate](docs/requirements/FR-SPEC-07.md) | FR-SPEC-07 | draft |
 | [Nur der geltende Stand](docs/requirements/FR-SPEC-08.md) | FR-SPEC-08 | draft |
 | [Eine Datei je Anforderung, höchstens ca. 40 Zeilen](docs/requirements/FR-SPEC-06.md) | FR-SPEC-06 | draft |

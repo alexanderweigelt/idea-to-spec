@@ -9,7 +9,7 @@ Wenn sich ein Kriterium oder eine Vorgabe ändert, muss jedes betroffene Paket n
 | geändert | neue Fassung gilt | neue Fassung gilt, das ist kein Mangel | neues Paket |
 | gestrichen, verschoben | fällt heraus, ein leeres Paket wird „dropped“ | fällt heraus, sein Code wird nicht übernommen | Rückbau als neues Paket |
 
-Ein geänderter Anforderungssatz ändert alle seine Kriterien. Das Skript vergleicht mit dem abgenommenen Wortlaut im fertigen Paket.
+Ein geänderter Anforderungssatz ändert alle seine Kriterien. Das Skript vergleicht mit dem abgenommenen Wortlaut im fertigen Paket und ignoriert dabei nur Leerraum.
 source: delegated
 ## Acceptance criteria
 ### AC-SPEC-33 – Fertiges Kriterium geändert
@@ -30,8 +30,8 @@ And entfällt die Anforderung erst nach dem Rückbau oder wird dann eine Zeile u
 ```gherkin
 Given eine geänderte Vorgabe ohne Kriterium, die Gebautes betrifft, etwa eine ersetzte Architekturentscheidung oder eine Farbe
 When das Fach sie einarbeitet
-Then legt es ein Umbaupaket an, das die Vorgabe, den Verbleib der Daten und die erneut zu prüfenden Kriterien nennt
-And meldet das Skript eine ersetzte Entscheidung ohne Paket oder Vermerk „no rebuild“.
+Then legt es ein Umbaupaket an, das die Vorgabe verspricht und den Verbleib der Daten und die erneut zu prüfenden Kriterien nennt
+And meldet das Skript eine [Vorgabe ohne Umbau (FR-SPEC-13)](FR-SPEC-13.md).
 ```
 ### AC-SPEC-40 – Änderung nach der Veröffentlichung
 ```gherkin

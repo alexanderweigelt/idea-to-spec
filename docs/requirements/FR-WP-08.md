@@ -23,5 +23,6 @@ Then steht sie als eine Zeile bei den übergreifenden Konzepten in ARCHITECTURE.
 ```gherkin
 Given eine offene Frage beim Bauen
 When die Antwort aussteht
-Then gilt die Empfehlung als markierte Annahme, sofern sie nichts lockert, und nur ein Schritt, der sich nicht zurücknehmen lässt, wartet.
+Then gilt der [Weg für später Bemerktes (FR-SPEC-01)](FR-SPEC-01.md)
+And wartet nur ein Schritt, der sich nicht zurücknehmen lässt.
 ```

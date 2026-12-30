@@ -19,8 +19,7 @@ Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, 
 
 - `SECURITY.md` from `docs/SECURITY_TEMPLATE.md`. Every threat has an answer: a requirement or an accepted risk with its reason.
 - A `SEC` requirement from `docs/REQUIREMENT_TEMPLATE.md`, owner `SECURITY.md`, only for behaviour that can be tested, with the allowed and the denied case. Usually 1 to 4; do not copy the ASVS.
-- "Rules for the code" holds only what agents get wrong with this technology, each with a link to its source. No source, no rule.
-- A new rule also concerns what is already built: say whether the existing code breaks it, and if so add the package.
+- "Rules for the code" holds only what agents get wrong with this technology, each with exact values and a link to its source. No source, no rule.
 
 ## End
 

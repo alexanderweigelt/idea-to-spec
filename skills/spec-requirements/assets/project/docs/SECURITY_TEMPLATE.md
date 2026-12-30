@@ -11,7 +11,9 @@ Owner: security. The only place for threats, measures and security rules.
 |---|---|
 | {{what can happen, where}} | {{link to a SEC or FR requirement, or accepted because …}} |
 ## Rules for the code
-- {{a rule agents get wrong with this technology}} ([{{source}}]({{link}}))
+<!-- Every rule under its own short title, at most 120 words, exact values included. Packages choose rules by title. -->
+### {{rule}}
+{{what agents get wrong with this technology}} ([{{source}}]({{link}}))
 ## Catalog
 <!-- spec-check:catalog -->
 <!-- /spec-check:catalog -->

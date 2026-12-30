@@ -28,18 +28,17 @@ When jemand „Bohrmaschine“ einträgt
 Then steht sie in der Liste.
 \`\`\`
 ${more}`;
-const wp = (n, { status = 'open', kind = 'build', stage = 1, needs = '', covers = 'FR-LOAN-01', human, more = '' } = {}) => `---
+const wp = (n, { status = 'open', kind = 'build', stage = 1, needs = '', covers = 'FR-LOAN-01', applies = 'ADR-STACK-01', human, more = '' } = {}) => `---
 status: ${status}
 kind: ${kind}
 stage: ${stage}
 needs: [${needs}]
-covers: [${covers}]${human ? `\nhuman: [${human}]` : ''}
+covers: [${covers}]
+applies: [${applies}]${human ? `\nhuman: [${human}]` : ''}
 ---
 # WP-LOAN-0${n} – Jemand trägt etwas ein
 ## Goal
 Eintragen und in der Liste sehen.
-## What applies
-Der Speicher ist der Browser.
 ${more}`;
 const adr = `---
 status: accepted
@@ -73,7 +72,7 @@ function check(files = good, { approved = true, edit = {}, prepare } = {}) {
   try {
     execFileSync('node', [setup, dir, 'de']);
     const change = (file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), 'utf8')));
-    change('README.md', (t) => t.replace('| Gruppe | Thema |\n|---|---|', '$&\n| LOAN | Ausleihe |\n| STACK | Technik |') + (approved ? '- Stage 1: approved (user, 2026-01-31)\n' : ''));
+    change('README.md', (t) => t.replace('| Gruppe | Thema |\n|---|---|', '$&\n| LOAN | Ausleihe |\n| STACK | Technik |') + (approved ? '- Stage 1: approved (user, 2026-01-31), read by developer and tester\n' : ''));
     if (files['docs/decisions/ADR-STACK-01.md']) {
       writeFileSync(join(dir, 'ARCHITECTURE.md'), '# Architecture\n\n## 9. Architecture Decisions\n<!-- spec-check:decisions -->\n<!-- /spec-check:decisions -->\n\n## Open questions\n');
     }
@@ -155,12 +154,13 @@ test('good documents: catalogs, ready, blocked and free IDs are computed', () =>
 
 test('the filled templates pass the check', () => {
   const t = (n) => readFileSync(join(skills, 'spec-requirements/assets/project/docs', n), 'utf8');
-  const fill = (text) => text.replace(/\(\[\{\{[^\n]*\n/g, '\n').replace(/\{\{[^}]*\}\}/g, 'Text');
-  const requirement = fill(t('REQUIREMENT_TEMPLATE.md').replace('{{FR-GROUP-NN}}', 'FR-LOAN-01').replace('{{AC-GROUP-NN}}', 'AC-LOAN-01').replace('{{1}}', '1')
+  let n = 0;
+  const fill = (text) => text.replace(/^### \{\{.*/gm, () => `### Regel ${n += 1}`).replace(/\(\[\{\{[^\n]*\n/g, '\n').replace(/\{\{[^}]*\}\}/g, 'Text');
+  const requirement = fill(t('REQUIREMENT_TEMPLATE.md').replace(/^### .*/m, '### AC-LOAN-01 – Text').replace('{{FR-GROUP-NN}}', 'FR-LOAN-01').replace('{{AC-GROUP-NN}}', 'AC-LOAN-01').replace('{{1}}', '1')
     .replace('{{draft | confirmed}}', 'confirmed').replace(/source: .*/, 'source: user'));
   const decision = fill(t('DECISION_TEMPLATE.md').replace(/status: .*/, 'status: accepted').replace(/decision-makers: .*/, 'decision-makers: user').replace('{{ADR-GROUP-NN}}', 'ADR-STACK-01'));
   const pack = fill(t('WORK_PACKAGE_TEMPLATE.md').replace(/status: .*/, 'status: open').replace(/kind: .*/, 'kind: trial').replace('{{1}}', '1').replace(/needs: .*/, 'needs: []')
-    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace(/human: .*/, 'human: [user]').replace(/round: .*\n/, '').replace(/urgent: .*\n/, '').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
+    .replace(/covers: .*/, 'covers: [FR-LOAN-01]').replace(/applies: .*/, 'applies: [ADR-STACK-01]').replace(/human: .*/, 'human: [user]').replace(/round: .*\n/, '').replace(/urgent: .*\n/, '').replace('{{WP-GROUP-NN}}', 'WP-LOAN-01'));
   const { out } = check({ [`${R}1.md`]: requirement, 'docs/decisions/ADR-STACK-01.md': decision, [`${W}1.md`]: pack, 'ARCHITECTURE.md': fill(t('ARCHITECTURE_TEMPLATE.md')),
     'DESIGN.md': fill(t('DESIGN_TEMPLATE.md')), 'SECURITY.md': fill(t('SECURITY_TEMPLATE.md')),
     'docs/requirements/DES-LOAN-01.md': fr(3).replace('FR-LOAN-03', 'DES-LOAN-01').replace('REQUIREMENTS.md', 'DESIGN.md'),
@@ -248,15 +248,16 @@ test('no new packages while there are errors', () => {
 });
 
 test('words: too much text stops the planning, never the building', () => {
-  const long = { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(5000)}`) } };
-  const during = check(good, long);
+  const long = (n) => ({ edit: { 'REQUIREMENTS.md': (t) => t.replace('## Goal', `## Goal\n${'wort '.repeat(n)}`) } });
+  const during = check(good, long(8000));
   assert.equal(during.code, 0);
-  assert.match(during.out, /NOTE 5\d\d\d words .*at most 5000\. Largest: REQUIREMENTS\.md[\s\S]*/);
+  assert.match(during.out, /NOTE 8\d\d\d words .*Largest: REQUIREMENTS\.md/);
   const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
-  const { code, out } = check(unbuilt, long);
+  assert.match(check(unbuilt, long(5000)).out, /^Ready for new packages[\s\S]*NOTE 5\d\d\d words/m);
+  const { code, out } = check(unbuilt, long(8000));
   assert.equal(code, 1);
-  assert.match(out, /ERROR specification: 5\d\d\d words .*move scope to Later/);
-  const count = (files) => Number(check(files).out.match(/(\d+) of 5000 words/)[1]);
+  assert.match(out, /ERROR specification: 8\d\d\d words .*move scope to Later/);
+  const count = (files) => Number(check(files).out.match(/(\d+) of 8000 words/)[1]);
   assert.equal(count(good), count({ ...good, [`${W}4.md`]: wp(4), 'AGENTS.md': 'Regeln für alle.' }));
   assert.equal(count({ ...good, 'docs/requirements/alt/notiz.md': 'wort '.repeat(50) }), count(good) + 50);
 });
@@ -268,7 +269,8 @@ test('a requirement changed after its package was finished needs a new one', () 
   const { out, read } = after((dir) => change(dir, 'in der Liste.', 'ganz oben.'));
   assert.match(out, /Needs a package \(1\)\n {2}AC-LOAN-02 changed after it was built in WP-LOAN-02/);
   assert.match(read[`${W}2.md`], /abgenommen wurde[\s\S]*in der Liste\./);
-  assert.doesNotMatch(after((dir) => { change(dir, 'Grund.', 'Anderer Grund.'); change(dir, '„Bohrmaschine“', '"Bohrmaschine"'); }).out, /Needs a package/);
+  assert.doesNotMatch(after((dir) => { change(dir, 'Grund.', 'Anderer Grund.'); change(dir, 'eine leere Liste', 'eine  leere Liste '); }).out, /Needs a package/);
+  assert.match(after((dir) => change(dir, '„Bohrmaschine“', '„bohrmaschine“')).out, /AC-LOAN-02 changed/);
   assert.doesNotMatch(after((dir) => { change(dir, 'in der Liste.', 'ganz oben.'); writeFileSync(join(dir, `${W}4.md`), wp(4, { covers: 'FR-LOAN-02' })); }).out, /Needs a package/);
   // Same meaning, confirmed by someone else: the finished package takes over the wording.
   const same = after((dir) => { change(dir, 'in der Liste.', 'nun in der Liste.'); run(dir, '--same', 'AC-LOAN-02'); });
@@ -285,17 +287,69 @@ test('a package can be read and checked on its own', () => {
   const { read, out } = check({ ...good, [`${R}2.md`]: fr(2).replace(/### AC[\s\S]*/, (part) => part + part.replace('AC-LOAN-02 – Steht in Liste 2', 'AC-LOAN-12 – Steht oben')), [`${W}2.md`]: wp(2, { covers: 'AC-LOAN-02' }), [`${W}3.md`]: wp(3, { covers: 'AC-LOAN-12' }) });
   assert.deepEqual(errorsOf(out), []);
   const text2 = read[`${W}2.md`];
-  assert.match(text2, /### \[Titel 2 \(FR-LOAN-02\)\]\(\.\.\/requirements\/FR-LOAN-02\.md\)\nWenn jemand einen Gegenstand/);
+  assert.match(text2, /### \[Titel 2 \(FR-LOAN-02\)\]\(\.\.\/requirements\/FR-LOAN-02\.md\)\n\*\*Nur zum Teil/);
   assert.match(text2, /#### AC-LOAN-02 – Steht in Liste 2\n```gherkin\nGiven eine leere Liste\n/);
   assert.match(text2, /Nur dort ändern; bei Abweichung gilt die Anforderung/);
-  assert.match(text2, /- Nicht in diesem Paket, sondern in \[Jemand trägt etwas ein \(WP-LOAN-03\)\]\(WP-LOAN-03\.md\): Steht oben\n/);
+  assert.match(text2, /\*\*Nur zum Teil\.\*\*.*\n- Steht oben: kommt mit \[Jemand trägt etwas ein \(WP-LOAN-03\)\]\(WP-LOAN-03\.md\)\n\nDie ganze Anforderung:\nWenn jemand/);
   assert.doesNotMatch(text2, /AC-LOAN-12 –/);
-  fails(/"What applies" is empty/, { [`${W}3.md`]: wp(3).replace(/## What applies\n.*\n/, '') });
+  fails(/the line "applies: .* is missing/, { [`${W}3.md`]: wp(3).replace(/applies: .*\n/, '') });
+  fails(/holds only "- Not yet: …"/, { [`${W}3.md`]: wp(3, { more: '## What applies\n- Farben wie in DESIGN.md.\n' }) });
   // An edit in the copy is undone, one in the source arrives in the package.
   const again = check(good, { prepare: (dir) => { run(dir); text(dir, `${W}2.md`, (t) => t.replace('in der Liste.', 'nirgends.')); text(dir, `${R}2.md`, (t) => t.replace('in der Liste.', 'ganz oben.')); } });
   assert.match(again.read[`${W}2.md`], /ganz oben\./);
   assert.doesNotMatch(again.read[`${W}2.md`], /nirgends/);
   assert.match(again.out, /Renewed by this run: docs\/work-packages\/WP-LOAN-02\.md\n/);
+});
+
+const doc = (title, head, body) => `${head}# ${title}\n\n${body}\n## Catalog\n<!-- spec-check:catalog -->\n<!-- /spec-check:catalog -->\n`;
+const design = (body) => doc('Design', '---\nversion: alpha\ncolors:\n  primary: "#112233"\ntypography:\n  body:\n    fontSize: 1rem\n---\n', body);
+const bar = design('## Colors\n### Farbe der Knöpfe\nKnöpfe sind `primary`, Text ist `body`.\n## Components\n### Statusleiste\nZeigt „2 offen“, siehe [Regel](SECURITY.md#eingaben).');
+const security = doc('Security', '', '## Rules for the code\n### Eingaben\nWert < 5.');
+const ruled = { ...good, 'DESIGN.md': bar, 'SECURITY.md': security,
+  [`${W}1.md`]: wp(1, { status: 'done', applies: 'ADR-STACK-01, DESIGN.md#farbe-der-knöpfe, SECURITY.md#eingaben' }),
+  [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01', applies: 'DESIGN.md#statusleiste, DESIGN.md#farbe-der-knöpfe', more: '## What applies\n- Not yet: Löschen (WP-LOAN-03).\n' }) };
+test('a package chooses rules, the script adds their wording', () => {
+  const { code, out, read } = check(ruled);
+  assert.equal(code, 0, out);
+  assert.doesNotMatch(out, /Needs a package/);
+  const text2 = read[`${W}2.md`];
+  assert.match(text2, /## What applies\n- Not yet: Löschen .*\n<!-- spec-check:rules -->[\s\S]*### \[Statusleiste\]\(\.\.\/\.\.\/DESIGN\.md#statusleiste\)\nZeigt „2 offen“, siehe \[Regel\]\(\.\.\/\.\.\/SECURITY\.md#eingaben\)/);
+  assert.match(text2, /Werte: `colors\.primary` = #112233; `typography\.body` = fontSize 1rem/);
+  assert.match(read[`${W}1.md`], /### \[Browser-Speicher \(ADR-STACK-01\)\]\(\.\.\/decisions\/ADR-STACK-01\.md\)\nChosen option/);
+  assert.match(check({ ...ruled, [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02' }) }).out, /Needs a package \(1\)\n {2}the rule "Statusleiste" \(DESIGN\.md#statusleiste\): choose it/);
+  const bad = (message, files) => assert.match(check({ ...ruled, ...files }).out, message);
+  bad(/"DESIGN\.md#leiste" is no rule; there are DESIGN\.md#farbe-der-knöpfe, DESIGN\.md#statusleiste/, { [`${W}3.md`]: wp(3, { applies: 'DESIGN.md#leiste' }) });
+  bad(/"Colors" has text outside a "### title"/, { 'DESIGN.md': bar.replace('### Farbe der Knöpfe\n', '') });
+  bad(/"Statusleiste" has \d+ words, at most 120/, { 'DESIGN.md': bar.replace('Zeigt', 'wort '.repeat(120)) });
+  bad(/two sections are called "Statusleiste"/, { 'DESIGN.md': bar.replace('Farbe der Knöpfe', 'Statusleiste') });
+});
+
+test('a changed rule reaches what is built', () => {
+  const after = (edit, files = {}) => check({ ...ruled, ...files }, { prepare: (dir) => { run(dir); edit(dir); } }).out;
+  const color = (dir) => text(dir, 'DESIGN.md', (t) => t.replace('#112233', '#445566'));
+  assert.match(after(color), /Needs a package \(1\)\n {2}the rule "Farbe der Knöpfe" \(DESIGN\.md#farbe-der-knöpfe\) changed after it was used in WP-LOAN-01\./);
+  assert.match(after((dir) => text(dir, 'SECURITY.md', (t) => t.replace('< 5', '> 5'))), /the rule "Eingaben" .* changed/);
+  assert.match(after((dir) => text(dir, 'SECURITY.md', (t) => t.replace('### Eingaben', '### Zahlen'))), /the rule "removed or renamed" \(SECURITY\.md#eingaben\) changed/);
+  // Using the rule for something new is not enough, promising it for everything is.
+  assert.match(after((dir) => { color(dir); writeFileSync(join(dir, `${W}4.md`), wp(4, { applies: 'DESIGN.md#farbe-der-knöpfe' })); }), /Farbe der Knöpfe.* changed/);
+  assert.doesNotMatch(after((dir) => { color(dir); writeFileSync(join(dir, `${W}4.md`), wp(4, { covers: 'AC-LOAN-01, DESIGN.md#farbe-der-knöpfe' })); }), /Needs a package|ERROR/);
+  assert.doesNotMatch(after((dir) => { color(dir); run(dir, '--same', 'DESIGN.md#farbe-der-knöpfe'); }), /Needs a package|ERROR/);
+  const open = check(ruled, { prepare: (dir) => { run(dir); commitAll(dir); text(dir, 'DESIGN.md', (t) => t.replace('2 offen', '3 offen')); } });
+  assert.match(open.out, /Changed since the package was cut.*\n {2}the rule "Statusleiste" .*, for WP-LOAN-02/);
+  assert.match(open.read[`${W}2.md`], /3 offen/);
+});
+
+test('nothing unchecked is published, nothing is cut before outsiders have read it', () => {
+  const code = (files) => { let c; check(files, { prepare: (dir) => { c = run(dir, '--release'); } }); return c; };
+  const done = { ...good, [`${W}2.md`]: wp(2, { status: 'done', covers: 'FR-LOAN-02' }), [`${W}3.md`]: wp(3, { status: 'done' }) };
+  assert.equal(code(done).status, 0);
+  assert.match(code(good).stdout, /NOT FREE TO PUBLISH/);
+  const human = wp(4, { kind: 'clarify', human: 'user', covers: 'AC-LOAN-01', more: '## Passed when\n- AC-LOAN-01 – ja\n' });
+  assert.equal(code({ ...done, [`${W}4.md`]: human }).status, 1);
+  const unread = { edit: { 'README.md': (t) => t.replace(', read by developer and tester', '') } };
+  const { [`${W}1.md`]: a, [`${W}2.md`]: b, [`${W}3.md`]: c, ...unbuilt } = good;
+  assert.match(check(unbuilt, unread).out, /Not ready for new packages, missing: reading by two outsiders/);
+  assert.match(check(good, unread).out, /^Ready for new packages/m);
 });
 
 test('a bare ID becomes a link with words', () => {
@@ -331,10 +385,12 @@ test('rounds of acceptance come to an end', () => {
 });
 
 test('changes to something already built', () => {
-  const over = { ...good, 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'superseded by ADR-STACK-02'), 'docs/decisions/ADR-STACK-02.md': adr.replace('ADR-STACK-01', 'ADR-STACK-02') };
+  const over = { ...good, 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'superseded by ADR-STACK-02'), 'docs/decisions/ADR-STACK-02.md': adr.replace('ADR-STACK-01', 'ADR-STACK-02'),
+    [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', applies: 'ADR-STACK-02' }), [`${W}3.md`]: wp(3, { needs: 'WP-LOAN-02', applies: 'ADR-STACK-02' }) };
+  assert.match(check({ ...over, [`${W}3.md`]: wp(3) }).out, /ADR-STACK-01 was replaced, choose ADR-STACK-02/);
   assert.match(check(over).out, /Needs a package \(1\)\n {2}ADR-STACK-02 replaces ADR-STACK-01/);
   assert.doesNotMatch(check({ ...over, 'docs/decisions/ADR-STACK-02.md': `${over['docs/decisions/ADR-STACK-02.md']}No rebuild: nur die Begründung ist neu.\n` }).out, /Needs a package/);
-  assert.doesNotMatch(check({ ...over, [`${W}4.md`]: wp(4).replace('Browser.', 'Server, siehe ADR-STACK-02.') }).out, /Needs a package|ERROR/);
+  assert.doesNotMatch(check({ ...over, [`${W}4.md`]: wp(4, { covers: 'AC-LOAN-01, ADR-STACK-02', applies: '' }) }).out, /Needs a package|ERROR/);
   const urgent = check({ ...good, [`${W}4.md`]: wp(4).replace('status: open', 'status: open\nurgent: fremde Zugriffe') }, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, '') } });
   assert.match(urgent.out, /Ready \(1\)\n {2}WP-LOAN-04, URGENT: fremde Zugriffe; may be published/);
   assert.ok(urgent.packages.indexOf('WP-LOAN-04') < urgent.packages.indexOf('WP-LOAN-01'));
@@ -383,10 +439,10 @@ test('faulty links and texts', () => {
 });
 
 test('faulty design, risk and open questions', () => {
-  const design = (body) => ({ 'DESIGN.md': `---\nversion: alpha\n---\n# Design\n${body}\n## Catalog\n<!-- spec-check:catalog -->\n<!-- /spec-check:catalog -->\n` });
-  assert.equal(check({ ...good, ...design('## Overview\n## Colors') }).code, 0);
-  fails(/wrong place/, design('## Colors\n## Overview'));
-  fails(/"Farben" is not a section/, design('## Farben'));
+  const plainDesign = (body) => ({ 'DESIGN.md': `---\nversion: alpha\n---\n# Design\n${body}\n## Catalog\n<!-- spec-check:catalog -->\n<!-- /spec-check:catalog -->\n` });
+  assert.equal(check({ ...good, ...plainDesign('## Overview\n## Colors') }).code, 0);
+  fails(/wrong place/, plainDesign('## Colors\n## Overview'));
+  fails(/"Farben" is not a section/, plainDesign('## Farben'));
   fails(/version: alpha/, { 'DESIGN.md': '# Design\n' });
   fails(/Open questions holds only lines/, {}, { edit: { 'REQUIREMENTS.md': (t) => `${t}- Wie lange?\n` } });
 });

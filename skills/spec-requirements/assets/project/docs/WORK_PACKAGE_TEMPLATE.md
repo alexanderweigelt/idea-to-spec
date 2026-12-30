@@ -4,16 +4,16 @@ round: {{number of the current round of building and acceptance; leave the line 
 urgent: {{only if it removes a danger: which one; else leave the line out}}
 kind: {{build | clarify | trial}}
 stage: {{1}}
-needs: [{{WP-GROUP-NN, only what is technically impossible to start without}}]
-covers: [{{AC-GROUP-NN, or FR-GROUP-NN for all its criteria}}]
+needs: [{{WP-GROUP-NN, without which this one cannot be started or not every criterion be checked}}]
+covers: [{{AC-GROUP-NN, or FR-GROUP-NN for all its criteria; for rebuilding also the changed rule}}]
+applies: [{{rules this package needs: DESIGN.md#title, ARCHITECTURE.md#title, SECURITY.md#title, ADR-GROUP-NN}}]
 human: [{{only if no agent can check it: the role; else leave the line out}}]
 ---
 # {{WP-GROUP-NN}} – {{what a person can do afterwards; for clarify and trial: the question}}
 ## Goal
 {{what a person tries out and sees; for clarify: why the answer matters; with a human: first line what they do, second what an agent prepares}}
 ## What applies
-- {{one sentence each on what design, architecture or security demand here, with the values}} ([{{where it is settled}}]({{link}}))
-- Not yet: {{what a linked document demands but another package brings}} ([{{title}} ({{WP-GROUP-NN}})]({{link}}))
+- Not yet: {{what a chosen rule demands but another package brings, and what is there until then}} ([{{title}} ({{WP-GROUP-NN}})]({{link}}))
 ## Open defects
 - {{found in acceptance: what is violated, in words, and the steps to see it; delete it when fixed, leave the section out if empty}}
 ## Passed when

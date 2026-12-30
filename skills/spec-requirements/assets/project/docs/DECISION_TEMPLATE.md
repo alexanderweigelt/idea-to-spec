@@ -9,7 +9,7 @@ decision-makers: {{user | given | standard | delegated}}
 - {{option}}
 - {{option}}
 ## Decision Outcome
-Chosen option: "{{option}}", because {{reason}}.
+Chosen option: "{{option}}", because {{reason}}. {{What whoever builds has to do; this section is copied into the packages.}}
 ### Consequences
 - Good, because {{…}}
 - Bad, because {{…}}

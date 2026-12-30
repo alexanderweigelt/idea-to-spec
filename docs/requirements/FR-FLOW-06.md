@@ -19,7 +19,7 @@ source: user
 ```gherkin
 Given ein Skill, dem etwas in einem fremden Fach auffällt
 When er es festhält
-Then trägt er dort nur eine offene Frage mit Empfehlung ein; Fehler des Prüfskripts in fremden Dokumenten behebt die gemeinsame Prüfung.
+Then trägt er dort vor der Freigabe nur eine offene Frage mit Empfehlung ein, danach nur eine kleine Annahme; Fehler des Prüfskripts in fremden Dokumenten behebt die gemeinsame Prüfung.
 ```
 ### AC-FLOW-20 – Gestaltung vor der Entscheidung sehen
 ```gherkin

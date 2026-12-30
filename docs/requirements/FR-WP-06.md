@@ -35,5 +35,11 @@ Then steht es mit Rolle und Grund als „Risiko angenommen“ im Klärungspaket 
 And kann die Etappe fertig werden
 And nimmt ein Agent ein solches Risiko nie selbst an.
 ```
+### AC-WP-42 – Ungeprüftes wird nie automatisch veröffentlicht
+```gherkin
+Given eine gebaute Änderung, die ein Mensch noch prüfen muss, auch lange nach der ersten Veröffentlichung
+When eine automatische Veröffentlichung startet
+Then fragt sie zuerst das Prüfskript, und dieses hält sie auf.
+```
 ## Failure cases in real use
 - Mensch findet einen Mangel → [Was eine Änderung mit Paketen macht (FR-SPEC-11)](FR-SPEC-11.md)

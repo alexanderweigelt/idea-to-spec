@@ -15,22 +15,23 @@ A package delivers exactly one new thing a person can try out afterwards in the 
 
 - Nothing to try out on its own (one layer, a setting, a test suite, "set up the project"): put it into the package that first needs it. The first package brings skeleton, test command and how to start it in the README.
 - What is tried out in one go stays together; when in doubt, merge. A package of its own must be useful by itself. Numbers of criteria or files are no reason to split.
-- `needs` lists only what makes starting technically impossible. The number is the order, riskiest first, counted across all groups: `WP-LOAN-01`, `WP-LIST-02`.
+- `needs` lists the packages without which this one cannot be started or not every criterion be checked. No others. The number is the order, riskiest first, counted across all groups: `WP-LOAN-01`, `WP-LIST-02`.
 - Usually up to 5 build packages per stage. More than 8 even after merging: name what could move to `Later` and stop; `spec-review` moves it.
 - Publishing belongs to a package only if its function is technically impossible without it.
-- `covers` names the criteria that hold once this package is done, or a requirement ID if all of its criteria do. A criterion that needs several functions belongs to the package after which it first can be met; one that applies to every screen may be in several.
+- `covers` names the criteria that hold once this package is done, or a requirement ID if all of its criteria do. A criterion that needs several functions belongs to the package after which it first can be met; one that applies to every screen may be in several. If it mixes what two packages bring, split it in the requirement.
+- Every behaviour in the goal has a criterion in `covers`. If the confirmed sentence demands it but no criterion does, add one to the requirement.
 
-Check the whole list (title, goal, `covers`) once against these points before writing files, or better let a fresh agent do it. No second round.
+Check the whole list (title, goal, `covers`, `needs`) once against these points before writing files, or better let a fresh agent do it. No second round.
 
 ## Write
 
-One file per package from `docs/WORK_PACKAGE_TEMPLATE.md`. The script adds the wording of the criteria; do not copy them.
+One file per package from `docs/WORK_PACKAGE_TEMPLATE.md`. The script adds the wording of criteria and rules; copy neither.
 
 - `Goal`: what a person does and sees.
-- `What applies`: one sentence each, with link, for what design, architecture and security demand here: the values, fields, components and rules this package needs, not "see DESIGN.md". Where a linked document demands more than this package delivers, `Not yet: …` and the package that brings it.
-- If a decision is missing, name it and stop; `spec-review` makes it.
+- `applies`: the rules of design, architecture and security this package needs, by title: `DESIGN.md#status-bar`, `ADR-DATA-01`. Only those. The script names rules no package has chosen.
+- `What applies` holds by hand only `- Not yet: …`: what a chosen rule demands but another package brings, and what is there until then.
 
-Then read each package as a developer who has only this file: what do I build, what not yet, how do I check each criterion? Whatever you must look up or guess is missing.
+Run the script and read each package as a developer who has only this file. What you would have to guess goes into the document responsible, never only into the package.
 
 ## Checks the builder cannot do
 

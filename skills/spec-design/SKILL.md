@@ -20,7 +20,7 @@ Read `docs/PLANNING_RULES.md` first and follow it throughout. If it is missing, 
 - `DESIGN.md` from `docs/DESIGN_TEMPLATE.md`. The values in the front matter are binding, the text explains how to use them. Check the contrast of text and background by calculation.
 - Accessibility covers the interface, WCAG 2.2 AA. Deviations need a reason.
 - A `DES` requirement from `docs/REQUIREMENT_TEMPLATE.md`, owner `DESIGN.md`, only for what can be tested and is not in a requirement yet. Usually 1 to 3.
-- Name the wording of buttons, messages and errors where it matters; whoever builds must not invent it.
+- Each screen and component says what it shows first, when empty and in every error, in exact words, in which order, and what makes a message go away.
 
 ## End
 

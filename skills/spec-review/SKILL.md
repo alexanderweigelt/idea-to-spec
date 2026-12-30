@@ -16,8 +16,7 @@ Read all documents of the stage once as a whole. List findings in the conversati
 - contradictions between documents, also between rules that apply at the same moment, such as two messages or two limits
 - statements that exist twice
 - gaps: a role without rights, a failure without a behaviour, a requirement the architecture cannot serve, an owed service without a place
-- criteria two testers would answer differently, requirements nobody asked for
-- decisions whoever builds would have to invent
+- requirements nobody asked for
 - security: input from outside, access rights, secrets, personal data
 - the biggest risk: does `proven` show the countermeasure working in the difficult case, does `fallback` alone bring the agreed benefit? If not, stop and name `spec-requirements`
 - work the human must do that contradicts their wishes
@@ -33,12 +32,21 @@ After a change, look only at what it affects.
 - Only trying can answer it: create a `kind: clarify` package from `docs/WORK_PACKAGE_TEMPLATE.md`. If the wrong answer would leave nothing useful in this stage, stop and name `spec-requirements` instead.
 - The project lead accepts a weakness: write `Accepted: <finding and reason>` into the requirement.
 
-Fix each finding here, in all documents that mention its ID or subject; do not send it back to a discipline. The answer goes into the requirement or decision with its source, the question is deleted. Then check your changes once more, including for security. No further round.
+Fix each finding here, in all documents that mention its ID or subject; do not send it back to a discipline. The answer goes into the requirement or decision with its source, the question is deleted. Then check your changes once more, including for security.
+
+## Let two outsiders read
+
+Once, before the approval: two fresh agents, else new conversations or people, who know nothing but the documents. Do not tell them what you suspect.
+
+- As developer: "Go through each requirement as if you built it today. List every place where you would have to guess: what is shown first, when empty, after an error, twice at the same moment, until a later part exists."
+- As tester: "Say for each criterion how you check it and what counts as failed. List every place where another tester could decide differently."
+
+Every guess is a finding; resolve it as above. No second reading.
 
 ## Get approval
 
 1. Show at most one page: purpose, scope, exclusions, risks, assumptions, disciplines left out and why. Ask for approval. If the whole project is delegated, approve it yourself as `delegated`, unless a risk to feasibility or scope is unanswered.
-2. After approval, set the requirements to `confirmed` and the decisions to `accepted`. Confirmed assumptions become plain text with a source. Add to the README section "Specification": `- Stage 1: approved (user, YYYY-MM-DD)`, or `delegated`.
+2. After approval, set the requirements to `confirmed` and the decisions to `accepted`. Confirmed assumptions become plain text with a source. Add to the README section "Specification": `- Stage 1: approved (user, YYYY-MM-DD), read by developer and tester`, or `delegated`.
 3. A change needs no new line there, only consent to its consequences.
 
 ## End
