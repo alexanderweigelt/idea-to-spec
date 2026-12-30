@@ -4,7 +4,7 @@ Dieses Dokument ist zuständig für die Anforderungen an die Skills von „Idea 
 
 Zum Einstieg: [FR-SCOPE-01](docs/requirements/FR-SCOPE-01.md) (Zweck), [FR-SCOPE-02](docs/requirements/FR-SCOPE-02.md) (Abgrenzung), [FR-FLOW-01](docs/requirements/FR-FLOW-01.md) (Ablauf), [FR-FLOW-08](docs/requirements/FR-FLOW-08.md) (Etappen).
 
-Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. Recht folgt, wenn damit eine laufende Funktion entstanden ist ([FR-USE-05](docs/requirements/FR-USE-05.md)).
+Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. Recht folgt, wenn sie sich so bewährt haben ([FR-USE-05](docs/requirements/FR-USE-05.md)).
 
 ## Catalog
 
@@ -31,19 +31,21 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [FR-SPEC-07](docs/requirements/FR-SPEC-07.md) | SPEC | Feste Formate, die Menschen lesen können | draft |
 | [FR-SPEC-08](docs/requirements/FR-SPEC-08.md) | SPEC | Nur der geltende Stand | draft |
 | [FR-SPEC-09](docs/requirements/FR-SPEC-09.md) | SPEC | Prüfskript ohne KI | draft |
-| [FR-SPEC-10](docs/requirements/FR-SPEC-10.md) | SPEC | Gesamtgrenze für Text | draft |
+| [FR-SPEC-10](docs/requirements/FR-SPEC-10.md) | SPEC | Textgrenze bremst das Planen, nie das Bauen | draft |
 | [FR-WP-02](docs/requirements/FR-WP-02.md) | WP | Inhalt eines Arbeitspakets und Abdeckung | draft |
 | [FR-WP-03](docs/requirements/FR-WP-03.md) | WP | Ein Paket ist eine Funktion zum Ausprobieren | draft |
 | [FR-WP-04](docs/requirements/FR-WP-04.md) | WP | Riskantes sofort erproben | draft |
-| [FR-WP-06](docs/requirements/FR-WP-06.md) | WP | Prüfungen, die nur ein Mensch kann, sperren das Bauen nicht | draft |
+| [FR-WP-06](docs/requirements/FR-WP-06.md) | WP | Was der Bauende nicht prüfen kann, sperrt das Bauen nicht | draft |
+| [FR-WP-07](docs/requirements/FR-WP-07.md) | WP | Fertig, Mangel und Ende der Abnahme | draft |
+| [FR-WP-08](docs/requirements/FR-WP-08.md) | WP | Arbeitsstand und Erkenntnisse überstehen einen Wechsel | draft |
 | [FR-RULES-01](docs/requirements/FR-RULES-01.md) | RULES | Eigener Skill für Agentenregeln | draft |
 | [FR-RULES-02](docs/requirements/FR-RULES-02.md) | RULES | Agentenregeln bleiben klein | draft |
-| [FR-RULES-03](docs/requirements/FR-RULES-03.md) | RULES | Agentenregeln begrenzen Tests und Review-Runden | draft |
+| [FR-RULES-03](docs/requirements/FR-RULES-03.md) | RULES | Agentenregeln begrenzen Tests und Abnahme | draft |
 | [FR-USE-01](docs/requirements/FR-USE-01.md) | USE | Fehlende Voraussetzungen werden erkannt | draft |
 | [FR-USE-02](docs/requirements/FR-USE-02.md) | USE | Skills nach offenem Standard | draft |
 | [FR-USE-03](docs/requirements/FR-USE-03.md) | USE | Struktur im Zielprojekt anlegen und pflegen | draft |
 | [FR-USE-04](docs/requirements/FR-USE-04.md) | USE | Nur nötige Regeln | draft |
-| [FR-USE-05](docs/requirements/FR-USE-05.md) | USE | Fertig heißt: Es läuft | draft |
+| [FR-USE-05](docs/requirements/FR-USE-05.md) | USE | Fertig heißt: Andere können damit arbeiten | draft |
 
 ## Open questions
 

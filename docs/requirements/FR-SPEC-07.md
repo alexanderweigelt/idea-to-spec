@@ -33,5 +33,11 @@ Given ein Nutzer, der deutsch schreibt
 When ein Skill mit ihm arbeitet
 Then sind Gespräch und Dokumente deutsch, außer das Projekt hat eine andere Dokumentsprache festgelegt.
 ```
+### AC-SPEC-34
+```gherkin
+Given ein Verweis auf eine ID im Text eines Dokuments
+When man ihn liest
+Then ist er ein Link, dessen Text die ID enthält; nur maschinenlesbare Felder nennen die bloße ID.
+```
 ## References
 [FR-FLOW-04](FR-FLOW-04.md), [FR-SPEC-06](FR-SPEC-06.md)

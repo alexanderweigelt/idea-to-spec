@@ -34,7 +34,7 @@ Then legt sie diese Folgen vor und behandelt sie nicht als freigegeben.
 ```gherkin
 Given ein Kriterium, das selbst oder dessen Anforderungssatz nach dem Abschluss seiner Pakete geändert wurde
 When das Prüfskript läuft
-Then führt es nur dieses Kriterium als „ohne Paket“, bis ein neues Paket es nennt, oder sagt, dass es das ohne vollständige Git-Geschichte nicht prüfen kann.
+Then führt es nur dieses Kriterium als „ohne Paket“, bis ein neues Paket es nennt oder jemand anderes als der Autor der Änderung sie im fertigen Paket als gleichbedeutend bestätigt, oder sagt, dass es das ohne vollständige Git-Geschichte nicht prüfen kann.
 ```
 ## References
 [FR-REQ-02](FR-REQ-02.md), [FR-SPEC-02](FR-SPEC-02.md)

@@ -28,7 +28,7 @@ Then gehört das Anlegen der Folgepakete zu seinem Ergebnis.
 ```gherkin
 Given ein nötiger Versuch
 When sein Paket entsteht
-Then hat der Skill vorher einen erlaubten Weg ohne Versuch gesucht und angeboten, und das Paket nennt echte Bedingungen als Prüffälle, die Erfolgsschwelle und wer prüft.
+Then hat der Skill vorher einen erlaubten Weg ohne Versuch angeboten und nach den Bedingungen im echten Einsatz gefragt, soweit der Mensch sie nicht schon genannt hat, und das Paket nennt sie als Prüffälle, die Erfolgsschwelle und wer prüft.
 ```
 ### AC-WP-22
 ```gherkin

@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: REQ · Status: draft
 ## Statement
 Der Anforderungs-Skill muss zuerst für das ganze Vorhaben Ziel mit zentralem Nutzen, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse und das größte Risiko klären und erst, wenn kein Versuch mehr aussteht, für die nächste Etappe Abläufe, Rollen und Rechte und Qualitätsziele, wobei eine Vorgabe vor dem Standard und der Standard vor der Frage gilt.
 ## Rationale
-Eine Vorgabe ist ein Lastenheft oder ein Wunsch wie „kein Konto“. Scheitert ein Versuch, wären ausführliche Anforderungen umsonst. Kleine Projekte lassen weg, was nicht zutrifft.
+Eine Vorgabe ist ein Lastenheft, ein Wunsch wie „kein Konto“ oder, welche Geräte der Mensch zum Prüfen hat. Scheitert ein Versuch, wären ausführliche Anforderungen umsonst. Kleine Projekte lassen weg, was nicht zutrifft.
 source: user
 ## Acceptance criteria
 ### AC-REQ-06

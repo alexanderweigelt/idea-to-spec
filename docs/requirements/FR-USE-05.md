@@ -1,16 +1,16 @@
-# FR-USE-05 – Fertig heißt: Es läuft
+# FR-USE-05 – Fertig heißt: Andere können damit arbeiten
 Owner: REQUIREMENTS.md · Group: USE · Status: draft
 ## Statement
-Ein Skill darf erst als fertig gelten, wenn ein Agent ohne Vorwissen damit an einem echten Projekt gearbeitet hat, eine so entstandene Funktion läuft und jemand anderes als der Autor sie ausprobiert hat.
+Ein Skill darf erst als fertig gelten, wenn mit ihm an einem echten Projekt eine Etappe entstanden ist, deren Pakete AC-SCOPE-01 und AC-SCOPE-03 bis AC-SCOPE-05 erfüllen.
 ## Rationale
-Früher wurden nach jedem gescheiterten Anlauf die Prompts verbessert und das Projekt neu begonnen, statt weiterzubauen.
+Eine laufende Funktion allein genügt nicht: In den Proben lief sie, aber kein Paket wurde fertig.
 source: delegated
 ## Acceptance criteria
 ### AC-USE-08
 ```gherkin
 Given ein als fertig bezeichneter Skill
 When man nach seiner Erprobung fragt
-Then gibt es eine laufende Funktion und jemanden außer dem Autor, der sie ausprobiert hat.
+Then gibt es für jedes dieser Kriterien ein festgehaltenes Ja, und nicht vom Autor des Skills.
 ```
 ### AC-USE-09
 ```gherkin

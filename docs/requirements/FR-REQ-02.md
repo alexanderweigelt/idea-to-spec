@@ -12,6 +12,12 @@ Given eine beliebige Anforderung
 When man ihre Erfüllung prüft
 Then lässt sich das mit Ja oder Nein beantworten.
 ```
+### AC-REQ-10
+```gherkin
+Given ein Messwert, etwa eine Ladezeit
+When man sein Kriterium liest
+Then nennt es Zahl, Bedingung und Messweg; eine unsichere Zahl ist ein als Annahme markierter Startwert, den das Paket nach dem Messen festlegt.
+```
 ### AC-REQ-03
 ```gherkin
 Given alle Dokumente einer Spezifikation

@@ -10,7 +10,7 @@ source: user
 ```gherkin
 Given geänderte Einzeldateien
 When das Skript läuft
-Then erzeugt es Kataloge und Paketübersicht daraus und zeigt für die laufende Etappe bereite und blockierte Pakete, offene Fragen und Annahmen.
+Then erzeugt es Kataloge und Paketübersicht daraus und zeigt für die laufende Etappe bereite und blockierte Pakete, offene Fragen und Annahmen, im Katalog auch, was gebaut ist.
 ```
 ### AC-SPEC-23
 ```gherkin
@@ -22,7 +22,13 @@ Then meldet es Datei und Verstoß und endet mit einem Fehler.
 ```gherkin
 Given ein gemeldeter Fehler
 When das Skript den Stand der Etappe ausgibt
-Then nennt es sie nicht frei zum Bauen.
+Then legt der Skill für Arbeitspakete keine neuen Pakete an, begonnene bleiben baubar.
+```
+### AC-SPEC-35
+```gherkin
+Given ein Kriterium eines fertigen Pakets, dessen ID kein Test nennt
+When das Skript läuft
+Then weist es darauf hin.
 ```
 ## Failure cases in real use
 - Regel lässt sich nicht mechanisch prüfen → [FR-SPEC-01](FR-SPEC-01.md)

@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: RULES · Status: draft
 ## Statement
 Die AGENTS.md eines Projekts müssen auf die Fachdokumente verweisen, statt sie zu wiederholen, jede Regel nur einmal enthalten und je Datei höchstens 4 KB und zusammen höchstens 12 KB groß sein.
 ## Rationale
-Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte (delegated). Auch Sicherheitsregeln je Technik stehen nur in SECURITY.md (delegated).
+Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte (delegated).
 source: user
 ## Acceptance criteria
 ### AC-RULES-03
@@ -23,6 +23,12 @@ Then steht sie dort nicht noch einmal.
 Given ein Schaden, der zum ersten Mal auftritt
 When der Skill läuft
 Then entsteht daraus keine neue Regel, erst bei Wiederholung.
+```
+### AC-RULES-13
+```gherkin
+Given eine Sicherheitsregel für die gewählte Technik
+When man sie sucht
+Then steht sie nur in SECURITY.md und verlinkt ihre Quelle; ohne Quelle gibt es keine Regel.
 ```
 ## Failure cases in real use
 - Grenze erreicht und neue Regel nötig → [AC-RULES-02](FR-RULES-01.md#ac-rules-02)

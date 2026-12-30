@@ -1,20 +1,20 @@
-# FR-SPEC-10 – Gesamtgrenze für Text
+# FR-SPEC-10 – Textgrenze bremst das Planen, nie das Bauen
 Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Alle Dokumente der Spezifikation zusammen, einschließlich Paketen und AGENTS.md, dürfen höchstens 6.000 Wörter je begonnener Etappe umfassen, und höchstens 5.000 für die laufende, solange sie keine Umsetzungspakete hat.
+Die Fachdokumente, Anforderungen und Entscheidungen dürfen beim Planen zusammen höchstens 5.000 Wörter je begonnener Etappe umfassen, und eine Überschreitung beim Bauen darf kein Paket sperren, sondern geht von der nächsten Etappe ab.
 ## Rationale
-Die gescheiterten Anläufe hatten 21.000 bis 118.000 Wörter. Die Zahlen sind Startwerte. Auch Dateien in Unterordnern zählen mit und erzeugte Übersichten, Vorlagen nicht. Die Reserve von 1.000 Wörtern ist für Pakete und Agentenregeln, die in der ersten Probe keinen Platz mehr fanden.
+Die gescheiterten Anläufe hatten 21.000 bis 118.000 Wörter. In der vierten Probe war nach dem ersten Paket die Grenze erreicht, und die Abnahme kürzte deshalb ihre Mängel. Pakete und AGENTS.md haben eigene Grenzen ([FR-WP-02](FR-WP-02.md), [FR-RULES-02](FR-RULES-02.md)); Erzeugtes und Vorlagen zählen nicht, Dateien in Unterordnern schon. Startwert.
 source: delegated
 ## Acceptance criteria
 ### AC-SPEC-30
 ```gherkin
-Given eine Spezifikation in ihrer ersten Etappe mit mehr als 6.000 Wörtern oder ohne Umsetzungspakete mit mehr als 5.000
+Given mehr Text als erlaubt
 When das Prüfskript läuft
-Then meldet es Gesamtzahl, Anteil der erzeugten Übersichten, Grenze und die drei größten Dateien und endet mit einem Fehler.
+Then nennt es Gesamtzahl, Grenze und die drei größten Dateien, als Fehler, solange die Etappe keine Umsetzungspakete hat, und sonst als Hinweis.
 ```
 ### AC-SPEC-31
 ```gherkin
-Given eine überschrittene Grenze
+Given eine überschrittene Grenze beim Planen
 When der Skill darauf reagiert
 Then kürzt er oder verschiebt Umfang nach „Later“ und hebt die Grenze weder an noch empfiehlt er es, auch nicht bei „entscheide selbst“.
 ```

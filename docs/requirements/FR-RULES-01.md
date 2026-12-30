@@ -8,7 +8,7 @@ source: user
 ## Acceptance criteria
 ### AC-RULES-01
 ```gherkin
-Given ein Agent ohne Vorwissen und eine Aufgabe
+Given ein Agent oder Mensch ohne Vorwissen und eine Aufgabe
 When er die AGENTS.md im Hauptordner liest
 Then weiß er, welche Datei er für diese Aufgabe braucht und welche nicht.
 ```

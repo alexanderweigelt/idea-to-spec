@@ -8,7 +8,7 @@ source: user
 ## Acceptance criteria
 ### AC-SPEC-01
 ```gherkin
-Given eine Etappe mit einem Widerspruch oder einer Lücke
+Given eine Etappe mit einem Widerspruch, auch zwischen Vorgaben, die im selben Moment gelten, oder einer Lücke
 When der Prüf-Skill läuft
 Then listet er sie mit ID.
 ```
