@@ -53,9 +53,9 @@ Zum Einstieg: [FR-SCOPE-01](docs/requirements/FR-SCOPE-01.md) (Zweck), [FR-SCOPE
 
 ## Open questions
 
-- [ ] <a id="oq-dialog-04"></a>**OQ-DIALOG-04** – Wie behält man den Überblick über alles Offene und macht in einem neuen Gespräch weiter?
-  - recommendation: Keine eigene Datei; Offenes steht als OQ im Fachdokument, und das Prüfskript listet es auf.
+- [ ] <a id="oq-dialog-04"></a>**OQ-DIALOG-04** – assumption: Genügt es ohne eigene Datei für alles Offene?
+  - recommendation: Ja; Offenes steht als OQ im Fachdokument, und das Prüfskript listet es auf.
 - [ ] <a id="oq-rules-01"></a>**OQ-RULES-01** – assumption: Genügen 4 KB je AGENTS.md und 12 KB für alle zusammen als Startwerte?
   - recommendation: Ja, und nach dem ersten echten Projekt anpassen.
-- [ ] <a id="oq-rules-02"></a>**OQ-RULES-02** – Soll AGENTS.md weiterhin eigene Sicherheitsregeln je Technik enthalten?
-  - recommendation: Nein, nur ein Verweis auf SECURITY.md; so steht jede Regel an einer Stelle.
+- [ ] <a id="oq-rules-02"></a>**OQ-RULES-02** – assumption: Genügt in AGENTS.md ein Verweis auf SECURITY.md statt eigener Sicherheitsregeln je Technik?
+  - recommendation: Ja, nur ein Verweis auf SECURITY.md; so steht jede Regel an einer Stelle.
