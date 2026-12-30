@@ -2,7 +2,7 @@
 
 Von der Projektidee zu einer prüfbaren Spezifikation: Skills für KI-Agenten, je Fach einer, für Webprojekte.
 
-Idea to Spec führt ein Webprojekt schrittweise von einer noch unvollständigen Idee zu einer abgestimmten, widerspruchsfreien Spezifikation und daraus abgeleiteten, prüfbaren Arbeitspaketen. Das ist die Grundlage für Spec-Driven Development: Planung, Umsetzung, Tests, Review und Abnahme richten sich nach der Spezifikation.
+Idea to Spec führt ein Webprojekt schrittweise von einem Vertrag oder einer groben Idee zu einer abgestimmten, widerspruchsfreien Spezifikation und daraus abgeleiteten, prüfbaren Arbeitspaketen und hält beides bei späteren Änderungen aktuell. Das ist die Grundlage für Spec-Driven Development: Planung, Umsetzung, Tests, Review und Abnahme richten sich nach der Spezifikation.
 
 ## Die Skills in ihrer Reihenfolge
 

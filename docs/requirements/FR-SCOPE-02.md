@@ -6,11 +6,9 @@ Die Skills müssen sich auf das Planen von Software beschränken, die über eine
 Das Bauen, Testen und Abnehmen selbst leitet kein Skill an. Projekttypen werden nicht unterschieden. Machbarkeit wird nicht garantiert, Risiken werden früh sichtbar. Der Skill für Recht ersetzt keine Rechtsberatung.
 source: user
 ## Acceptance criteria
-### AC-SCOPE-02
+### AC-SCOPE-02 – Skills bauen nicht
 ```gherkin
 Given alle Skills
 When man ihre Anweisungen liest
-Then baut, testet oder nimmt keiner ein Paket ab; Regeln dafür erzeugt nur der Skill nach FR-RULES-01.
+Then baut, testet oder nimmt keiner ein Paket ab; Regeln dafür erzeugt nur der Skill für Agentenregeln.
 ```
-## References
-[FR-RULES-01](FR-RULES-01.md)

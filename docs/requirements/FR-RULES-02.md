@@ -6,31 +6,29 @@ Die AGENTS.md eines Projekts müssen auf die Fachdokumente verweisen, statt sie 
 Im ersten echten Projekt wuchsen sie auf rund 49 KB, Agenten hielten die Regeln nicht mehr sauber ein, und autonome Arbeit gelang erst nach gründlichem Aufräumen. Beide Grenzen sind Startwerte (delegated).
 source: user
 ## Acceptance criteria
-### AC-RULES-03
+### AC-RULES-03 – Größe wird geprüft
 ```gherkin
 Given alle AGENTS.md eines Projekts
 When das Prüfskript läuft
 Then meldet es jede Überschreitung der beiden Grenzen als Fehler.
 ```
-### AC-RULES-04
+### AC-RULES-04 – Jede Regel nur einmal
 ```gherkin
 Given eine beliebige Regel
 When man in den Fachdokumenten und anderen AGENTS.md nach ihr sucht
 Then steht sie dort nicht noch einmal.
 ```
-### AC-RULES-05
+### AC-RULES-05 – Ein einzelner Schaden macht keine Regel
 ```gherkin
 Given ein Schaden, der zum ersten Mal auftritt
 When der Skill läuft
 Then entsteht daraus keine neue Regel, erst bei Wiederholung.
 ```
-### AC-RULES-13
+### AC-RULES-13 – Sicherheitsregeln mit Quelle
 ```gherkin
 Given eine Sicherheitsregel für die gewählte Technik
 When man sie sucht
 Then steht sie nur in SECURITY.md und verlinkt ihre Quelle; ohne Quelle gibt es keine Regel.
 ```
 ## Failure cases in real use
-- Grenze erreicht und neue Regel nötig → [AC-RULES-02](FR-RULES-01.md#ac-rules-02)
-## References
-[FR-SPEC-09](FR-SPEC-09.md), [FR-USE-04](FR-USE-04.md)
+- Grenze erreicht und neue Regel nötig → [Eigener Skill für Agentenregeln (FR-RULES-01)](FR-RULES-01.md)

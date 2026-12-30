@@ -6,35 +6,33 @@ Jedes Umsetzungspaket muss genau eine neue Sache liefern, die ein Mensch danach 
 Teilen nach Zahlen erzeugte Pakete von rund 35 Zeilen Code. Den Zuschnitt verantwortet der Agent, denn viele Pakete kann kein Mensch beurteilen. Pakete werden einzeln nacheinander gelöst, nicht in Blöcken. Ausgenommen sind Klärungspakete, ihr Ergebnis ist eine Antwort.
 source: delegated
 ## Acceptance criteria
-### AC-WP-10
+### AC-WP-10 – Eine Sache zum Ausprobieren
 ```gherkin
 Given ein beliebiges Umsetzungspaket
 When man sein Ziel liest
 Then nennt es genau eine neue Sache, die ein Mensch danach in der einfachsten geeigneten Umgebung ausprobieren kann, und eine Veröffentlichung nur, wenn die Sache sie technisch voraussetzt.
 ```
-### AC-WP-11
+### AC-WP-11 – Nichts Unsichtbares als Paket
 ```gherkin
 Given ein Paket, nach dem man für sich allein nichts ausprobieren kann
 When die Pakete fertig geschnitten sind
 Then ist es in das Paket aufgegangen, das es braucht.
 ```
-### AC-WP-12
+### AC-WP-12 – Im Zweifel zusammenlassen
 ```gherkin
 Given zwei Dinge
 When die Pakete fertig geschnitten sind
 Then stehen sie nur dann in zwei Paketen, wenn jedes für sich einen Nutzen bringt und man sie nicht in einem Zug ausprobiert.
 ```
-### AC-WP-19
+### AC-WP-19 – Zuschnitt einmal prüfen
 ```gherkin
 Given ein geplanter Zuschnitt
 When der Skill die Paketdateien anlegen will
-Then ist er genau einmal als Ganzes gegen AC-WP-10 bis AC-WP-12 geprüft, möglichst von einem Agenten ohne den Gesprächsverlauf, und ohne weitere Runde angepasst.
+Then ist er genau einmal als Ganzes gegen diese Anforderung geprüft, möglichst von einem Agenten ohne den Gesprächsverlauf, und ohne weitere Runde angepasst.
 ```
-### AC-WP-20
+### AC-WP-20 – Kurzer Bericht über den Zuschnitt
 ```gherkin
 Given fertig geschnittene Pakete
 When der Skill dem Menschen berichtet
 Then nennt er nur Anzahl, Reihenfolge in Kurzform und das erste Paket und verlangt keine Bestätigung des Zuschnitts.
 ```
-## References
-[FR-RULES-01](FR-RULES-01.md), [FR-WP-02](FR-WP-02.md)

@@ -6,17 +6,9 @@ Jede Anforderung und jede Architekturentscheidung muss in einer eigenen Datei vo
 Anforderungen liegen in docs/requirements/, Entscheidungen in docs/decisions/, die Vorlage in docs/REQUIREMENT_TEMPLATE.md.
 source: user
 ## Acceptance criteria
-### AC-SPEC-12
-```gherkin
-Given eine beliebige Anforderung
-When man ihren Ort prüft
-Then steht sie in einer eigenen Datei.
-```
-### AC-SPEC-13
+### AC-SPEC-13 – Höchstens eine Bildschirmseite
 ```gherkin
 Given eine beliebige Anforderungsdatei
 When man ihre Zeilen zählt
 Then sind es höchstens ca. 40.
 ```
-## References
-[FR-SPEC-09](FR-SPEC-09.md)

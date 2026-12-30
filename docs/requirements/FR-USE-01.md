@@ -5,11 +5,9 @@ Jeder Skill muss nennen, welche Dokumente er zwingend braucht, welche er nutzt, 
 ## Rationale
 source: user
 ## Acceptance criteria
-### AC-USE-01
+### AC-USE-01 – Fehlendes wird genannt
 ```gherkin
 Given ein übersprungener Schritt
 When der nächste Skill startet
 Then sagt er, welches Dokument oder welcher Schritt fehlt.
 ```
-## References
-[FR-FLOW-01](FR-FLOW-01.md), [FR-WP-04](FR-WP-04.md)

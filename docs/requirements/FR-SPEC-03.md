@@ -1,40 +1,38 @@
-# FR-SPEC-03 – Änderungen einarbeiten ohne Neuaufbau
+# FR-SPEC-03 – Ändern ist der Normalfall, ein Weg für alle Fächer
 Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 ## Statement
-Wenn sich nach der Freigabe etwas ändert, muss nur das Betroffene geändert, erneut geprüft und freigegeben werden.
+Wenn sich in irgendeinem Fach etwas ändert, auch mitten in einer Etappe oder nach der Veröffentlichung, muss das zuständige Fach die Änderung an ihrer Stelle einarbeiten und nur das Betroffene angepasst, geprüft und freigegeben werden.
 ## Rationale
-Ändern ist der Normalfall. Ein Auftrag zur Änderung gilt als Freigabe genau dieser Änderung (delegated). Das Skript vergleicht mit Git; ein geänderter Satz gilt für alle Kriterien der Anforderung.
+Die Spezifikation lebt so lange wie das Produkt: Anforderungen kommen hinzu, fallen weg oder wandern, Design, Sicherheit und Architektur ändern sich. Ein Auftrag zur Änderung gilt als Freigabe genau dieser Änderung (delegated). Für Pakete gibt es [eine Tabelle je nach Stand (FR-SPEC-11)](FR-SPEC-11.md).
 source: user
 ## Acceptance criteria
-### AC-SPEC-06
+### AC-SPEC-06 – Unbetroffenes bleibt unverändert
 ```gherkin
 Given eine bestehende Spezifikation und eine Änderung
-When die Änderung eingearbeitet wird
-Then bleiben die davon nicht betroffenen Dokumente unverändert und freigegeben.
+When sie eingearbeitet ist
+Then sind alle davon nicht betroffenen Dokumente und Freigaben unverändert.
 ```
-### AC-SPEC-16
+### AC-SPEC-36 – Kleine Änderung, kleiner Vorgang
 ```gherkin
-Given eine Anforderung, deren Änderung Umfang, Kosten, Machbarkeit oder Richtung betrifft
-When man ihren Status liest
-Then steht sie auf „draft“, bis der Mensch die Änderung freigegeben oder selbst verlangt hat.
+Given eine Änderung, die nur ein Fach betrifft
+When dessen Skill sie einarbeitet
+Then passt er in einem Gespräch das Dokument und die betroffenen Pakete an, und kein weiterer Skill ist nötig.
 ```
-### AC-SPEC-17
+### AC-SPEC-37 – Betroffenes zuerst nennen
 ```gherkin
-Given ein fertiges Paket, dessen Anforderung sich ändert
-When neue Arbeit nötig ist
-Then entsteht ein neues Paket, und das fertige bleibt fertig.
+Given eine Änderung, die weitere Fächer, eine Vorgabe oder das größte Risiko berührt
+When sie eingearbeitet wird
+Then nennt der Skill zuerst alles Betroffene mit ID, und die gemeinsame Prüfung löst nur das; ein berührtes Risiko wird neu bewertet.
 ```
-### AC-SPEC-27
+### AC-SPEC-16 – Folgen brauchen Zustimmung
 ```gherkin
-Given eine vom Menschen verlangte Änderung mit Folgen für Umfang, Kosten, Machbarkeit oder Richtung, die er nicht genannt hat
-When die KI sie einarbeitet
-Then legt sie diese Folgen vor und behandelt sie nicht als freigegeben.
+Given eine Änderung oder Folge für Umfang, Kosten, Machbarkeit oder Richtung, die die Projektleitung nicht selbst verlangt hat
+When man die betroffene Anforderung liest
+Then steht sie auf „draft“, bis die Projektleitung zugestimmt hat.
 ```
-### AC-SPEC-33
+### AC-SPEC-41 – Neues mitten in der Etappe
 ```gherkin
-Given ein Kriterium, das selbst oder dessen Anforderungssatz nach dem Abschluss seiner Pakete geändert wurde
-When das Prüfskript läuft
-Then führt es nur dieses Kriterium als „ohne Paket“, bis ein neues Paket es nennt oder jemand anderes als der Autor der Änderung sie im fertigen Paket als gleichbedeutend bestätigt, oder sagt, dass es das ohne vollständige Git-Geschichte nicht prüfen kann.
+Given eine neue Anforderung mitten in einer Etappe
+When der Skill sie aufnimmt
+Then empfiehlt er „Later“ oder jetzt und nennt, was dafür weichen muss, wenn die Etappe zu groß würde.
 ```
-## References
-[FR-REQ-02](FR-REQ-02.md), [FR-SPEC-02](FR-SPEC-02.md)

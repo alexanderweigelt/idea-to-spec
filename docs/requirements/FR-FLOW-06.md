@@ -1,7 +1,7 @@
 # FR-FLOW-06 – Eigener Skill je Fach
 Owner: REQUIREMENTS.md · Group: FLOW · Status: draft
 ## Statement
-Jedes Fach muss einen eigenen Skill haben, der anhand der vorhandenen Dateien arbeitet und Inhalte nur in seinen eigenen Dokumenten festlegt.
+Jedes Fach muss einen eigenen Skill haben, der anhand der vorhandenen Dateien arbeitet und Inhalte nur in seinen eigenen Dokumenten festlegt, beim ersten Mal wie bei jeder Änderung.
 ## Rationale
 So kann jede Abteilung ihr Fach selbst betreuen. In kleinen Projekten übernimmt eine Person mehrere Rollen.
 
@@ -15,19 +15,11 @@ So kann jede Abteilung ihr Fach selbst betreuen. In kleinen Projekten übernimmt
 
 source: user
 ## Acceptance criteria
-### AC-FLOW-12
+### AC-FLOW-12 – Fremde Dokumente bleiben unberührt
 ```gherkin
 Given ein Skill, dem etwas in einem fremden Fach auffällt
 When er es festhält
 Then trägt er dort nur eine offene Frage mit Empfehlung ein; Fehler des Prüfskripts in fremden Dokumenten behebt die gemeinsame Prüfung.
 ```
-### AC-FLOW-13
-```gherkin
-Given eine Vorgabe
-When man ihren Ort sucht
-Then steht sie in genau einem zuständigen Dokument.
-```
 ## Failure cases in real use
-- offene Fragen in fremden Fächern lösen Folgerunden aus → [FR-SPEC-01](FR-SPEC-01.md)
-## References
-[FR-FLOW-01](FR-FLOW-01.md), [FR-SPEC-01](FR-SPEC-01.md)
+- offene Fragen in fremden Fächern lösen Folgerunden aus → [Gemeinsame Prüfung vor den Arbeitspaketen (FR-SPEC-01)](FR-SPEC-01.md)

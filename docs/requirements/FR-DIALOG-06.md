@@ -5,19 +5,17 @@ Wenn ein Befund Machbarkeit oder Umfang gefährdet, muss die KI ihn dem Menschen
 ## Rationale
 source: user
 ## Acceptance criteria
-### AC-DIALOG-17
+### AC-DIALOG-17 – Gefahr sofort vorlegen
 ```gherkin
 Given ein Befund, der Machbarkeit oder Umfang gefährdet
 When er auftritt
 Then legt die KI ihn sofort vor, nicht erst am Ende der Runde.
 ```
-### AC-DIALOG-30
+### AC-DIALOG-30 – Mehr Umfang eigens bestätigen
 ```gherkin
 Given eine Antwort auf eine Detailfrage, aus der mehr Umfang folgen würde
 When die KI sie festhält
 Then benennt sie die Erweiterung als solche und nimmt sie erst nach eigener Bestätigung auf, bis dahin steht sie unter „Later“.
 ```
 ## Failure cases in real use
-- nur ein Versuch kann ihn klären → [FR-WP-04](FR-WP-04.md)
-## References
-[FR-DIALOG-04](FR-DIALOG-04.md), [FR-WP-04](FR-WP-04.md)
+- nur ein Versuch kann ihn klären → [Riskantes sofort erproben (FR-WP-04)](FR-WP-04.md)
