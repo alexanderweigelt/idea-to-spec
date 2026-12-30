@@ -10,7 +10,7 @@ Geplant wird in Etappen: immer nur der kleinste Teil, den jemand sinnvoll nutzen
 
 | Schritt | Skill | Wofür |
 |---|---|---|
-| 1 | [spec-requirements](skills/spec-requirements/SKILL.md) | führt vom Vertrag oder der groben Idee zu Anforderungen, legt die Projektstruktur an, lässt das größte Risiko sofort erproben |
+| 1 | [spec-requirements](skills/spec-requirements/SKILL.md) | führt vom Vertrag oder der groben Idee zu Anforderungen, legt die Projektstruktur an, findet versteckte Schwierigkeiten und lässt Riskantes sofort erproben |
 | 2 | Recht (folgt) | nur bei personenbezogenen Daten, fremden Inhalten oder Diensten Dritter |
 | 3 | [spec-design](skills/spec-design/SKILL.md) | nur mit Benutzeroberfläche: Gestaltung und Barrierefreiheit |
 | 4 | [spec-architecture](skills/spec-architecture/SKILL.md) | entscheidet Aufbau, Technik und Betrieb |

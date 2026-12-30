@@ -15,11 +15,11 @@ Idea to Spec erzeugt eine Spezifikation mit Arbeitspaketen, mit der ein Entwickl
 ## Der Weg
 
 1. **Einstieg.** Entweder liegt ein unterschriebener Vertrag vor. Dann entstehen die Anforderungen daraus, und nichts Geschuldetes geht verloren. Oder es gibt nur eine grobe Idee. Dann führt der Skill mit gut vorbereiteten Fragen zu fertigen Anforderungen. Er fragt nur, was das Ergebnis spürbar ändert und nur der Mensch wissen kann.
-2. **Größtes Risiko.** Könnte das Vorhaben an einer Sache ganz scheitern, wird sie zuerst ausprobiert.
+2. **Versteckte Schwierigkeiten.** Oft verdeckt ein einfaches Wort ein ganzes Handwerk. Die KI geht deshalb jede Kernfunktion durch, bevor sie plant. Findet sie so etwas, ändert sich der Plan: ein fertiges Produkt, weniger Umfang, eine frühe Prüfung unter echten Bedingungen. Könnte das Vorhaben daran ganz scheitern, wird es zuerst ausprobiert.
 3. **Fächer.** Die Fachrichtungen legen nacheinander ihre Rahmenbedingungen fest, immer nur für den nächsten nutzbaren Teil, die Etappe.
 4. **Gemeinsame Prüfung.** Widersprüche und Lücken werden gelöst, dann gibt die Projektleitung die Etappe frei.
 5. **Arbeitspakete.** Die Etappe wird in wenige Pakete geteilt.
-6. **Bauen und abnehmen.** Ein Entwickler nimmt sich ein Paket, oder ein Agent arbeitet eines nach dem anderen ab. Jemand anderes probiert das Ergebnis aus. Jede Abnahme kommt zu einem Ende.
+6. **Bauen und abnehmen.** Ein Entwickler nimmt sich ein Paket, oder ein Agent arbeitet eines nach dem anderen ab. Jemand anderes probiert das Ergebnis aus. Jede Abnahme kommt zu einem Ende. Geht der Plan nicht auf, hält das Paket an, und die Planung ändert ihn.
 7. **Leben.** Nach der Veröffentlichung geht es weiter. Anforderungen kommen hinzu, fallen weg oder werden verschoben, Design, Sicherheit und Architektur ändern sich. Dafür gibt es jederzeit denselben Weg: an einer Stelle ändern, Betroffenes erkennen, zustimmen lassen, daraus Pakete machen. Eine kleine Änderung bleibt ein kleiner Vorgang.
 
 ## Wie es sich für den Menschen anfühlt
@@ -68,6 +68,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | Requirement | ID | Status |
 |---|---|---|
 | [Planen in Etappen](docs/requirements/FR-FLOW-08.md) | FR-FLOW-08 | draft |
+| [Versteckte Schwierigkeiten finden und den Plan danach richten](docs/requirements/FR-FLOW-11.md) | FR-FLOW-11 | draft |
 | [Riskantes sofort erproben](docs/requirements/FR-WP-04.md) | FR-WP-04 | draft |
 | [Reihenfolge der Fächer](docs/requirements/FR-FLOW-01.md) | FR-FLOW-01 | draft |
 | [Eigener Skill je Fach](docs/requirements/FR-FLOW-06.md) | FR-FLOW-06 | draft |
@@ -80,6 +81,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | Requirement | ID | Status |
 |---|---|---|
 | [Gemeinsame Prüfung vor den Arbeitspaketen](docs/requirements/FR-SPEC-01.md) | FR-SPEC-01 | draft |
+| [Kriterien messen den Nutzen](docs/requirements/FR-SPEC-14.md) | FR-SPEC-14 | draft |
 | [Wann eine Etappe zum Bauen frei ist](docs/requirements/FR-SPEC-02.md) | FR-SPEC-02 | draft |
 
 ### Arbeitspakete
@@ -99,6 +101,7 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Fertig, Mangel und Ende der Abnahme](docs/requirements/FR-WP-07.md) | FR-WP-07 | draft |
 | [Was der Bauende nicht prüfen kann, sperrt das Bauen nicht](docs/requirements/FR-WP-06.md) | FR-WP-06 | draft |
 | [Arbeitsstand und Erkenntnisse überstehen einen Wechsel](docs/requirements/FR-WP-08.md) | FR-WP-08 | draft |
+| [Zurück in die Planung, wenn der Plan nicht aufgeht](docs/requirements/FR-WP-09.md) | FR-WP-09 | draft |
 
 ### Das lebende Projekt
 
@@ -131,6 +134,10 @@ Erste Etappe: alle Skills außer dem für Recht samt Vorlagen und Prüfskript. R
 | [Nur nötige Regeln](docs/requirements/FR-USE-04.md) | FR-USE-04 | draft |
 | [Sparsam mit dem Nutzungslimit](docs/requirements/FR-USE-07.md) | FR-USE-07 | draft |
 | [Jede Festlegung steht in den Anforderungen](docs/requirements/FR-USE-08.md) | FR-USE-08 | draft |
+
+## Later
+
+- FR-FLOW-12 – Mehrere Etappen zugleich, damit mehrere Teams über Jahre nicht aufeinander warten
 
 ## Open questions
 

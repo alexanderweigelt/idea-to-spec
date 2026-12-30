@@ -1,14 +1,14 @@
 # FR-WP-04 – Riskantes sofort erproben
 Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Wenn das größte Risiko den ganzen Nutzen der Etappe kosten kann, muss ein Versuch die Gegenmaßnahme belegen, bevor weiter geplant oder gebaut wird.
+Wenn eine [versteckte Schwierigkeit (FR-FLOW-11)](FR-FLOW-11.md) den ganzen Nutzen der Etappe kosten kann, muss ein Versuch die Gegenmaßnahme belegen, bevor weiter geplant oder gebaut wird.
 ## Rationale
-Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Bleibt beim Scheitern noch vereinbarter Nutzen übrig, geht die Planung ohne Halt weiter. Ein anderes Ziel zählt nicht als Rest. Den Versuch macht ein umsetzender Agent, auch mit Wegwerfcode. Kann es nur ein Mensch, bereitet ein Agent alles vor. Andere Fragen, die nur ein Versuch klärt, werden Klärungspakete ohne Halt.
+Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Bleibt beim Scheitern noch vereinbarter Nutzen übrig, geht die Planung ohne Halt weiter, aber die schwierige Stelle wird früh geprüft. Ein anderes Ziel zählt nicht als Rest. Den Versuch macht ein umsetzender Agent, auch mit Wegwerfcode. Kann es nur ein Mensch, bereitet ein Agent alles vor. Andere Fragen, die nur ein Versuch klärt, werden Klärungspakete ohne Halt.
 source: user
 ## Acceptance criteria
 ### AC-WP-13 – Planung wartet auf den Versuch
 ```gherkin
-Given ein offener oder gescheiterter Versuch oder kein gültiger Eintrag zum größten Risiko
+Given ein offener oder gescheiterter Versuch oder kein gültiger Eintrag unter „Risks“
 When ein anderer Skill als der für Anforderungen startet
 Then meldet das Prüfskript die Planung als gesperrt
 And gibt der Skill den Grund weiter und hält an, ohne selbst etwas vorzuschlagen.
@@ -40,19 +40,21 @@ When man sein Ergebnis sucht
 Then steht es nur in seinem Paket
 And klärt nach einem Scheitern der Anforderungs-Skill mit der Projektleitung, wie sich Ziel oder Lösung ändern.
 ```
-### AC-WP-23 – Antwort auf das größte Risiko
+### AC-WP-23 – Eine Antwort je Schwierigkeit
 ```gherkin
 Given Ziel und Vorgaben sind geklärt
-When der Anforderungs-Skill das größte Risiko mit einem schwierigen Alltagsfall festhält
-Then steht dort genau eine Antwort: ein Beleg, ein Versuch, ein Rest oder „kein Risiko“ mit Grund
+When der Anforderungs-Skill einen Treffer mit seinem schwierigen Alltagsfall festhält
+Then steht dort genau eine Antwort: ein Beleg, ein Versuch, eine frühe Prüfung oder ein Rest samt früher Prüfung
 And zeigt ein Beleg, dass die Gegenmaßnahme genau in diesem Fall funktioniert
-And ist ein Rest eine Anforderung der Etappe, die beim Scheitern den Nutzen trägt.
+And ist ein Rest eine Anforderung der Etappe, die beim Scheitern den Nutzen trägt
+And nennt eine frühe Prüfung das Kriterium, in dem der schwierige Alltagsfall steht.
 ```
 ### AC-WP-27 – Reicht der Rest?
 ```gherkin
-Given ein Risiko, bei dem etwas übrig bliebe
+Given eine Schwierigkeit, bei deren Scheitern dem Menschen spürbar etwas fehlte und etwas übrig bliebe
 When der Skill es festhält
-Then fragt er sofort, auch bei „entscheide selbst“, ob dieser Rest dem Menschen reicht.
+Then fragt er sofort, auch bei „entscheide selbst“, ob dieser Rest dem Menschen reicht
+And fragt er nicht, wenn ein anderer Weg denselben Nutzen bringt, sondern nennt ihn bei der Freigabe.
 ```
 ### AC-WP-28 – Versuch durch einen Menschen
 ```gherkin

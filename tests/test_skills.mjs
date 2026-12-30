@@ -76,7 +76,7 @@ function check(files = good, { approved = true, edit = {}, prepare } = {}) {
     if (files['docs/decisions/ADR-STACK-01.md']) {
       writeFileSync(join(dir, 'ARCHITECTURE.md'), '# Architecture\n\n## 9. Architecture Decisions\n<!-- spec-check:decisions -->\n<!-- /spec-check:decisions -->\n\n## Open questions\n');
     }
-    if (files[`${R}1.md`]) change('REQUIREMENTS.md', (t) => t.replace('## Biggest risk', '$&\nKeines.\nEvidence: none: Browser-Speicher ist erprobt.').replace('erprobt.\n\nEvidence:\n', 'erprobt.\n'));
+    if (files[`${R}1.md`]) change('REQUIREMENTS.md', (t) => t.replace('## Risks', '$&\nKeines.\nEvidence: none: Browser-Speicher ist erprobt.').replace('erprobt.\n\nEvidence:\n', 'erprobt.\n'));
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, name)), { recursive: true });
       writeFileSync(join(dir, name), text);
@@ -421,7 +421,7 @@ test('each missing precondition alone keeps the stage from being built', () => {
   assert.equal(state({ ...without(), 'docs/decisions/ADR-STACK-01.md': adr.replace('accepted', 'proposed') }), only('consent to the proposed ADR-STACK-01'));
   assert.equal(state({ ...without(), [`${R}2.md`]: fr(2, { status: 'draft' }) }), only('consent to the drafts FR-LOAN-02'));
   assert.equal(state(without(), { edit: { 'REQUIREMENTS.md': (t) => `${t}- OQ-LOAN-01 – Wie lange? Recommendation: 14 Tage.\n` } }), only('answers to the open questions'));
-  assert.equal(state({ ...without(), [`${W}1.md`]: wp(1, { kind: 'trial', more: '## Passed when\nx\n' }) }, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, 'Evidence: trial: WP-LOAN-01') } }), only('answer to the biggest risk'));
+  assert.equal(state({ ...without(), [`${W}1.md`]: wp(1, { kind: 'trial', more: '## Passed when\nx\n' }) }, { edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, 'Evidence: trial: WP-LOAN-01') } }), only('answer to the risks'));
 });
 
 test('a stage is finished only with everything covered and the full history', () => {
@@ -464,11 +464,11 @@ test('a trial says whether it passed', () => {
   fails(/must begin with "Passed: " or "Failed: "/, trial('Fertig.'));
   assert.equal(check({ ...good, ...trial('Passed: geht.') }).code, 0);
   const failed = trial('Failed: geht nicht.');
-  assert.match(risk('trial: WP-LOAN-03', failed), /PLANNING BLOCKED: WP-LOAN-03 failed; spec-requirements must agree[\s\S]*Not ready for new packages, missing: answer to the biggest risk/);
+  assert.match(risk('trial: WP-LOAN-03', failed), /PLANNING BLOCKED: WP-LOAN-03 failed; spec-requirements must agree[\s\S]*Not ready for new packages, missing: answer to the risks/);
   assert.doesNotMatch(risk('fallback: FR-LOAN-01', failed), /BLOCKED|Not ready/);
 });
 
-test('planning is blocked without a valid answer to the biggest risk', () => {
+test('planning is blocked without a valid answer to the risks', () => {
   const trial = { [`${W}3.md`]: wp(3, { kind: 'trial', status: 'done', more: '## Passed when\nx\n## Result\nPassed: geht.\n' }) };
   for (const ok of ['none: alles erprobt', 'proven: [Test](https://example.org)', 'fallback: [FR-LOAN-01](docs/requirements/FR-LOAN-01.md)']) assert.doesNotMatch(risk(ok), /BLOCKED/, ok);
   assert.doesNotMatch(risk('trial: WP-LOAN-03', trial), /BLOCKED/);
@@ -480,13 +480,13 @@ test('planning is blocked without a valid answer to the biggest risk', () => {
   assert.match(out, /Waits for a human \(1\)\n {2}WP-LOAN-04/);
   assert.doesNotMatch(out, /^Ready/m);
   assert.match(packages, /WP-LOAN-04\.md.*waits for a human/);
-  assert.match(packages, /WP-LOAN-02\.md.*blocked by the biggest risk/);
+  assert.match(packages, /WP-LOAN-02\.md.*blocked by an unanswered risk/);
   const open = (o = {}, more = '') => ({ [`${W}4.md`]: wp(4, { kind: 'trial', more: `## Passed when\nx\n${more}`, ...o }) });
   assert.match(risk('trial: WP-LOAN-04', open({ human: ' ' })), /an agent must carry out WP-LOAN-04[\s\S]*Ready \(1\)/);
   assert.match(risk('trial: WP-LOAN-04', open({}, '## Result\nPassed: geht.\n')), /WP-LOAN-04 has a result, set "status: done"/);
   assert.match(risk('proven: [WP-LOAN-03](docs/work-packages/WP-LOAN-03.md)', { [`${W}3.md`]: trial[`${W}3.md`].replace('Passed: geht', 'Failed: nein') }), /WP-LOAN-03 failed/);
-  assert.match(risk('trial: WP-LOAN-04', { ...open(), [`${W}3.md`]: wp(3, { kind: 'clarify', more: '## Passed when\nx\n' }) }), /WP-LOAN-03, clarify ← the biggest risk/);
-  fails(/is not named under "## Biggest risk"/, open());
+  assert.match(risk('trial: WP-LOAN-04', { ...open(), [`${W}3.md`]: wp(3, { kind: 'clarify', more: '## Passed when\nx\n' }) }), /WP-LOAN-03, clarify ← an unanswered risk/);
+  fails(/is not named under "## Risks"/, open());
   fails(/needs WP-LOAN-02, which waits for this trial/, open({ needs: 'WP-LOAN-02' }));
   fails(/names the role/, { [`${W}4.md`]: wp(4, { kind: 'trial', human: 'AC-LOAN-01', more: '## Passed when\nx\n' }) });
 });
@@ -595,4 +595,41 @@ test('the script names the next planning step', () => {
   assert.equal(at({ ...good, 'AGENTS.md': 'Regeln.' }), undefined);
   const small = { prepare: (dir) => text(dir, 'README.md', (t) => t.replace('read by developer and tester', 'read by an outsider')) };
   assert.equal(at(unbuilt, small), 'spec-packages');
+});
+
+test('a hidden difficulty changes the plan, noting it is not enough', () => {
+  const line = (l, files = {}, options = {}) => check({ ...good, ...files }, { ...options, edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, `Evidence: ${l}`) } });
+  // Before the approval, what remains is not enough: the difficult case must be checked early.
+  const plan = Object.fromEntries(Object.entries(good).filter(([f]) => !f.includes('work-packages')).map(([f, t]) => [f, t.replace('Status: confirmed', 'Status: draft')]));
+  const early = (l, approved = false) => check(plan, { approved, edit: { 'REQUIREMENTS.md': (t) => t.replace(/^Evidence:.*$/m, `Evidence: ${l}`) } }).out;
+  assert.match(early('fallback: FR-LOAN-01'), /PLANNING BLOCKED/);
+  assert.match(early('early: AC-LOAN-09'), /PLANNING BLOCKED/);
+  assert.match(early('early: FR-LOAN-02'), /PLANNING BLOCKED/);
+  for (const ok of ['fallback: FR-LOAN-01, early: AC-LOAN-02', 'early: [Steht in Liste 2 (AC-LOAN-02)](docs/requirements/FR-LOAN-02.md#ac-loan-02)']) assert.doesNotMatch(early(ok), /BLOCKED/, ok);
+  // The section of older projects still counts.
+  assert.doesNotMatch(check(good, { edit: { 'REQUIREMENTS.md': (t) => t.replace('## Risks', '## Biggest risk') } }).out, /BLOCKED/);
+
+  // WP 3 builds on WP 2, whose result only a human can check: it waits for that check, WP 5 does not.
+  const human = (n, ac, needs) => wp(n, { kind: 'clarify', human: 'user', covers: ac, needs, more: `## Passed when\n- ${ac} – klappt am Gerät\n` });
+  const files = (needs) => ({ [`${W}3.md`]: wp(3, { kind: 'clarify', human: 'user', covers: 'AC-LOAN-02', needs: 'WP-LOAN-02', more: '## Passed when\n- AC-LOAN-02 – klappt am Gerät\n' }), [`${W}4.md`]: wp(4, { needs }), [`${W}5.md`]: wp(5, { needs: 'WP-LOAN-01' }) });
+  assert.match(line('early: AC-LOAN-02', files('WP-LOAN-02')).out, /ERROR .*WP-LOAN-04.*builds on .*AC-LOAN-02.*add .*WP-LOAN-03.* to "needs"/);
+  const waits = line('early: AC-LOAN-02', files('WP-LOAN-03'));
+  assert.equal(waits.code, 0, waits.out);
+  assert.match(waits.out, /Ready \(2\)\n {2}WP-LOAN-02\n {2}WP-LOAN-05/);
+  // Without the entry nothing waits for a human. An early check stands beside the ordinary one.
+  assert.match(line('none: nichts', files('WP-LOAN-03')).out, /only a human can finish/);
+  assert.equal(line('early: AC-LOAN-02', { ...files('WP-LOAN-03'), [`${W}6.md`]: human(6, 'AC-LOAN-01', 'WP-LOAN-01') }).code, 0);
+});
+
+test('a package whose plan does not hold stops and leads back to planning', () => {
+  const stuck = (reason) => ({ [`${W}2.md`]: wp(2, { covers: 'FR-LOAN-02', needs: 'WP-LOAN-01' }).replace('kind:', `round: 1\nstuck: ${reason}\nkind:`) });
+  const { code, out, packages } = check({ ...good, ...stuck('Speicher zu klein, mit 3 Geräten versucht') });
+  assert.equal(code, 0, out);
+  assert.match(out, /Next planning step: spec-requirements, step 2/);
+  assert.match(out, /Stuck \(1\)\n {2}WP-LOAN-02: stuck, the plan must change first .*: Speicher zu klein/);
+  assert.doesNotMatch(out, /^(Ready|Begun) \(/m);
+  assert.match(out, /Blocked \(1\)\n {2}WP-LOAN-03/);
+  assert.match(packages, /WP-LOAN-02\.md.*stuck/);
+  fails(/"stuck" must say what was tried/, stuck(''));
+  fails(/is done, but "stuck"/, { [`${W}1.md`]: wp(1, { status: 'done' }).replace('kind:', 'stuck: x\nkind:') });
 });

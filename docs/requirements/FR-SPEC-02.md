@@ -4,7 +4,7 @@ Owner: REQUIREMENTS.md · Group: SPEC · Status: draft
 Eine Etappe darf erst gebaut werden, wenn ihre Befunde gelöst oder akzeptiert sind und die Projektleitung sie freigegeben hat.
 ## Rationale
 Keine ihrer Anforderungen steht dann noch auf „draft“.
-Die Freigabe ist eine Zeile je Etappe im README-Abschnitt „Specification“ mit Rolle und Datum. Ein akzeptierter Befund steht mit Grund in der betroffenen Anforderung. Der [Versuch zum größten Risiko (FR-WP-04)](FR-WP-04.md) braucht keine Freigabe.
+Die Freigabe ist eine Zeile je Etappe im README-Abschnitt „Specification“ mit Rolle und Datum. Ein akzeptierter Befund steht mit Grund in der betroffenen Anforderung. Der [Versuch zu einer versteckten Schwierigkeit (FR-WP-04)](FR-WP-04.md) braucht keine Freigabe.
 source: user
 ## Acceptance criteria
 ### AC-SPEC-03 – Ohne Freigabe keine Pakete

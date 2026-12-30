@@ -57,4 +57,5 @@ When sie um Freigabe bittet
 Then zeigt sie jedes mit altem und neuem Wortlaut.
 ```
 ## Failure cases in real use
+- Kriterien bestehen, ohne dass es dem Nutzer hilft → [Kriterien messen den Nutzen (FR-SPEC-14)](FR-SPEC-14.md)
 - Frage nur durch einen Versuch klärbar → [Riskantes sofort erproben (FR-WP-04)](FR-WP-04.md)

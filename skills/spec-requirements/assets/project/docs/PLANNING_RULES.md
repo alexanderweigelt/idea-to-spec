@@ -29,7 +29,7 @@
 
 1. Search subject and ID everywhere, say what is affected.
 2. What the human asked for is approved. Other consequences keep the requirement `draft` until they agree.
-3. Only your discipline is affected: change document and packages yourself. Otherwise `spec-review` resolves just this. Constraint or biggest risk affected: `spec-requirements` first.
+3. Only your discipline is affected: change document and packages yourself. Otherwise `spec-review` resolves just this. Constraint, risk or core function: `spec-requirements` first.
 4. Something new: recommend now or `Later`, and what must give way.
 5. Open packages take over new wording; take removed criteria out of `covers`. A change to finished work is a new package in the current stage.
 6. Something built is dropped or postponed: its criterion now demands that it is gone and says what happens to its data. Remove the requirement only when that is built.

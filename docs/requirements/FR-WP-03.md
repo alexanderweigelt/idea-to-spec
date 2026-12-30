@@ -30,6 +30,13 @@ Given ein geplanter Zuschnitt
 When der Skill die Paketdateien anlegen will
 Then ist er genau einmal als Ganzes gegen diese Anforderung geprüft und ohne weitere Runde angepasst.
 ```
+### AC-WP-47 – Jedes Paket ist wirklich machbar
+```gherkin
+Given ein geplanter Zuschnitt
+When der Skill ihn prüft
+Then ist jedes Paket allein mit dem, was davor fertig ist, baubar und jedes seiner Kriterien prüfbar, auch was Geräte, Testdaten, Adressen und Werkzeuge angeht
+And brauchen sich keine zwei Pakete gegenseitig, auch nicht über etwas, das in keiner Abhängigkeit steht.
+```
 ### AC-WP-20 – Kurzer Bericht über den Zuschnitt
 ```gherkin
 Given fertig geschnittene Pakete

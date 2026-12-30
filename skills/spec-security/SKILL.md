@@ -7,12 +7,12 @@ description: Check all disciplines of a web project spec for security consequenc
 
 Needs: requirements of the current stage, `ARCHITECTURE.md`. Uses, if present: `LEGAL.md`, `DESIGN.md`, existing code. Creates: `SECURITY.md`, `SEC` requirements in `docs/requirements/`.
 
-First read `docs/PLANNING_RULES.md` and follow it. If it is missing, stop and name `spec-requirements`.
+First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`.
 
 ## Decide
 
 - Level: OWASP ASVS 5.0 level 1. Level 2 and a threat analysis after STRIDE only with login, personal data or payments. Give the reason in `SECURITY.md`. Look ASVS numbers up.
-- Go through what needs protection, who may do what, and every place where data enters from outside or leaves. Think of lost devices, shared computers, wrong configuration and hijacked packages.
+- Go through what needs protection, who may do what, and every place where data enters from outside or leaves. Think of lost devices, shared computers, hijacked packages.
 - Prefer what platform or framework already offer. A measure must fit the project.
 
 ## Write

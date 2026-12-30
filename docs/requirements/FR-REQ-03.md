@@ -3,7 +3,7 @@ Owner: REQUIREMENTS.md · Group: REQ · Status: draft
 ## Statement
 Der Anforderungs-Skill muss zuerst den Rahmen des ganzen Vorhabens klären und danach die Einzelheiten der nächsten Etappe.
 ## Rationale
-Zum Rahmen gehören Ziel und zentraler Nutzen, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse und das größte Risiko. Zu den Einzelheiten gehören Abläufe, Rollen und Rechte und Qualitätsziele. Sie folgen erst, wenn kein Versuch mehr aussteht. Eine Vorgabe geht vor dem Standard, der Standard vor der Frage.
+Zum Rahmen gehören Ziel und zentraler Nutzen, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse und [versteckte Schwierigkeiten (FR-FLOW-11)](FR-FLOW-11.md). Zu den Einzelheiten gehören Abläufe, Rollen und Rechte und Qualitätsziele. Sie folgen erst, wenn kein Versuch mehr aussteht. Eine Vorgabe geht vor dem Standard, der Standard vor der Frage.
 Eine Vorgabe ist ein Lastenheft, ein Wunsch wie „kein Konto“ oder, welche Geräte der Mensch zum Prüfen hat. Scheitert ein Versuch, wären ausführliche Anforderungen umsonst. Kleine Projekte lassen weg, was nicht zutrifft.
 source: user
 ## Acceptance criteria

@@ -7,20 +7,20 @@ description: Cut the approved stage of a web project spec into a few work packag
 
 Needs: an approved stage. Uses: all spec documents. Creates: `docs/work-packages/`; the script writes `WORK_PACKAGES.md`.
 
-First read `docs/PLANNING_RULES.md` and follow it. If it is missing, stop and name `spec-requirements`. If the script does not say `Ready for new packages`, name what is missing and the skill for it, and create no build package.
+First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`. If the script does not say `Ready for new packages`, name what is missing and the skill for it, and create no build package.
 
 ## Cut
 
-A package delivers exactly one new thing a person can try out afterwards in the simplest suitable environment, usually locally, with interface, logic, data and tests. "A member submits a receipt and sees it in the list."
+A package delivers exactly one new thing a person can try out afterwards in the simplest suitable environment, usually locally, with interface, logic, data and tests.
 
 - Nothing to try out on its own (one layer, a setting, a test suite, "set up the project"): put it into the package that first needs it. The first package brings skeleton, test command and how to start it in the README.
-- What is tried out in one go stays together; when in doubt, merge. A package of its own must be useful by itself. Numbers of criteria or files are no reason to split.
+- What is tried out in one go stays together; when in doubt, merge. A package must be useful by itself.
 - `needs` lists the packages without which this one cannot be started or not every criterion be checked. The number is the order, riskiest first, counted across all groups: `WP-LOAN-01`, `WP-LIST-02`.
 - Publishing belongs to a package only if its function cannot work without it.
 - `covers` names the criteria that hold once this package is done, or a requirement ID if all of its criteria do. A criterion that needs several functions belongs to the package after which it first can be met; one that applies to every screen may be in several. If it mixes what two packages bring, split it in the requirement.
-- Every behaviour in the goal has a criterion in `covers`. If only the confirmed sentence demands it, add one to the requirement.
+- Every behaviour in the goal has a criterion in `covers`; if missing, add it to the requirement.
 
-Check the whole list (title, goal, `covers`, `needs`) once against these points before writing files.
+Check the whole list (title, goal, `covers`, `needs`) once against these points before writing files. With only its `needs` finished, can each be built and every criterion checked? With which device, test data, address? Two that need each other are one.
 
 ## Write
 
@@ -36,8 +36,10 @@ Run the script and read the first package as a developer who has only this file,
 
 Criteria that need an account, a device, a legal answer or a missing environment go into the `covers` of one open `kind: clarify` package per stage and role, with `human: [role]`. If something is built for them, they are in that build package too, which can be `done` without them; the stage cannot. `Passed when` says for each what counts as success, the goal what agents prepare. What needs an address is checked at a test address. `needs` lists the packages to be checked; no build package waits for this one.
 
+Only a criterion under `Risks` with `early:` gets a check package of its own, right after the one that builds it, and what builds on it lists it in `needs`.
+
 If only trying can answer a question, create a `kind: clarify` package, and let the packages that wait for it list it in `needs`. If the answer determines which packages exist, creating them is part of its goal.
 
 ## End
 
-Tell the human number and order of the packages in one line and what the first delivers; ask for no confirmation.
+Tell the human number and order in one line and what the first delivers; ask for no confirmation.

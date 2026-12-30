@@ -1,10 +1,10 @@
 # FR-WP-06 – Was der Bauende nicht prüfen kann, sperrt das Bauen nicht
 Owner: REQUIREMENTS.md · Group: WP · Status: draft
 ## Statement
-Ein Kriterium, das der Bauende nicht prüfen kann, darf kein Umsetzungspaket aufhalten.
+Ein Kriterium, das der Bauende nicht prüfen kann, darf nur die Umsetzungspakete aufhalten, die auf einer als schwierig erkannten Stelle aufbauen.
 ## Rationale
-Gemeint sind Prüfungen, die nur ein Mensch kann, etwa mit einem Konto, einem echten Gerät oder bei Rechtsfragen, und Prüfungen in einer Umgebung, die hier fehlt. In der ersten Probe hielt so eine Prüfung alles auf. Hängt eine Bauentscheidung daran, gilt bis dahin die Empfehlung. Würde ein Scheitern den ganzen Nutzen kosten, ist vorher ein [Versuch (FR-WP-04)](FR-WP-04.md) nötig. Was eine Adresse braucht, wird an einer Testadresse geprüft; das ist noch keine Veröffentlichung.
-source: delegated
+Gemeint sind Prüfungen, die nur ein Mensch kann, etwa mit einem Konto, einem echten Gerät oder bei Rechtsfragen, und Prüfungen in einer Umgebung, die hier fehlt. In der ersten Probe hielt so eine Prüfung alles auf. Hängt eine Bauentscheidung daran, gilt bis dahin die Empfehlung. Würde ein Scheitern den ganzen Nutzen kosten, ist vorher ein [Versuch (FR-WP-04)](FR-WP-04.md) nötig. Die Ausnahme gilt nur für Kriterien, die unter „Risks“ mit `early:` stehen: Scheitert so eine Prüfung spät, muss alles darauf Gebaute neu gemacht werden. Alles andere wird weitergebaut, damit ein Mensch nicht zum Engpass wird. Was eine Adresse braucht, wird an einer Testadresse geprüft; das ist noch keine Veröffentlichung.
+source: user (Schwieriges früh), delegated
 ## Acceptance criteria
 ### AC-WP-24 – Eigenes Paket für solche Prüfungen
 ```gherkin
@@ -12,8 +12,17 @@ Given ein solches Kriterium, auch wenn es sich erst beim Bauen zeigt
 When es erkannt ist
 Then steht es im offenen Klärungspaket der Rolle, die es prüft, mit Erfolgskriterium und Vorbereitung durch Agenten
 And steht es zusätzlich im Umsetzungspaket, das etwas dafür baut
-And wartet kein Umsetzungspaket auf das Klärungspaket
+And wartet kein Umsetzungspaket auf das Klärungspaket, außer bei einer frühen Prüfung
 And wird es auch abgenommen, wenn nur eine Umgebung fehlt, etwa ein Browser.
+```
+### AC-WP-46 – Schwieriges wird geprüft, bevor anderes darauf aufbaut
+```gherkin
+Given ein Kriterium, das unter „Risks“ als frühe Prüfung steht
+When die Pakete geschnitten sind
+Then baut kein Paket auf seinem Ergebnis auf, bevor es unter echten Bedingungen bestanden ist
+And hat eine Prüfung durch Menschen dafür ein eigenes Klärungspaket, gleich nach dem Paket, das die Sache baut
+And meldet das Prüfskript jedes Paket, das darauf aufbaut, ohne darauf zu warten
+And bleiben alle anderen Pakete bereit.
 ```
 ### AC-WP-25 – Ungeprüftes bleibt sichtbar
 ```gherkin

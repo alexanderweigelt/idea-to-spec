@@ -208,6 +208,7 @@ for (const file of list('docs/work-packages')) {
   p.defects = section(text, 'Open defects');
   p.round = Number(front(text, 'round') ?? (p.defects ? 1 : 0));
   p.urgent = front(text, 'urgent');
+  p.stuck = front(text, 'stuck');
   p.copy = copied(text);
   p.ruleCopy = copiedRules(text);
   if (!p.title) fail(file, `needs the heading "# ${id} – title"`);
@@ -215,6 +216,8 @@ for (const file of list('docs/work-packages')) {
   if (p.status === 'review' && !p.round) fail(file, 'waits for acceptance, but the line "round: 1" is missing');
   if (!(p.round >= 0 && p.round <= LIMITS.rounds)) fail(file, `round must be a number up to ${LIMITS.rounds}; what the last round left unmet goes into a new package`);
   if (p.urgent === '') fail(file, '"urgent" must say which danger this package removes; leave the line out otherwise');
+  if (p.stuck === '') fail(file, '"stuck" must say what was tried and why the plan does not hold; leave the line out otherwise');
+  if (p.stuck && p.status === 'done') fail(file, 'is done, but "stuck"; delete the line once the plan is changed');
   if (!['build', 'clarify', 'trial'].includes(p.kind)) fail(file, 'kind must be build, clarify or trial');
   if (!(p.stage >= 1 && p.stage <= stage)) fail(file, `stage must be a number up to ${stage}`);
   if (!section(text, 'Goal')) fail(file, 'Goal is empty');
@@ -256,24 +259,32 @@ const first = ([, p]) => p.live && !!p.urgent;
 const ordered = [...numbered.filter(first), ...numbered.filter((e) => !first(e))];
 const open = ordered.filter(([, p]) => p.live);
 
-// Planning goes on only with a valid answer to the biggest risk
-const evidence = [...section(overview, 'Biggest risk').matchAll(/^(?:- )?Evidence:[ \t]*(.*)$/gm)].map((m) => m[1]);
+const readme = read('README.md');
+const approved = (n) => new RegExp(`^- Stage ${n}: approved \\((${ROLES.join('|')}), \\d{4}-\\d{2}-\\d{2}\\)`, 'm').test(readme);
+
+// Planning goes on only if each hidden difficulty has an answer that changes the plan. Older projects call the section "Biggest risk".
+const evidence = [...(section(overview, 'Risks') || section(overview, 'Biggest risk')).matchAll(/^(?:- )?Evidence:[ \t]*(.*)$/gm)].map((m) => m[1]);
 const blocks = open.filter(([, p]) => p.kind === 'trial').map(([id, p]) => (p.answered ? `${id} has a result, set "status: done"` : p.who ? `${id} waits for a human (${p.who}), once an agent has prepared it: ${p.goal}` : `an agent must carry out ${id}`));
+const early = new Set(); // criteria checked under real conditions before anything builds on them
 for (const e of evidence) {
-  const [, kind, value] = e.match(/^(proven|trial|fallback|none): *(\S.*)$/) ?? [];
+  const [, kind, value] = e.match(/^(proven|trial|early|fallback|none): *(\S.*)$/) ?? [];
   const id = value?.match(ID)?.[0];
+  const check = e.match(/early: *(.*)$/)?.[1].match(ID)?.[0];
+  const inStage = !!check && requirements.get(owner.get(check))?.stage === stage;
+  if (inStage) early.add(check);
   if (packages.get(id)?.failed) blocks.push(`${id} failed; spec-requirements must agree with the project lead how goal or solution changes`);
   else if (kind === 'none' || (kind === 'proven' && /\]\(|https?:/.test(value)) || (kind === 'trial' && packages.get(id)?.kind === 'trial' && packages.get(id).status !== 'dropped')
-    || (kind === 'fallback' && requirements.get(id)?.stage === stage)) continue;
-  else blocks.push(`\`Evidence: ${e}\` is not valid; spec-requirements must write "proven: <link>", "trial: WP-…", "fallback: FR-…" (a requirement of stage ${stage}) or "none: <reason>"`);
+    || (kind === 'early' && inStage) || (kind === 'fallback' && requirements.get(id)?.stage === stage && (check ? inStage : approved(stage)))) continue;
+  else blocks.push(`\`Evidence: ${e}\` is not valid; spec-requirements must write "proven: <link>", "trial: WP-…", "early: AC-…" or "fallback: FR-…, early: AC-…" (both of stage ${stage}) or "none: <reason>"`);
 }
 for (const [id, p] of open.filter(([, x]) => x.kind === 'trial')) {
-  if (!evidence.some((e) => e.startsWith('trial:') && e.includes(id))) fail(p.file, `is not named under "## Biggest risk"; add the line \`Evidence: trial: ${id}\``);
+  if (!evidence.some((e) => e.startsWith('trial:') && e.includes(id))) fail(p.file, `is not named under "## Risks"; add the line \`Evidence: trial: ${id}\``);
   for (const n of p.needs) if (packages.get(n)?.kind === 'build' && packages.get(n).status !== 'done') fail(p.file, `needs ${n}, which waits for this trial; a trial brings what it needs itself, throwaway code is fine`);
 }
-if (!evidence.length) blocks.push('"## Biggest risk" in REQUIREMENTS.md has no line "Evidence: …"; spec-requirements must complete it');
+if (!evidence.length) blocks.push('"## Risks" in REQUIREMENTS.md has no line "Evidence: …"; spec-requirements must complete it');
 const waits = (p) => [...p.needs.filter((n) => packages.get(n)?.status !== 'done'),
-  ...(p.kind !== 'trial' && !p.urgent && p.stage === stage && blocks.length ? ['the biggest risk'] : []),
+  ...(p.kind !== 'trial' && !p.urgent && p.stage === stage && blocks.length ? ['an unanswered risk'] : []),
+  ...(p.stuck ? ['a change of the plan'] : []),
   ...(p.kind === 'build' ? [...new Set(p.covers.map((c) => owner.get(c) ?? c))].filter((c) => requirements.get(c)?.status === 'draft').map((c) => `${c} (draft)`) : [])];
 const reaches = (from, target, seen = new Set()) => (packages.get(from)?.needs ?? []).some((n) => {
   if (n === target) return true;
@@ -283,13 +294,20 @@ const reaches = (from, target, seen = new Set()) => (packages.get(from)?.needs ?
 });
 for (const [id, p] of open) {
   for (const n of p.needs) if (packages.get(n)?.status === 'dropped') fail(p.file, `needs ${n}, which was dropped`);
-  for (const n of p.needs) if (p.kind === 'build' && packages.get(n)?.checks.length) fail(p.file, `waits for ${n}, which only a human can finish; build on the recommendation, or make it a trial if it can overturn the solution`);
+  for (const n of p.needs) if (p.kind === 'build' && packages.get(n)?.checks.some((ac) => !early.has(ac))) fail(p.file, `waits for ${n}, which only a human can finish; build on the recommendation. Only a check named under "## Risks" with "early: AC-…" may hold others up, in a package of its own`);
   if (reaches(id, id)) fail(p.file, 'waits for itself through "needs"');
 }
 
+// What builds on a difficult result waits until humans have checked it.
+for (const ac of early) {
+  const makers = open.concat(ordered.filter(([, p]) => p.status === 'done')).filter(([, p]) => p.kind === 'build' && p.criteria.includes(ac)).map(([id]) => id);
+  const checks = open.filter(([, p]) => p.checks.includes(ac)).map(([id]) => id);
+  if (checks.length) for (const [id, p] of open) {
+    if (p.kind === 'build' && !p.round && !makers.includes(id) && makers.some((m) => reaches(id, m)) && !checks.some((c) => reaches(id, c))) fail(p.file, `builds on ${ac}, a risk to be checked early; add ${checks[0]} to "needs"`);
+  }
+}
+
 // Stages, approval and coverage
-const readme = read('README.md');
-const approved = (n) => new RegExp(`^- Stage ${n}: approved \\((${ROLES.join('|')}), \\d{4}-\\d{2}-\\d{2}\\)`, 'm').test(readme);
 const readFirst = (n) => new RegExp(`^- Stage ${n}: approved \\(.*\\), read by (developer and tester|an outsider)`, 'm').test(readme);
 const drafts = [...requirements].filter(([, r]) => r.status !== 'confirmed').map(([id]) => id);
 const proposed = [...decisions].filter(([, d]) => d.status === 'proposed').map(([id]) => id);
@@ -305,7 +323,7 @@ if (openBuilds.length) {
   if (questions.length) fail('docs/work-packages', `build packages exist, but questions are open: ${questions.join(' | ')}`);
 }
 for (let n = 1; n <= stage; n += 1) {
-  const checks = ordered.filter(([, p]) => p.stage === n && p.checks.length && p.live);
+  const checks = ordered.filter(([, p]) => p.stage === n && p.checks.some((ac) => !early.has(ac)) && p.live);
   for (const who of new Set(checks.map(([, p]) => p.who))) {
     const mine = checks.filter(([, p]) => p.who === who).map(([id]) => id);
     if (mine.length > 1) fail('docs/work-packages', `stage ${n} has more than one open package for human checks by ${who}: ${mine.join(', ')}; merge them`);
@@ -535,7 +553,8 @@ for (const file of ['REQUIREMENTS.md', 'LEGAL.md', 'DESIGN.md', 'SECURITY.md']) 
 const rows = [...decisions].map(([id, d]) => `| ${entry(id)} | ${linked(d.status ?? '', 'ARCHITECTURE.md')} |`);
 if (rows.length || existsSync('ARCHITECTURE.md')) generate('ARCHITECTURE.md', 'decisions', rows.length ? table('| Decision | ID | Status |', rows) : '');
 // Where a begun package stands. Only the package file says so, on whichever branch it is worked on.
-const progress = ({ status, round, defects }) => {
+const progress = ({ status, round, defects, stuck }) => {
+  if (stuck) return `stuck, the plan must change first (spec-requirements, step 2): ${stuck}`;
   if (status === 'review') return `waits for acceptance, round ${round}`;
   if (!round || status !== 'open') return '';
   if (!defects) return `being built, round ${round}`;
@@ -545,7 +564,7 @@ const progress = ({ status, round, defects }) => {
 };
 if (packages.size) {
   const list = (acs) => acs.map((ac) => linked(ac, 'WORK_PACKAGES.md')).join(', ');
-  const state = (p) => (!p.live ? p.status : waits(p).length ? `blocked by ${list(waits(p))}` : progress(p) || (p.who ? 'waits for a human' : 'ready'));
+  const state = (p) => (!p.live ? p.status : p.stuck ? progress(p) : waits(p).length ? `blocked by ${list(waits(p))}` : progress(p) || (p.who ? 'waits for a human' : 'ready'));
   const human = (p) => {
     if (p.kind !== 'build' || p.status === 'dropped') return '';
     const [no, risk] = [[...checkedOpen, ...recheck], risky].map((acs) => acs.filter((ac) => p.criteria.includes(ac)));
@@ -640,9 +659,9 @@ if (git('rev-parse', '--verify', 'HEAD')) {
       const file = found.slice(hash.length + 1);
       const id = basename(file, '.md');
       const text = git('show', `${hash}:./${file}`).replace(/\r\n/g, '\n');
-      const there = { status: front(text, 'status'), round: Number(front(text, 'round')), defects: section(text, 'Open defects') };
+      const there = { status: front(text, 'status'), stuck: front(text, 'stuck'), round: Number(front(text, 'round')), defects: section(text, 'Open defects') };
       const here = packages.get(id);
-      if (!there.round || there.status === 'dropped' || (here && (!here.live || (here.status === there.status && here.round === there.round)))) continue;
+      if (!there.round || there.status === 'dropped' || (here && (!here.live || (here.status === there.status && here.round === there.round && here.stuck === there.stuck)))) continue;
       if (!names.has(id)) names.set(id, title(text, id));
       away.set(id, `${id} on branch ${name}: ${progress(there) || 'done, but not merged yet'}`);
     }
@@ -666,14 +685,16 @@ for (const b of blocks) tell(`PLANNING BLOCKED: ${b}`);
 const missing = [
   !existsSync(planning) && `${planning}, which spec-requirements sets up`, !requirements.size && 'requirements', !existsSync('ARCHITECTURE.md') && 'ARCHITECTURE.md', !existsSync('SECURITY.md') && 'SECURITY.md',
   drafts.length && `consent to the drafts ${drafts.join(', ')}`, proposed.length && `consent to the proposed ${proposed.join(', ')}`,
-  questions.length && 'answers to the open questions', blocks.length && 'answer to the biggest risk', !builds(stage).length && approved(stage) && !readFirst(stage) && 'reading by two outsiders before the approval; spec-review does it and adds ", read by developer and tester" to the line in README.md', !approved(stage) && (new RegExp(`^- Stage ${stage}: ready for reading`, 'm').test(readme) ? 'reading by two outsiders, the next step of spec-review, then approval in README.md' : 'approval in README.md'),
+  questions.length && 'answers to the open questions', blocks.length && 'answer to the risks', !builds(stage).length && approved(stage) && !readFirst(stage) && 'reading by two outsiders before the approval; spec-review does it and adds ", read by developer and tester" to the line in README.md', !approved(stage) && (new RegExp(`^- Stage ${stage}: ready for reading`, 'm').test(readme) ? 'reading by two outsiders, the next step of spec-review, then approval in README.md' : 'approval in README.md'),
   errors.length && `repair of ${errors.length} error(s) below`,
 ].filter(Boolean);
 // Where planning goes on, also for somebody who comes back in a new conversation
+const stuck = open.filter(([id, p]) => p.stuck && !away.has(id));
 const next = () => {
   if (errors.length) return 'repair the errors below';
+  if (stuck.length) return 'spec-requirements, step 2, for what is listed under "Stuck"';
   if (!requirements.size || !overview.match(/^## Goal\s*\n+(?!#)\S/m)) return 'spec-requirements';
-  if (blocks.length) return 'the trial or answer to the biggest risk, see above';
+  if (blocks.length) return 'the trial or answer to the risks, see above';
   if (!existsSync('ARCHITECTURE.md')) return existsSync('DESIGN.md') ? 'spec-architecture' : 'spec-design, or spec-architecture without a user interface';
   if (!existsSync('SECURITY.md')) return 'spec-security';
   if (!approved(stage) || drafts.length || proposed.length || questions.length) return `${stage > 1 && !approved(stage) ? 'the disciplines for which this stage changes something, then ' : ''}spec-review`;
@@ -695,10 +716,11 @@ print('Never checked, risk accepted', risky);
 const free = open.filter(([id, p]) => !waits(p).length && !away.has(id));
 const line = ([id, p]) => `${id}${p.kind === 'build' ? '' : `, ${p.kind}`}${p.urgent ? `, URGENT: ${p.urgent}; may be published on its own` : ''}`;
 print('Being built on another branch, do not begin', [...away.values()]);
+print('Stuck', stuck.map((e) => `${line(e)}: ${progress(e[1])}`));
 print('Begun', free.filter(([, p]) => progress(p)).map((e) => `${line(e)}: ${progress(e[1])}`));
 print('Ready', free.filter(([, p]) => !progress(p) && !p.who).map(line));
 print('Waits for a human', free.filter(([, p]) => !progress(p) && p.who).map((e) => `${line(e)}, once an agent has prepared it: ${e[1].goal}`));
-print('Blocked', open.filter(([id, p]) => waits(p).length && !away.has(id)).map((e) => `${line(e)} ← ${waits(e[1]).join(', ')}`));
+print('Blocked', open.filter(([id, p]) => !p.stuck && waits(p).length && !away.has(id)).map((e) => `${line(e)} ← ${waits(e[1]).join(', ')}`));
 if (packages.size) console.log(`Done ${kept.filter(([, p]) => p.status === 'done').length} of ${kept.length} packages`);
 let finishedStage = false;
 if (builds(stage).length) {

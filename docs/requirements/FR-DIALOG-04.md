@@ -19,7 +19,7 @@ Given „entscheide selbst“ ausdrücklich für das ganze Vorhaben
 When ein Skill arbeitet, auch in einem neuen Gespräch
 Then erkennt er das aus REQUIREMENTS.md und setzt markierte Annahmen, statt zu fragen
 And gibt er die Etappe mit Quelle „delegated“ frei
-And fragt er nur noch bei Alarmen und ob der Rest reicht, falls das größte Risiko eintritt.
+And fragt er nur noch bei Alarmen und ob der Rest reicht, falls Schwieriges scheitert.
 ```
 ### AC-DIALOG-32 – Vorgaben, Umfang und Kriterien bleiben auch dann bestehen
 ```gherkin

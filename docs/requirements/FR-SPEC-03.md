@@ -21,7 +21,7 @@ Then passt er in einem Gespräch das Dokument und die betroffenen Pakete an, und
 ```
 ### AC-SPEC-37 – Betroffenes zuerst nennen
 ```gherkin
-Given eine Änderung, die weitere Fächer, eine Vorgabe oder das größte Risiko berührt
+Given eine Änderung, die weitere Fächer, eine Vorgabe oder einen Eintrag unter „Risks“ berührt
 When sie eingearbeitet wird
 Then nennt der Skill zuerst alles Betroffene mit ID, und die gemeinsame Prüfung löst nur das; ein berührtes Risiko wird neu bewertet.
 ```

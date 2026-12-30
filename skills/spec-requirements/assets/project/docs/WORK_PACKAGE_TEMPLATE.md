@@ -1,6 +1,7 @@
 ---
 status: {{open | review | done | dropped}}
 round: {{number of the current round of building and acceptance; leave the line out until somebody begins}}
+stuck: {{only if the plan does not hold: what was tried and why it fails; else leave the line out}}
 urgent: {{only if it removes a danger: which one; else leave the line out}}
 kind: {{build | clarify | trial}}
 stage: {{1}}

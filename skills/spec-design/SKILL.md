@@ -7,7 +7,7 @@ description: Decide appearance, layout, components and accessibility of a web pr
 
 Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `ARCHITECTURE.md`, brand rules, existing interface. Creates: `DESIGN.md`, `DES` requirements in `docs/requirements/`.
 
-First read `docs/PLANNING_RULES.md` and follow it. If it is missing, stop and name `spec-requirements`. No user interface: say so and go on to `spec-architecture`.
+First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`. No user interface: say so and go on to `spec-architecture`.
 
 ## Decide
 
