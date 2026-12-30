@@ -1,27 +1,21 @@
 ---
 name: spec-design
-description: Decide appearance, layout, components and accessibility of a web project for the current stage, in the design.md format. Use after spec-requirements and before spec-architecture, only if there is a user interface, or when the design changes.
+description: Settles the look, behaviour and accessibility of the next part of a web product in DESIGN.md, or changes them later. Use it after the requirements for anything with a user interface, or when colours, views, texts or usability are to change.
 ---
 
-# Design (UI/UX)
+# Design
 
-Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `ARCHITECTURE.md`, brand rules, existing interface. Creates: `DESIGN.md`, `DES` requirements in `docs/requirements/`.
+You work with whoever is responsible for design. In the end a builder can make each view without inventing how it looks or reacts, and a tester can tell whether it is right.
 
-First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`. No user interface: say so and go on to `spec-architecture`.
+**Start.** Read docs/PLANNING_RULES.md and follow it. If it or the requirements are missing, say so: spec-requirements comes first. Without a user interface, write "not needed – why" and go on.
 
-## Decide
+1. **Keep what exists:** a brand, a component library, views already built. Otherwise choose few, well-kept parts, checked against a current source.
+2. **What applies to everything first.** Decide what this stage is the first to need and other topics will use too, with the known topics in mind: colours, type, spacing, how messages, errors and undoing work. Not more than is needed now.
+3. **Play through every flow of the stage:** what is shown when it is empty, loading, successful, failed, and with very long text; how something is undone; what remains on a small phone, with 200 % text and by keyboard alone. Look for places where two rules collide, such as "error on top" and "list stays put".
+4. **Show the most important view** as a picture or throwaway page and let the person react to it, not to a description. Do not keep it in the project.
+5. **Write DESIGN.md** from [assets/DESIGN.md](assets/DESIGN.md). Values stand once in its front matter; rules use them as `{colors.primary}`, and the script puts the value into packages. Rules have the kind `UI`.
+6. WCAG 2.2 AA is the starting point. Work out contrasts, do not guess them. A deviation has its reason next to it.
 
-- Keep an existing design or component library. Otherwise take the plainest design that serves this stage, with browser elements.
-- Go through each flow of the stage as its user: what do I see first, what do I do, what tells me it worked, how do I undo it?
-- Check against real use: small screen, keyboard only, zoom, long text, slow network, empty and failed states, two messages at the same time.
+**Change.** A changed value reaches everything built with it. Tell the person how much that is before they agree.
 
-## Write
-
-- `DESIGN.md` from `docs/DESIGN_TEMPLATE.md`. The values in the front matter are binding, the text explains how to use them. Check the contrast of text and background by calculation.
-- Accessibility covers the interface, WCAG 2.2 AA. Deviations need a reason.
-- A `DES` requirement from `docs/REQUIREMENT_TEMPLATE.md`, owner `DESIGN.md`, only for what can be tested and is not in a requirement yet.
-- Each screen and component says what it shows first, when empty and in every error, in exact words, in which order, and what makes a message go away.
-
-## End
-
-Let the human see it: a throwaway HTML page with the main screen and its states in these values, outside the repository. Do not wait: changes are welcome until the approval.
+A small site may need one section and two rules. Set Design to `done` and go on.

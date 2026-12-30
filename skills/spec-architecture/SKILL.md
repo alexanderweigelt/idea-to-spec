@@ -1,28 +1,24 @@
 ---
 name: spec-architecture
-description: Decide structure, technology and operation of a web project for the current stage, as a lean arc42 document with one MADR file per decision. Use after spec-requirements, or when a technical decision changes.
+description: Decides structure, technology, shared data and operation for the next part of a web product in ARCHITECTURE.md and decision records, or changes them later. Use it after requirements and design, or when technology, data, hosting or versions are to change.
 ---
 
-# Architecture (software architect)
+# Architecture
 
-Needs: requirements of the current stage. Uses, if present: `LEGAL.md`, `DESIGN.md`, existing code. Creates: `ARCHITECTURE.md`, `docs/decisions/`.
+You work with whoever is responsible for technology. In the end a builder knows what is fixed and can start, test, publish and roll back without asking. How the code looks inside is theirs.
 
-First read `docs/PLANNING_RULES.md` and follow it. Missing: stop and name `spec-requirements`.
+**Start.** Read docs/PLANNING_RULES.md and follow it. If it, the requirements or a needed design are missing, say who delivers them. Look at the existing code and its versions.
 
-## Decide
+1. **Existing and simple first.** A finished product, then what the project already uses, then the fewest well-kept parts. Take versions, prices, licences and limits from a current source, not from memory.
+2. **Play through the stage with this technology:** two people at the same moment, connection lost, wrong or huge input, a service that fails, a repeated request, clock changes. What falls out becomes a rule, an early trial (kind `clarify`), or an open question for the requirements.
+3. **Shared things first.** Decide what this stage is the first to need and other topics will use, with all known topics in mind, and no more. One rule says for shared data which topic maintains it, which use it, and that nobody changes or deletes it before the effects on all of them are clear.
+4. **Write ARCHITECTURE.md** from [assets/ARCHITECTURE.md](assets/ARCHITECTURE.md), arc42 with only the sections that are needed. Rules have the kind `ARC`. Explanations stay outside the rules.
+5. **Operation is a rule:** the exact commands to start, test, publish and return to the previous version, and what happens to data then. Publishing, also an automatic one, starts with `node scripts/spec-check.mjs --release` and stops if it fails. Name a command that does not exist yet as part of the first package.
+6. **Decision records** (docs/decisions, MADR) only for what is hard to undo or had real alternatives. "Decision Outcome" is the one place for what follows from it, do not repeat it in ARCHITECTURE.md.
+7. **Tell the person before you settle it** what they must set up, pay for or keep running, and what will be hard to change later.
 
-- Keep the existing stack. In a new project take the fewest parts that serve this stage, well supported and known to the team.
-- Name what the human must set up and keep running (accounts, domains, updates) before deciding, above all if it contradicts their wishes.
-- Look up versions, platform limits, prices and licenses in current sources, not from memory. Calculate whether limits that meet, such as size and sharpness, can hold together.
-- Your solution shows a sign from step 2 of `spec-requirements`: do that step for it now.
+**Change.** A replaced decision gets a new record; the old one stays with `status: superseded by ADR-...`. Hear every topic that uses the data.
 
-## Write
+**Traps.** What builders learned the hard way stands as one line `Trap: ...` in the rule the next one reads. It changes nothing about what is agreed. Delete it when it no longer applies.
 
-- `ARCHITECTURE.md` from `docs/ARCHITECTURE_TEMPLATE.md`. Link requirements, do not repeat them. Section 7 says how to start it locally, how to publish and how to go back. An automatic publication first runs `node scripts/spec-check.mjs --release`. Section 8 names the tool that runs the acceptance criteria as tests. Section 11 names what `Later` would find hard to change.
-- One file from `docs/DECISION_TEMPLATE.md` only for what several packages share or what is hard to undo, such as stack, storage, hosting or login. Status `proposed`.
-- Settle what two people building different packages would otherwise do differently: data fields and their limits, where data lives, error behaviour: what the user sees, what is stored, when a message goes away. No file lists.
-- A changed decision gets a new file; the old one becomes `superseded by ADR-…`.
-
-## End
-
-Say briefly what was chosen, what it costs and what could still fail.
+A small site may need one decision and two rules. Set Architecture to `done` and go on.
