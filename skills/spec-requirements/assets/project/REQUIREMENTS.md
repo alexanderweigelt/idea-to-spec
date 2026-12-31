@@ -35,9 +35,7 @@
 
 ## Topics
 
-### {{Topic}}
-
-{{One or two sentences: what it is for.}}
+### {{Topic, from docs/templates/TOPIC.md}}
 
 ## Later
 

@@ -6,7 +6,7 @@ ASVS 5.0 Stufe 2, weil sich Mitglieder anmelden und personenbezogene Daten gespe
 
 - Applies to: everything
 - Source: standard (ASVS 5.0, V8 Authorization)
-- Approved: project-lead (seal rrdawt)
+- Approved: delegated (seal rrdawt)
 
 Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt „Nicht gefunden“, und es ändert sich nichts.
 
@@ -14,7 +14,7 @@ Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt �
 
 - Applies to: Mitglieder
 - Source: standard (ASVS 5.0, V6 Authentication)
-- Approved: project-lead (seal ntxpsr)
+- Approved: delegated (seal ntxpsr)
 
 Der Link enthält mindestens 128 Bit Zufall, gilt 30 Minuten und einmal. Gespeichert ist nur sein Hashwert. Nach fünf Anforderungen in einer Stunde für dieselbe Adresse geht keine weitere E-Mail hinaus.
 

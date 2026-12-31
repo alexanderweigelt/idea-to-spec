@@ -6,7 +6,7 @@ Es gilt die DSGVO. Beantwortet vom Datenschutzbeauftragten des Vereins.
 
 - Applies to: Mitglieder, Ausleihe
 - Source: standard (DSGVO Art. 5)
-- Approved: project-lead (seal bdxtsa)
+- Approved: legal (seal bdxtsa)
 
 Gespeichert werden Name, E-Mail-Adresse und Reservierungen. Reservierungen werden 12 Monate nach dem Öffnungstag gelöscht.
 

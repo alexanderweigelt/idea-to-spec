@@ -33,7 +33,7 @@ Given ein abgelehntes Paket
 When die zweite Runde beginnt
 Then hat der Behebende die Ursache aufgeschrieben und ihre weiteren gewöhnlichen oder schweren Wege mit behoben
 And prüft sie nur die gemeldeten Mängel, ihre Ursache und was die Behebung berührt hat; Schweres hält in jeder Runde auf
-And endet es nach der dritten: ist Erfülltes fertig, und unerfüllte Kriterien und verletzte Regeln kommen in ein neues Paket, über das die Projektleitung entscheidet.
+And ist nach der dritten Erfülltes fertig, und unerfüllte Kriterien und verletzte Regeln kommen in ein neues Paket, über das die Projektleitung entscheidet.
 ```
 ### AC-PACK-12 – Niemand macht sich die Prüfung leichter
 ```gherkin

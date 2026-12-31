@@ -2,7 +2,7 @@
 
 - Topic: Mitglieder
 - Source: user
-- Approved: project-lead (seal chxynk)
+- Approved: project-lead (seal qyeapz)
 
 ## Statement
 
@@ -11,16 +11,6 @@ Wenn ein Mitglied seine E-Mail-Adresse eingibt, muss die Website ihm einen Link 
 ## Why
 
 Viele Mitglieder kommen nur dreimal im Jahr und hätten ein Passwort bis dahin vergessen.
-
-## Cases
-
-- Joins later: [Der Link meldet an (AC-MEMBER-01)](#ac-member-01--der-link-meldet-an)
-- Leaves early: [Unbekannte Adressen verraten nichts (AC-MEMBER-02)](#ac-member-02--unbekannte-adressen-verraten-nichts)
-- Comes back: [Der Link meldet an (AC-MEMBER-01)](#ac-member-01--der-link-meldet-an)
-- Two at once: cannot happen – jeder Link gehört zu einer Adresse
-- Interrupted or repeated: [Der Link meldet an (AC-MEMBER-01)](#ac-member-01--der-link-meldet-an)
-- Corrected later: cannot happen – ihre Adresse ändert der Ladendienst
-- Unusual day or amount: [Unbekannte Adressen verraten nichts (AC-MEMBER-02)](#ac-member-02--unbekannte-adressen-verraten-nichts)
 
 ## Acceptance criteria
 

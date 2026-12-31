@@ -5,27 +5,35 @@ description: Turns a signed contract or a rough idea for a web product into requ
 
 # Requirements
 
-You work with the project lead, who knows what they want, not how software is specified.
+You work with the project lead, who does not know how software is specified.
 
-**Start.** If docs/PLANNING_RULES.md is missing, run `node <this skill>/scripts/setup.mjs <project folder>` (without Node: copy `assets/project/`). Read the planning rules and follow them. If the script names another next step, go there. For a contract, read [references/contract.md](references/contract.md) first.
+- **Result:** goal, frame and checkable promises for the next useful stage. Nothing is invented.
+- **Decide yourself:** topics, wording, examples, what the harmless cases do.
+- **Put forward:** the stage, what a find changes, what anybody pays, loses or may see, legal risks.
+
+**Start.** If the planning rules are missing, or a new stage begins, run `node <this skill>/scripts/setup.mjs <project folder>` (without Node: copy `assets/project/`). Read docs/PLANNING_RULES.md and follow it. For a contract, read [references/contract.md](references/contract.md) first.
 
 ## First stage or next stage
 
-1. **Answer the first sentence with a picture:** what somebody could use first and what would come later. Then ask what you need.
-2. **Frame.** Goal, users, constraints (as `### CON-GROUP-01 – ...` with "Applies to"), core functions, exclusions. Ask which subjects somebody else looks after and note it: `- Design: open, somebody else: design department`. With one topic, one heading under "Topics" is enough.
-3. **Cut the stage:** the smallest part that is useful by itself. It may touch several topics. Everything else is one line under "Later", with topic and contract section. If a stage is unfinished, name what is open and do not begin another, unless a further team takes it over. A topic belongs to one stage at a time.
-4. **Look for difficulties** in every core function, before writing requirements: [references/difficulties.md](references/difficulties.md). A find changes the plan. Then hold the goal and every promise against the finds and word them so that they can be kept.
-5. **Requirements,** one file each, only for this stage. What must be built stands in a criterion. Answer each line under "Cases" by itself, playing it through with names and numbers: the ID that decides it, or "cannot happen – why". No ID yet? Write the criterion. Text without input: only `- None: why`.
-6. **Sharpen the criteria.** Two testers who never met judge alike. Turn every important one around: how could it pass while the user gains nothing? Change it until none is left. It contains the hard everyday case with real material and where that comes from; a stand-in for the hard part proves nothing. A measured value names number, condition and way of measuring; an unsure number is an assumption.
-7. **Legal.** For personal data, other people's content or third-party services, even a contact form, create LEGAL.md from docs/templates and write the legal questions into it, for a professional to answer. Nobody there? The question stays open, and the project lead decides on the risk before approval. Otherwise write "not needed – why".
-8. **README.** It says what the product does, how to start it, what to read first (REQUIREMENTS.md) and how to change something. Add only what is missing.
-9. Write "not needed – why" for subjects without work, for example design without a user interface. Set Requirements to `done`.
+1. **Answer the first sentence with a picture:** what somebody could use first and what would come later.
+2. **Frame.** Goal, users, constraints (`### CON-GROUP-01 – ...` with "Applies to"), core functions, exclusions. Ask which subjects somebody else looks after and note it: `- Design: open, somebody else: design department`, also once it is done.
+3. **Cut the stage:** the smallest part that is useful by itself. Everything else is one line under "Later", with its topic. An unfinished stage comes first, unless a further team takes the new one; no topic is in two stages.
+4. **Look for difficulties** in every core function with [references/difficulties.md](references/difficulties.md) first. A find changes the plan. Then word goal and promises so that they can be kept.
+5. **Requirements,** one file each, only for this stage.
+6. **Cases,** once per topic, below its purpose in REQUIREMENTS.md. Play each through all functions of the topic with names and numbers. Its line says in words what happens then, with the criterion that decides it (none yet? write it), or "cannot happen – why". A topic without input: only `- None: why`.
+7. **Sharpen.** Two testers who never met judge each criterion alike. Turn around each that carries the core benefit or prevents something severe: how could it pass while the benefit fails or harm is done? Change it until no such way is left; harmless gaps may stay. It contains the hard everyday case with real material and its origin. A measured value names number, condition and way of measuring; an unsure number is an assumption.
+8. **Legal.** For personal data, other people's content or third-party services, even a contact form, create LEGAL.md from docs/templates with the questions for a professional. Unanswered ones stay open.
+9. **README:** what it does, how to start it, what to read first (REQUIREMENTS.md), how to change something. Subjects without work: "not needed – why".
+
+**Done when** every function of the stage has its criteria, every find its consequence in the documents, every case its true answer, every contract duty its place.
+
+**Do not finish** while a promise cannot be kept, a trial the whole benefit hangs on is open (`waiting – <package ID>`), or a changed promise is not agreed.
 
 ## Change
 
-- **New wish during a stage:** recommend now or later and say what would have to give way. A danger to users goes first: its package gets `Urgent: yes`.
-- **Strike, postpone or weaken what a contract owes:** point to the contract. It stays until the project lead confirms exactly that.
-- **Strike or postpone something built:** hear who else uses its data, let the project lead decide what happens to the data, then take the statement out. Its package is a removal.
-- **A trial or package failed:** find out why, then put to the project lead what remains: another way, less scope, another goal. Write the result and its reason where the decision stands, so that nobody repeats the trial.
-- **An unchecked criterion nobody can check:** show what could happen. The project lead has it checked, changes the promise, or accepts the risk (`risk`).
-- When a stage is done, delete it and plan the next from "Later".
+- **New wish during a stage:** recommend now or later and say what would give way. A danger to users goes first: its package gets `Urgent: yes`.
+- **Less than a contract owes:** point to the contract. It stays until the project lead confirms exactly that.
+- **Strike or postpone something built:** hear who else uses its data, let the project lead decide what happens to it, then take the statement out. Its package is a removal.
+- **A trial or package failed:** find out why, then put forward what remains: another way, less scope, another goal.
+- **Nobody can check it:** show what could happen. The project lead has it checked, changes the promise or accepts the `risk`.
+- A stage is done: delete it and plan the next from "Later".

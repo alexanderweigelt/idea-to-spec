@@ -8,7 +8,7 @@
 
 ## Goal
 
-Der Ladendienst öffnet am Telefon die Liste für den nächsten Öffnungstag und packt danach.
+Der Ladendienst öffnet am Telefon die Liste für den nächsten Öffnungstag und packt danach. Weil die Seite danach wirklich benutzt wird, liefert das Paket auch Veröffentlichen und Zurückkehren.
 
 ## Not part of this package
 
@@ -49,7 +49,7 @@ Then liest VoiceOver zu jeder Zeile zuerst den Gegenstand und dann den Namen vor
 <!-- end -->
 
 ## Rules
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal oyhnfm) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal nmabod) -->
 
 ### LEG-DATA-01 – Nur nötige Daten der Mitglieder
 - From: [LEGAL.md](../../LEGAL.md#leg-data-01--nur-nötige-daten-der-mitglieder)
@@ -88,12 +88,10 @@ Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5
 Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleihe“ speichert zu jeder Reservierung nur die Nummer des Mitglieds und liest den Namen dort nach. Niemand löscht ein Mitglied, solange es offene Reservierungen hat.
 <!-- end -->
 
-### ARC-RUN-01 – Starten, testen, veröffentlichen, zurückkehren
-- From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-run-01--starten-testen-veröffentlichen-zurückkehren)
+### ARC-PUBLISH-01 – Veröffentlichen und zurückkehren
+- From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-publish-01--veröffentlichen-und-zurückkehren)
 
-<!-- wording bihafq -->
-- Starten: `npm start`
-- Testen: ein Paket mit `npm test -- <Datei>`, alles mit `npm test`
+<!-- wording rsnjwv -->
 - Veröffentlichen: `npm run release`; der Befehl beginnt mit `node scripts/spec-check.mjs --release` und sichert vorher die Datenbankdatei
 - Zurückkehren: `npm run rollback` startet die vorige Version mit der gesicherten Datei; spätere Reservierungen gehen dabei verloren und werden vorher ausgegeben
 <!-- end -->
@@ -108,6 +106,6 @@ Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt �
 ### ADR-STORE-01 – Eine Datenbankdatei auf dem Server
 - From: [decision record](../decisions/ADR-STORE-01.md)
 
-<!-- wording avjwkz -->
-SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt. Ein eindeutiger Schlüssel aus Gegenstand und Tag verhindert doppelte Reservierungen, nicht eine Abfrage vorher.
+<!-- wording lzyxio -->
+SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt.
 <!-- end -->
