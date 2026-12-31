@@ -394,7 +394,7 @@ function history(m) {
   const perRule = new Map();
   const miss = (id, p, item) => { if (!perRule.has(id)) perRule.set(id, { ...item, parts: [] }); perRule.get(id).parts.push(p); };
   for (const p of done.filter(m.lives)) {
-    const renewed = (id) => newest(done.flatMap((q) => q.renews.filter((e) => e.id === id && e.parts.includes(p.id)).map((e) => ({ ...e, pkg: q }))));
+    const renewed = (id) => newest(done.flatMap((q) => q.renews.filter((e) => e.id === id && (q === p || e.parts.includes(p.id))).map((e) => ({ ...e, pkg: q }))));
     for (const r of m.rules.filter((x) => appliesTo(x, scopeOf(m, p)) && (!p.exceptions.includes(x.id) || renewed(x.id).length))) {
       const by = renewed(r.id), now = by.length ? by : p.rules.filter((e) => e.id === r.id);
       if (now.length && now.every((e) => e.seal === r.build)) continue;
