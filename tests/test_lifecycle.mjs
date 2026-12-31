@@ -250,3 +250,25 @@ test('builders see only their work, and an outdated copy also there', () => {
   p.git('branch', 'other'); p.edit('REQUIREMENTS.md', '## Later', '## Later\n\n- Mahnen'); p.commit(); p.git('switch', '-q', 'other'); p.git('branch', '-q', '-u', 'main');
   for (const a of ['work', 'WP-LOAN-02']) assert.match(p.run(a).out, /OUT OF DATE: 1 change is missing/);
 });
+
+test('whoever approves goal or stage was shown their very words, and a softer goal shows', () => {
+  const p = project(), T = 'Gegenstände reservieren', REQ = 'REQUIREMENTS.md', f = path.join(p.dir, '..', `${path.basename(p.dir)}-m.md`);
+  const goal = p.read(REQ).match(/## Goal\n\n(\S+ \S+ \S+)/)[1];
+  p.edit(REQ, goal, `In der Regel ${goal}`); p.edit(REQ, 'Verlängern, Mahnen', 'Mahnen');
+  const r = clean(p); assert.match(block(r.out, 'NOT AGREED'), /Goal and users, responsible: project-lead\n\s+was: .*\n\s+now: In der Regel/); assert.match(block(r.out, 'NOT AGREED'), /was: .*Verlängern, Mahnen[\s\S]*now: .*included:\*\* Mahnen/);
+  assert.match(clean(p, 'ask', T).out, /^In der Regel[\s\S]*Not included[\s\S]*Changed since[\s\S]*was:[\s\S]*now: In der Regel/); assert.doesNotMatch(p.run('ask', T).out, /Difficult/);
+  const approve = (...a) => p.run('approve', 'frame', T, '--by', 'project-lead', ...a);
+  assert.notEqual(approve().code, 0); assert.match(approve().out, /needs the message/);
+  fs.writeFileSync(f, p.run('ask', T).out.replaceAll('In der Regel ', '')); assert.match(approve('--message', f).out, /otherwise or not at all[\s\S]*In der Regel/); assert.match(clean(p).out, /NOT AGREED/);
+  clean(p, 'approve', 'frame', T, '--by', 'project-lead', '--message', p.message(T)); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
+  p.edit(REQ, 'In der Regel ', ''); clean(p); assert.match(p.run('approve', 'frame', '--by', 'project-lead', '--message', f).out, /approve: Goal/);
+});
+
+test('three failed rounds end in a new way, and the entry page leads to what comes next', () => {
+  const p = built(), w = 'WP-LOAN-02';
+  assert.match(p.read('REQUIREMENTS.md'), /What comes next.*\[Work packages\]\(docs\/packages\/README\.md\)\n<!-- \/catalog/); assert.match(p.read('docs/packages/README.md'), /\*\*Next:\*\* \[.*WP-PHONE-01|\*\*Next:\*\* \[.*WP-LOAN-02/);
+  p.edit(p.pkg(w), 'Status: ready\n- Round: 0', 'Status: rejected\n- Round: 3'); p.edit(p.pkg(w), '## Unchecked', '## Open defects\n\n- AC-LOAN-05 – zeigt fremde Namen\n\n## Unchecked');
+  assert.match(p.run().out, /Something severe .*Set held.*never merge it/);
+  p.edit(p.pkg(w), 'Status: rejected', 'Status: held'); p.edit(p.pkg(w), '## Unchecked', '## Held because\n\nDreimal fremde Namen, die Ursache ist unklar.\n\n## Unchecked');
+  const r = clean(p); assert.match(block(r.out, 'NEXT'), /WP-LOAN-02\) is held.*Three rounds failed: settle the cause/); assert.match(p.run('--release').out, /WP-LOAN-02\) is not done/);
+});

@@ -36,7 +36,7 @@ Not whoever built it, in a new session.
 2. Use the running software like a user, also in the hard cases. Confirm each criterion by hand or by a test you have seen fail without the behaviour.
 3. Weigh what you find with docs/WHAT_WEIGHS.md. It stops the package: "## Open defects", with the ID and the steps to see it. It violates something but does not stop it: "## Known flaws", `- <ID> – what, and how to see it`. A new wish: one line under "Later" in REQUIREMENTS.md.
 4. Defects: `rejected`, push. The next round looks only at them, their cause and what the fix touched.
-5. After the third round what is met is done. Unmet criteria leave the package, a violated rule goes under "## Exceptions"; both go into a new `held` package for the project lead, the rule under "## Renews".
+5. Third round and still something severe: `held`, never done or merged; spec-packages decides the way anew. Only what is not severe may leave: criteria move to a new `held` package for the project lead, a violated rule goes under "## Exceptions" here and "## Renews" there. The rest is done.
 6. What cannot be checked here, criterion or rule, goes under "## Unchecked" and into a clarifying package. It stops a release, not this package.
 7. No defects left: delete "Open defects" and "Cause", keep "Known flaws" and "Unchecked", check, `Status: done`, check, push, merge.
 

@@ -13,7 +13,7 @@ source: user
 ```gherkin
 Given ein Skill samt den gemeinsamen Dateien
 When zwei verschiedene Agenten nur diesen Text lesen
-Then nennen beide gleich: Ziel, Verantwortung, benötigte Informationen, was er selbst entscheidet, was er offenhält, seine Prioritäten, den Umgang mit Widersprüchen, das Ergebnis, wann er fertig ist und wann er nicht erfolgreich abschließen darf.
+Then nennen beide gleich: Ziel, Verantwortung, benötigte Informationen, was er selbst entscheidet, was er wem vorlegt, auch wenn kein Fachmensch da ist, was er offenhält, seine Prioritäten, den Umgang mit Widersprüchen, das Ergebnis, wann er fertig ist und wann er nicht erfolgreich abschließen darf.
 ```
 ### AC-SKILL-08 – Pflicht, Empfehlung und Spielraum sind verschieden
 ```gherkin

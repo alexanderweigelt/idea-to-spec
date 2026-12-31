@@ -24,6 +24,8 @@ export function project({ empty = false } = {}) {
     write: (f, t) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), t); },
     edit: (f, from, to) => { const t = p.read(f); assert.ok(from instanceof RegExp ? from.test(t) : t.includes(from), `${f} does not contain ${from}`); p.write(f, t.replace(from, to)); },
     run: (...a) => { const r = spawnSync('node', ['scripts/spec-check.mjs', ...a], { cwd: dir, encoding: 'utf8' }); assert.equal(r.stderr.includes('    at '), false, r.stderr); return { out: r.stdout + r.stderr, code: r.status }; },
+    // A message to the project lead that begins as it should, for approving goal or stage.
+    message: (...what) => { const f = path.join(os.tmpdir(), `${path.basename(dir)}.md`); fs.writeFileSync(f, `Bitte um Zustimmung\n\n${p.run('ask', ...what).out}\nStimmst du zu?\n`); return f; },
     commit: (m = 'x') => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', m); },
     pkg: (id) => `docs/packages/${id}.md`,
     set: (id, from, to) => p.edit(`docs/packages/${id}.md`, `Status: ${from}`, `Status: ${to}`),

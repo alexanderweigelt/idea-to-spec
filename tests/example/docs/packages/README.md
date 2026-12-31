@@ -4,6 +4,8 @@
 
 In this order. The state on other branches is shown when you run the script.
 
+**Next:** [Kommen die Anmelde-Mails wirklich an? (WP-MAIL-01)](WP-MAIL-01.md)
+
 | Package | Kind | State | Waits for |
 |---|---|---|---|
 | [Kommen die Anmelde-Mails wirklich an? (WP-MAIL-01)](WP-MAIL-01.md) | clarify | ready |  |

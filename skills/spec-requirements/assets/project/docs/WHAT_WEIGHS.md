@@ -19,11 +19,13 @@ Unclear whether something is severe? Then it is, until that is settled.
 
 ## What stops a package
 
-- everything severe, in every round
+- everything severe, in every round: never done, never merged
 - in ordinary use: a criterion is missed, somebody cannot go on, or reads something untrue
 - a basis other packages build on is not as agreed, such as technology or shared data
 
 Every other violation is written down as a known flaw and stops nothing.
+
+Nothing is released while something is unfinished or "Unchecked": `node scripts/spec-check.mjs --release` must pass.
 
 ## What goes first
 

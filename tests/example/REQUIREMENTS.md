@@ -65,6 +65,8 @@ Wer zum Verein gehört und wie sich jemand anmeldet.
 | Requirement | State |
 |---|---|
 | [Anmelden mit einem Link per E-Mail (FR-MEMBER-01)](docs/requirements/FR-MEMBER-01.md) | to be built |
+
+What comes next and how far each part is: [Work packages](docs/packages/README.md)
 <!-- /catalog -->
 
 ### Ausleihe
@@ -88,6 +90,8 @@ Welche Gegenstände es gibt und wer sie wann bekommt.
 | [Einen Gegenstand reservieren (FR-LOAN-01)](docs/requirements/FR-LOAN-01.md) | to be built |
 | [Eine Reservierung zurücknehmen (FR-LOAN-02)](docs/requirements/FR-LOAN-02.md) | to be built |
 | [Liste für den Ladendienst (FR-LOAN-03)](docs/requirements/FR-LOAN-03.md) | to be built |
+
+What comes next and how far each part is: [Work packages](docs/packages/README.md)
 <!-- /catalog -->
 
 ## Later

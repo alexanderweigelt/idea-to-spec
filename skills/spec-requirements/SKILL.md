@@ -22,7 +22,7 @@ You work with the project lead, who does not know how software is specified.
 5. **Requirements,** one file each, only for this stage.
 6. **Cases,** once per topic, below its purpose in REQUIREMENTS.md. Play each through all functions of the topic with names and numbers. Its line says in words what happens then, with the criterion that decides it (none yet? write it), or "cannot happen – why". A topic without input: only `- None: why`.
 7. **Sharpen.** Two testers who never met judge each criterion alike. Turn around each that carries the core benefit or prevents something severe: how could it pass while the benefit fails or harm is done? Change it until no such way is left; harmless gaps may stay. It contains the hard everyday case with real material and its origin. A measured value names number, condition and way of measuring; an unsure number is an assumption.
-8. **Legal.** For personal data, other people's content or third-party services, even a contact form, create LEGAL.md from docs/templates with the questions for a professional. Unanswered ones stay open.
+8. **Legal.** For personal data, other people's content or third-party services, even a contact form, create LEGAL.md from docs/templates with the questions for a professional.
 9. **README:** what it does, how to start it, what to read first (REQUIREMENTS.md), how to change something. Subjects without work: "not needed – why".
 
 **Done when** every function of the stage has its criteria, every find its consequence in the documents, every case its true answer, every contract duty its place.

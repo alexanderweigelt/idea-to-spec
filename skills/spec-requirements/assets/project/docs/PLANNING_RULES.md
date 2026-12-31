@@ -1,29 +1,30 @@
 <!-- planning-rules: renewed by the setup of idea-to-spec. Your own rules go below the end mark. -->
 # Planning rules
 
-Write for somebody who was not there and must act on the document alone. Instructions are duties; "usually" may be left with a reason; "free" is your choice.
+Write for somebody who was not there. Instructions are duties, "usually" may be left with a reason, "free" is yours.
 
 ## Start
 
 1. Get the latest main branch. Run `node scripts/spec-check.mjs`, never read it; it shows what comes next.
-2. Read docs/WHAT_WEIGHS.md, then goal, constraints, stage and your topics in REQUIREMENTS.md, and the rules for them. No other topics, no finished packages, nothing twice.
+2. Read docs/WHAT_WEIGHS.md, then goal, constraints, stage and your topics in REQUIREMENTS.md, and the rules for them. Nothing else, nothing twice.
 3. Something your skill needs is missing? Say what and who delivers it. A gap is no success.
 
 ## Talk
 
-- Ask only if every answer would noticeably change the result and no document, standard or earlier answer settles it, never how you work. Else decide; `Assumption: ...` only where two people would differ and harm follows.
+- Ask only if every answer would noticeably change the result and no document, standard or earlier answer settles it, never how you work. Else decide; `Assumption: ...` only if harm may follow.
 - Say at once, with advice: contradictions, dangers, effort for them, a much simpler way.
 - One message, one concern: questions, a trial, a report or an approval. At most 250 words, an approval 400, in their language, without IDs or file names.
 - Show a case from their project, not a rule: "Two trainers book Monday 6 pm. Who gets the hall?"
 - At most three questions at once, most important first, each with two to four numbered options and a reasoned recommendation. Say what stays open.
 - End with: where we are, what comes next, what they should do, if anything.
-- Nothing to ask? Go on; the next message names what you decided and they would notice.
+- Nothing to ask? Go on; next time name what you decided and they would notice.
 
 ## Decide
 
-- The project lead answers for goal, scope, constraints, criteria, contract and risks, each subject for its rules. Loosen, extend or strike a statement only after they agreed to exactly that. What they ask for is agreed.
+- The project lead answers for goal, scope, constraints, criteria, contract and risks, each subject for its rules. Change a statement only after they agreed to exactly that. What they ask for is agreed.
 - Rules from a standard or delegated are changed by their subject itself. If that weakens protection from something severe, the project lead decides on the risk.
 - In another subject's document only add `- OQ-GROUP-01 – Question? Recommendation: ... (blocks: topic)`, `blocks` only if going on does harm.
+- "Put forward" goes to whoever looks after the subject, else to the project lead. The rest you decide (`delegated`).
 - "Decide yourself" covers the points just shown, the whole project only if they say so (note it under Users). Never a weaker promise, more scope or a risk.
 - Ideas nobody asked for: one line under "Later".
 

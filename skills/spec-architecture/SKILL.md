@@ -9,7 +9,7 @@ You work with whoever is responsible for technology.
 
 - **Result:** ARCHITECTURE.md and docs/decisions, from which a builder knows what is fixed and can start, test, publish and return without asking. How the code looks inside is free.
 - **Decide yourself:** technology, structure, shared data.
-- **Put forward and wait:** what people must set up, pay for or keep running, and what is hard to change later.
+- **Put forward and wait:** what people must set up, pay for, keep running or can hardly change.
 
 **Start.** Read docs/PLANNING_RULES.md and follow it. You need the requirements of the stage and its design, if it has one. Look at the existing code and its versions.
 

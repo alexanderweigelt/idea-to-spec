@@ -23,13 +23,14 @@ When die Freigabe ansteht
 Then hat jemand ohne Vorwissen sie einmal mit dem Blick von Entwickler und Tester gelesen, notfalls in einem neuen Gespräch
 And hat er nur gemeldet, wo Schweres geschehen könnte oder zwei Leute im gewöhnlichen Gebrauch verschieden urteilen würden, das Schlimmste zuerst
 And hat er beurteilt, ob die Antworten auf die festen Fälle jedes Themas stimmen
-And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, und Harmloses ohne neuen Text entfallen.
+And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, ist nicht Schweres, das zwei Leute verschieden beurteilen, im vorhandenen Satz eindeutig gemacht, und das Übrige ohne neuen Text entfallen.
 ```
 ### AC-PLAN-31 – Freigabe auf einer Seite
 ```gherkin
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
-Then sieht sie in einer einzigen kurzen Nachricht Zweck, Umfang, Ausschlüsse, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage; fiel die unbeteiligte Lesung aus, steht auch das da
+Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments; ohne ihn trägt das Prüfskript ihre Zustimmung nicht ein
+And sieht sie in derselben einzigen kurzen Nachricht Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, alt und neu; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
 And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.
 ```

@@ -10,6 +10,6 @@ Play through each core function step by step as it happens on a real day, with f
 - Could the check pass on clean examples while the real case fails?
 - Was it tried before? Read that code on all branches and its defects, and name the cause. An unknown cause is a find.
 
-**A find** is what could cost a function, overturn finished work or do severe harm. Give each its consequence in the stage: finished product, another way, less scope, early trial or changed promise. If limits together leave hardly any way, show which one opens which way when loosened. A smaller difficulty becomes a criterion. Without finds one line is enough, and you do not mention it.
+**A find** is what could cost a function, overturn finished work or do severe harm. Give each its consequence in the stage: finished product, another way, less scope, early trial or changed promise. If hardly any way is left, show which limit opens which way when loosened. A smaller difficulty becomes a criterion. Without finds one line is enough.
 
 **What can fail and carries other work** is passed under real conditions before anything is planned or built on it. Write a package from docs/templates/CLARIFY.md; it needs no approval of the stage, throwaway code is fine. If the whole benefit hangs on it, set Requirements to `waiting – <package ID>` and stop there. Otherwise go on; only what builds on it waits.

@@ -18,7 +18,7 @@ You work for a developer and a tester who know nothing but the package.
 3. **Write each package** from docs/templates: WORK_PACKAGE.md, CLARIFY.md or REMOVE.md. Under "Criteria" write only `### <ID>`; the script inserts the wording and all rules that apply. Each criterion goes into the package after which it is fully met for the first time.
 4. **Say what is still missing.** What a reader would expect but this package does not deliver, with the package that does. A rule applies to all this package builds, unless "Exceptions" names it with a reason.
 5. **Can it really be done?** For each package, using only what is finished before it: can it be built, and every criterion and rule be checked with available devices, data and access? For each special aid, "Check it with" says what counts without it. What nobody can check here goes under "Unchecked" and into a clarifying package.
-6. **Look once at the whole cut.** Merge what you would try out in one go or what has no visible benefit alone. Then stop improving.
+6. **Look once at the whole cut.** Merge what you would try out in one go or what has no visible benefit alone.
 7. **Several packages?** The last has the kind `stage`: somebody uninvolved tries all flows from start to end, with what was built before.
 
 **Special packages**
@@ -27,9 +27,9 @@ You work for a developer and a tester who know nothing but the package.
 - **Known flaws of a stage:** those worth the effort usually become one package that names their criteria and rules again.
 - **Open question** only a trial or a certain person can answer: kind `clarify`. If the answer decides what follows, its goal says that this skill cuts it afterwards.
 - **Wish across several topics:** its packages say in their goals that they are released only together.
-- **Held or wrongly cut:** read "Held because". If the plan does not hold, its subject changes it first; work then goes on where it was held. Wrongly cut: cut anew, `ready`, round 0.
+- **Held or wrongly cut:** read "Held because". After a third round settle the cause and decide the way anew instead of repairing; then `building`, round 0. If the plan does not hold, its subject changes it first; work then goes on where it was held. Wrongly cut: cut anew, `ready`, round 0.
 
-**Done when** the script has nothing to fix and every open point has a package. Read only the first package whole, as the developer, then as the tester: what would you have to ask? Is a rule superfluous, or one of those "not inserted" missing? Its subject solves it.
+**Done when** the script has nothing to fix and every open point has a package. Read only the first package whole, as the developer, then as the tester: what would you have to ask? Superfluous or missing rules are solved by their subject.
 
 **Do not finish** while a package waits for something nobody delivers, or a criterion can neither be checked nor stands under "Unchecked".
 
