@@ -26,7 +26,8 @@ Then folgt sie aus einer Anforderung in diesem Ordner, sonst wird die Anforderun
 ```gherkin
 Given eine Regel, die für mehrere Skills gilt
 When man alle Skills nach ihr durchsucht, auch in anderen Worten
-Then steht sie nur in der gemeinsamen Regeldatei, die der erste Skill ins Projekt schreibt und alle anderen lesen.
+Then steht sie nur in einer der beiden gemeinsamen Dateien, die der erste Skill ins Projekt schreibt: das Schadensmaß für alle, auch für Bauende und Abnehmende, und die Planungsregeln für die Skills
+And steht die Anleitung für Versuche nur in der Vorlage für Klärungspakete.
 ```
 ### AC-DOC-08 – Kein Datenmüll
 ```gherkin

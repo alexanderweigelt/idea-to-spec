@@ -1,30 +1,30 @@
 # FR-PACK-04 – Für nicht Prüfbares entscheidet ein Mensch
 Owner: REQUIREMENTS.md · Group: PACK · Status: draft
 ## Statement
-Wenn ein Kriterium hier niemand prüfen kann, muss es sichtbar ungeprüft bleiben, bis es jemand nachholt oder die Projektleitung das Risiko ausdrücklich annimmt.
+Wenn ein Kriterium oder eine Regel hier niemand prüfen kann, muss das sichtbar ungeprüft bleiben, bis es jemand nachholt oder die Projektleitung das Risiko ausdrücklich annimmt.
 ## Beispiel
 - **Schlecht:** Der Tester hat kein iPhone und hakt trotzdem alles ab.
 - **Gut:** Im Paket steht „auf dem iPhone ungeprüft“. Die Projektleitung leiht ein iPhone oder sagt: „Das Risiko nehmen wir in Kauf.“
 ## Rationale
-Oft fehlt ein Gerät, ein Browser oder ein Konto. Früher hielt das alles auf, oder das Paket galt still als geprüft. Ausgenommen sind [früh zu prüfende Schwierigkeiten (FR-PLAN-06)](FR-PLAN-06.md): Auf ihnen baut nichts auf, bevor sie bestanden sind.
+Oft fehlt ein Gerät, ein Browser oder ein Konto. Auch Regeln trifft das, etwa Sichern und Zurückspielen ohne passenden Server. Früher hielt das alles auf, oder das Paket galt still als geprüft. Ausgenommen sind [früh zu prüfende Schwierigkeiten (FR-PLAN-06)](FR-PLAN-06.md): Auf ihnen baut nichts auf, bevor sie bestanden sind.
 source: user, delegated
 ## Acceptance criteria
 ### AC-PACK-13 – Das Bauen geht weiter
 ```gherkin
-Given ein Paket, bei dem nur solche Kriterien offen sind
+Given ein Paket, bei dem nur solche Kriterien oder Regeln offen sind
 When es abgenommen wird
 Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht in der Übersicht und in einem Klärungspaket: was fehlt, wer es prüft und wann es bestanden ist.
 ```
 ### AC-PACK-14 – Jemand entscheidet
 ```gherkin
-Given ein ungeprüftes Kriterium am Ende der Etappe
+Given ein ungeprüftes Kriterium oder eine ungeprüfte Regel am Ende der Etappe
 When es niemand prüfen kann oder will
 Then legt der Agent der Projektleitung die möglichen Folgen vor, und sie lässt es prüfen, ändert die Zusage oder nimmt das Risiko mit Grund an
-And steht die Annahme sichtbar beim Kriterium, und kein Agent trifft sie selbst.
+And steht die Annahme sichtbar an derselben Stelle, und kein Agent trifft sie selbst.
 ```
 ### AC-PACK-15 – Nichts Ungeprüftes geht unbemerkt hinaus
 ```gherkin
-Given ein Kriterium, das weder geprüft noch als Risiko angenommen ist
+Given ein gebautes Kriterium oder eine gebaute Regel, weder geprüft noch als Risiko angenommen
 When eine Veröffentlichung startet, auch eine automatische
-Then hält das Prüfskript sie auf und nennt das Kriterium.
+Then hält das Prüfskript sie auf und nennt die Stelle.
 ```

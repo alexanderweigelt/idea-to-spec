@@ -6,7 +6,7 @@ Bevor Arbeitspakete für eine Etappe entstehen, muss eine gemeinsame Prüfung Wi
 - **Schlecht:** Das Design zeigt einen Knopf „Absage zurücknehmen“, die Technik löscht abgesagte Termine sofort. Beim Bauen fällt es auf.
 - **Gut:** Die Prüfung findet das vorher. Die Projektleitung liest danach eine Seite und sagt Ja.
 ## Rationale
-Jedes Fach sieht nur sein Stück. Nur dieser Schritt darf Inhalte mehrerer Fächer ändern, mit Zustimmung der Verantwortlichen, wenn sich ihre Zusagen ändern. Vollständig heißt nicht lückenlos: In einer Probe halfen von 28 gemeldeten Stellen etwa acht, und das Ausarbeiten der übrigen brachte neue Mängel. Deshalb liest nur eine unbeteiligte Person oder ein unbeteiligter Agent.
+Jedes Fach sieht nur sein Stück. Nur dieser Schritt darf Inhalte mehrerer Fächer ändern, mit Zustimmung der Verantwortlichen, wenn sich ihre Zusagen ändern. Vollständig heißt nicht lückenlos: In einer Probe halfen von 28 gemeldeten Stellen etwa acht, und das Ausarbeiten der übrigen brachte neue Mängel. Deshalb liest nur eine unbeteiligte Person oder ein unbeteiligter Agent. In einer anderen Probe wuchs eine Regel nach jedem Lesefund weiter, von 198 auf 474 Wörter, und gab der Abnahme jedes Mal neue Ränder. Und bei allen 30 Regeln stand die Zustimmung der Projektleitung, obwohl sie kaum eine gesehen hatte.
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-29 – Widersprüche sind gelöst
@@ -21,13 +21,16 @@ And hat der Skill Eindeutiges selbst gelöst und nur vorgelegt, was Umfang, Kost
 Given eine geprüfte Etappe
 When die Freigabe ansteht
 Then hat jemand ohne Vorwissen sie einmal mit dem Blick von Entwickler und Tester gelesen, notfalls in einem neuen Gespräch
-And hat er nur gemeldet, wo Leute verschieden urteilen würden, Daten verloren gingen oder das Ergebnis unbrauchbar wäre, das Schlimmste zuerst.
+And hat er nur gemeldet, wo Schweres geschehen könnte oder zwei Leute im gewöhnlichen Gebrauch verschieden urteilen würden, das Schlimmste zuerst
+And hat er beurteilt, ob die Antworten auf die festen Fälle jedes Themas stimmen
+And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, und Harmloses ohne neuen Text entfallen.
 ```
 ### AC-PLAN-31 – Freigabe auf einer Seite
 ```gherkin
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
 Then sieht sie in einer einzigen kurzen Nachricht Zweck, Umfang, Ausschlüsse, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage; fiel die unbeteiligte Lesung aus, steht auch das da
+And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
 And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.
 ```
 ### AC-PLAN-32 – Ohne Freigabe keine Baupakete

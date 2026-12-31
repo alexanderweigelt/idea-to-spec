@@ -6,7 +6,7 @@ Kein Agent darf eine Aussage lockern, erweitern oder streichen, bevor der Mensch
 - **Schlecht:** Aus „Die Absage kommt sofort an“ macht der Agent „am selben Tag“, weil das leichter ist.
 - **Gut:** Er fragt: „Sofort geht nicht sicher, fünf Minuten schon. Einverstanden?“ Bis zur Antwort bleibt der alte Satz stehen.
 ## Rationale
-Ziel, Umfang, Kriterien und Vertrag verantwortet die Projektleitung, die Rahmenbedingungen das jeweilige Fach. In Proben wurden Kriterien still leichter, und Neues kam ungefragt dazu. Stellt sich eine Zusage als unhaltbar heraus, muss der Skill eine haltbare vorschlagen ([Schwieriges finden (FR-PLAN-05)](FR-PLAN-05.md)). Verlangt der Mensch die Änderung selbst, ist das schon seine Zustimmung.
+Ziel, Umfang, Vorgaben, Kriterien, Vertrag und Risiken verantwortet die Projektleitung, die Technikregeln das jeweilige Fach, auch wenn ein Agent es vertritt. In Proben wurden Kriterien still leichter, und Neues kam ungefragt dazu. Stellt sich eine Zusage als unhaltbar heraus, muss der Skill eine haltbare vorschlagen ([Schwieriges finden (FR-PLAN-05)](FR-PLAN-05.md)). Verlangt der Mensch die Änderung selbst, ist das schon seine Zustimmung.
 source: user, delegated
 ## Acceptance criteria
 ### AC-TALK-17 – Der alte Wortlaut gilt bis zur Zustimmung
@@ -27,6 +27,14 @@ Given ein Mensch, der „entscheide selbst“ sagt
 When der Skill entscheidet
 Then gilt das für die gerade vorgelegten Punkte und nur dann für das ganze Vorhaben, wenn er es ausdrücklich sagt; dann gehört auch die Freigabe der Etappe dazu
 And umfasst es nie das Lockern von Zusagen, mehr Umfang oder das Annehmen eines Risikos.
+```
+### AC-TALK-21 – Ein Fach ändert seine Regeln selbst
+```gherkin
+Given eine Technikregel, die das Fach selbst oder nach einem Standard entschieden hat
+When das Fach sie ändert
+Then braucht es dafür keine Zustimmung der Projektleitung, und bei der Regel steht, dass das Fach sie entschieden hat
+And legt es der Projektleitung ein Risiko vor, wenn dadurch der Schutz vor Schwerem schwächer wird
+And geschieht das nie auf dem Branch eines Pakets.
 ```
 ### AC-TALK-20 – Geschuldetes fällt nie still weg
 ```gherkin

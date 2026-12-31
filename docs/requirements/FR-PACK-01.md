@@ -14,6 +14,7 @@ source: user, delegated
 Given ein beliebiges Arbeitspaket
 When man es liest
 Then stehen dort das Ziel, der volle Wortlaut jedes zugesagten Kriteriums und jeder dafür geltenden Regel aus Themen und gemeinsamer Grundlage, samt Werten wie Farben oder Fristen
+And steht bei jedem besonderen Hilfsmittel, das jemand vielleicht nicht hat, was ohne es gilt
 And hat das Prüfskript diesen Wortlaut aus den Quellen eingesetzt, niemand hat ihn abgeschrieben
 And fehlen Regeln, die nur andere Funktionen betreffen; das Paket nennt sie in einer Zeile, damit ein Irrtum auffällt.
 ```
