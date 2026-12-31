@@ -956,7 +956,7 @@ function workSteps(m, others) {
     if (s.status === 'building') out.push(`${n} is being built${where(p)}.`);
   }
   const free = live.filter((p) => state(p).status === 'ready' && !gate(m, p).length);
-  if (free.length && m.hasAgents) out.push(`Free to start: ${free[0].title} (${free[0].id})${free.length > 1 ? `. Also free: ${free.slice(1).map((p) => `${p.title} (${p.id})`).join(', ')}` : ''}.`);
+  if (free.length && m.hasAgents) out.push(`Free to start: ${free[0].title} (${free[0].id})${free.length > 1 ? `. Also free: ${free.slice(1, 4).map((p) => `${p.title} (${p.id})`).join(', ')}${free.length > 4 ? ` and ${free.length - 4} more` : ''}` : ''}.`);
   return out;
 }
 
@@ -1209,8 +1209,9 @@ function main(args) {
   if (args[0] === 'work') {
     const { out, unknown } = elsewhere(m), show = (title, lines) => { if (lines.length) console.log(`\n${title}\n${lines.map((l) => `- ${l}`).join('\n')}`); };
     warnIfBehind();
-    show('PACKAGES', packageLines(m, out));
+    // The waiting packages matter only when nothing can start; a large project has hundreds of them.
     const steps = workSteps(m, out);
+    if (!steps.length) show('PACKAGES', packageLines(m, out).slice(0, 5));
     show('NEXT', steps.length ? steps : ['Nothing can start. The full run without "work" says what the planning has to do.']);
     if (unknown) console.log(`\n${unknown}`);
     return;

@@ -246,7 +246,7 @@ test('builders see only their work, and an outdated copy also there', () => {
   const p = built();
   p.edit(LIST, 'genau die drei', 'mindestens die drei'); p.commit();
   const r = clean(p, 'work'); assert.match(r.out, /^\nPACKAGES[\s\S]*NEXT/); assert.match(r.out, /WP-LOAN-02\): ready, not free/); assert.doesNotMatch(r.out, /NOT AGREED|TO JUDGE|Ask for approval/);
-  p.git('checkout', '-q', 'HEAD~1', '--', '.'); p.run(); p.commit(); assert.match(clean(p, 'work').out, /Free to start: Der Ladendienst.*WP-LOAN-02/);
+  p.git('checkout', '-q', 'HEAD~1', '--', '.'); p.run(); p.commit(); assert.match(clean(p, 'work').out, /Free to start: Der Ladendienst.*WP-LOAN-02/); assert.doesNotMatch(clean(p, 'work').out, /PACKAGES|waits for/, 'who builds needs no list of what waits');
   p.git('branch', 'other'); p.edit('REQUIREMENTS.md', '## Later', '## Later\n\n- Mahnen'); p.commit(); p.git('switch', '-q', 'other'); p.git('branch', '-q', '-u', 'main');
   for (const a of ['work', 'WP-LOAN-02']) assert.match(p.run(a).out, /OUT OF DATE: 1 change is missing/);
 });
