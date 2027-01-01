@@ -55,9 +55,11 @@ const CASES = {
   'Comes back': 'Somebody returns after leaving or a long break. What do they find?',
   'Two at once': 'Two do it in the same moment.',
   'Interrupted or repeated': 'Slow or lost connection, back, reload, pressed twice.',
-  'Corrected later': 'Something entered is changed or deleted. What had others already been told?',
+  'Corrected later': 'Something entered, agreed, paid or handed over is changed or taken back, even long after. Who has already acted on it?',
   'Unusual day or amount': 'Holiday, clock change, month end, nothing at all, very many.',
 };
+// The kinds of severe harm from WHAT_WEIGHS.md. Searching starts from them, before there is a criterion to confirm.
+const HARMS = ['Wrong money', 'Lost or changed', 'Wrong people', 'Law broken', 'No benefit'], ASKED = ['Country', 'Money and date', 'Wishes'];
 const SUBJECTS = ['Requirements', 'Legal', 'Design', 'Architecture', 'Security', 'Review'];
 const SUBJECT_OF = { legal: 'Legal', design: 'Design', architecture: 'Architecture', security: 'Security' };
 const SKILL = {
@@ -713,6 +715,10 @@ function check(m) {
   for (const t of m.topics) if (!t.purpose) note('REQUIREMENTS.md', t.line, `The topic "${t.name}" does not say what it is for.`, 'Add one or two sentences.', { topic: t.name });
   const planning = m.stages.some((s) => !s.meta.Approved && !/\{\{/.test(s.title)), level = planning ? 'fix' : 'look', at = section(m.heads, 'Later')?.line + 1;
   if (planning && at && !m.later) note('REQUIREMENTS.md', at, '"Later" does not say what the goal still needs.', 'Add "### Needed for the goal" with its functions, or "- Nothing: why".');
+  const unasked = frameGaps(m), stories = planning ? storyGaps(m) : [], untold = planning ? untoldGaps(m) : [];
+  if (unasked.length) note('REQUIREMENTS.md', section(m.heads, 'Constraints')?.line + 1 || 1, `"Constraints" does not say ${unasked.map((x) => `"${x}"`).join(', ')}.`, ASKED_HELP);
+  if (stories.length) note('REQUIREMENTS.md', (section(m.heads, 'Ends badly') ?? section(m.heads, 'Stage'))?.line + 1 || 1, `"Ends badly" lacks ${stories.join('; ')}.`, STORY_HELP);
+  for (const x of untold) note('REQUIREMENTS.md', at || 1, x, UNTOLD_HELP);
   for (const l of m.later ?? []) if (!l.severe.length) note('REQUIREMENTS.md', at, `"${l.what}" under "Later" does not say what could do severe harm there.`, 'Add below it "- Severe: what happens to whom", or "nothing found" after looking.', { level });
   if (planning) for (const l of m.later ?? []) for (const x of l.severe) if (!NOTHING.test(x) && !NOT_YET.test(x)) note('REQUIREMENTS.md', at, `"${x.slice(0, 60)}" under "Later" does not say why it cannot happen yet.`, 'Play it through with what this stage builds. It can happen? Then it belongs into this stage. Otherwise end the line with "Not yet: why".');
   const noWords = 'Add the words they said or the option they chose: user ("..."). If there are none, it is delegated.';
@@ -815,6 +821,39 @@ function dayGaps(m, d) {
   const cases = caseGaps(m, d, true);
   if (cases.length) out.push(`"Disturbed" for ${cases.map(([k]) => `"${k}"`).join(', ')}`);
   return out;
+}
+const ASKED_HELP = 'Ask for them, one after the other. Then: "- Country: ... – user", "- Money and date: ... – user" or "asked, nothing set", "- Wishes: asked – none" or what became of each. From a contract: "given (place)", never the price.';
+const STORY_HELP = 'Under "## Ends badly" one line for each kind: "- Wrong money: how it came to this – open". Once there are criteria it ends with "before: ID, tried: how it could still happen", "only after: ID" together with "Less than asked" at the promise, "outside: who", "later: function" or "open: question". Or "- Wrong money, Law broken: cannot happen – why".';
+const UNTOLD_HELP = 'Let them tell how it goes today. Under "## Real days" a part with Topics, Source, "Today: ..." and "- Went wrong: ..." is enough for what comes later.';
+const isDraft = (s) => /\{\{/.test(s.title), wordCount = (t) => (plain(t).match(/\p{L}[\p{L}\p{N}-]*/gu) ?? []).length;
+function frameGaps(m, now) {
+  const body = stripComments(section(m.heads, 'Constraints')?.body ?? '');
+  if (m.frame.meta.Approved || !now && !m.stages.some((s) => !isDraft(s))) return [];
+  return ASKED.filter((k) => { const v = body.match(new RegExp(`^- ${k}: (.*)$`, 'm'))?.[1]; return !v || /\{\{/.test(v) || !/\b(user|given|asked)\b/.test(v); });
+}
+// Until the first criterion stands, every story may end with "open". Then it says what stops it, and how that was attacked.
+function storyGaps(m) {
+  const lines = [...stripComments(section(m.heads, 'Ends badly')?.body ?? '').matchAll(/^- ([A-Z][A-Za-z ,]+):[ \t]*(.*)$/gm)].map((x) => ({ kinds: x[1].split(',').map((k) => k.trim()), text: x[2] }));
+  const drafted = m.requirements.some((r) => r.criteria.length && !agreed(r));
+  const wrong = (l) => {
+    if (/^cannot happen [–—-] \S/.test(l.text)) return null;
+    const [, story, end] = l.text.match(/^(.*?) [–—-] ((?:(?:before|only after|outside|later|open):|open$).*)$/) ?? [];
+    if (l.kinds.length > 1 || /\{\{/.test(l.text) || !end || wordCount(story) < 6) return 'a story with its ending';
+    if (/^(outside|later|open): \S/.test(end) || !drafted && /^open/.test(end)) return null;
+    const named = ids(end).map((i) => m.all.get(i)).filter(Boolean);
+    if (/^before:/.test(end)) return !named.length ? 'the ID that prevents it' : wordCount(end.split(/\btried:/)[1] ?? '') < 4 ? 'how you tried to get around it ("tried: ...")' : null;
+    if (/^only after:/.test(end)) return !named.length ? 'the ID that shows it' : [m.frame, ...named.map((s) => s.parent ?? s)].some((s) => withWord(wholeText(s), LESS).length) ? null : 'the "Less than asked" at the promise';
+    return 'what stops it, now that there are criteria';
+  };
+  return HARMS.flatMap((k) => { const own = lines.filter((l) => l.kinds.includes(k)), bad = own.length ? own.map(wrong).find(Boolean) : 'a story'; return bad ? [`for "${k}" ${bad}`] : []; });
+}
+// What only comes later needs no played day, but somebody has to have told how it goes.
+function untoldGaps(m) {
+  return (m.later ?? []).flatMap((l) => {
+    const own = m.topics.filter((t) => [...l.what.matchAll(/\(([^)]*)\)/g)].some((x) => x[1].split(',').some((y) => y.trim() === t.name)));
+    if (!own.length) return [`"${inShort(l.what)}" under "Later" does not name its topic in brackets.`];
+    return own.filter((t) => !t.cases && !m.days.some((d) => d.topics.includes(t.name) && /^Today: [^\s{]/m.test(d.told) && /^- Went wrong: [^\s{]/m.test(d.told))).map((t) => `Nothing says how "${t.name}" goes today and what went wrong, and "${inShort(l.what)}" comes later.`);
+  });
 }
 function lifeGap(m, t) {
   const days = m.days.filter((d) => d.topics.includes(t.name));
@@ -1270,7 +1309,7 @@ function vanished(m) {
 
 // Notes that were saved and now have nothing like them left.
 function droppedNotes(m) {
-  const notes = (text) => { const heads = outline(text); return [...frameAndStages(heads).stages.filter((s) => !s.meta.Approved || m.stages.some((x) => x.title === s.title)).flatMap((s) => lines(s.ask.split('**Difficult:**')[1] ?? '')), ...[...(section(heads, 'Later')?.full ?? '').matchAll(/Severe:\s*(\S.*)/g)].map((x) => x[1].replace(NOT_YET, '')), ...[...(section(heads, 'Real days')?.full ?? '').matchAll(/^- Went wrong: (.*)/gm)].map((x) => x[1])].map(bare).filter((x) => x && !/^(nothing found|looked for)/i.test(x) && !/\{\{/.test(x)); };
+  const notes = (text) => { const heads = outline(text); return [...frameAndStages(heads).stages.filter((s) => !s.meta.Approved || m.stages.some((x) => x.title === s.title)).flatMap((s) => lines(s.ask.split('**Difficult:**')[1] ?? '')), ...[...(section(heads, 'Later')?.full ?? '').matchAll(/Severe:\s*(\S.*)/g)].map((x) => x[1].replace(NOT_YET, '')), ...[...(section(heads, 'Real days')?.full ?? '').matchAll(/^- Went wrong: (.*)/gm)].map((x) => x[1]), ...[...stripComments(section(heads, 'Ends badly')?.body ?? '').matchAll(/^- [A-Z][A-Za-z ,]+: (.*)/gm)].map((x) => x[1].replace(/ [–—-] (?:(?:before|only after|outside|later|open):.*|open)$/, '')).filter((x) => !/^cannot happen/.test(x))].map(bare).filter((x) => x && !/^(nothing found|looked for)/i.test(x) && !/\{\{/.test(x)); };
   const now = notes(m.files.get('REQUIREMENTS.md') ?? '');
   return notes(git('show', 'HEAD:REQUIREMENTS.md') ?? '').filter((x) => !now.some((y) => alike(x, y) > 0.5));
 }
@@ -1293,7 +1332,7 @@ function readFor(m, args) {
   const rule = (r) => `### ${r.id} – ${r.title} (for ${text(r.meta['Applies to'] ?? '').replace(/\n/g, ' ')})${from(r)}\n${text(r.body)}`;
   if (what) {
     put('What weighs', text(fs.existsSync(path.join(root, 'docs/WHAT_WEIGHS.md')) ? fs.readFileSync(path.join(root, 'docs/WHAT_WEIGHS.md'), 'utf8').replace(/^# .*$/m, '') : ''));
-    put('Goal', `${from(m.frame).trim()}\n${text(m.frame.ask)}`); put('Users', text(section(m.heads, 'Users')?.full));
+    put('Goal', `${from(m.frame).trim()}\n${text(m.frame.ask)}`); put('Users', text(section(m.heads, 'Users')?.full)); put('Asked', text(section(m.heads, 'Constraints')?.body));
     for (const s of m.stages.filter((x) => x.topics.some((t) => topics.includes(t)))) put(`Stage: ${s.title}`, text(s.body));
     put('Later', text(section(m.heads, 'Later')?.full));
     put('Topics', m.topics.map((t) => `- ${t.name}: ${text(t.purpose)}${what.cases && t.cases && topics.includes(t.name) && !m.days.some((d) => d.topics.includes(t.name)) ? `\n${text(t.cases).replace(/^- /gm, '  - ')}` : ''}`).join('\n'));
@@ -1305,6 +1344,7 @@ function readFor(m, args) {
   // Somebody uninvolved plays the day through before seeing how the planner did, so only what was told comes along.
   if (what?.only) out.length = 0;
   if (what?.cases) put(what.alone ? 'How it goes today. The planner\'s own days come later, with "read days"' : 'Real days, as the planning played them through', m.days.filter((d) => d.topics.some((t) => topics.includes(t))).map((d) => `### ${d.name}\n${text(what.alone ? d.told : d.full)}`).join('\n'));
+  if (what?.only) put('Ends badly', text(section(m.heads, 'Ends badly')?.body));
   const page = `# ${what ? `For ${args[0]}` : 'Looked up'}\nPut together from the documents. Change it there: a requirement in docs/requirements/<ID>.md, goal, topics and constraints in REQUIREMENTS.md.\n\n${out.join('\n\n')}\n`;
   if (page.length <= LONG_PRINT) return console.log(page);
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'spec-read-')), `${what ? args[0] : 'looked-up'}.md`);
@@ -1349,6 +1389,8 @@ function record(command, args) {
     const early = notYet(m, t);
     if (early) stop(early);
     const silent = m.stages.includes(t) && !t.meta.Approved && (m.later ? m.later.filter((l) => !l.severe.length).map((l) => `- ${l.what}`) : ['- "### Needed for the goal" is missing']);
+    const unready = m.stages.includes(t) && !t.meta.Approved ? [...storyGaps(m).map((x) => `"Ends badly" lacks ${x}.`), ...untoldGaps(m)] : [];
+    if (unready.length) stop(`${t.title} cannot be approved yet.\n- ${unready.join('\n- ')}\n${STORY_HELP}\n${UNTOLD_HELP}`);
     if (silent?.length) stop(`${t.title} cannot be approved yet. Under "Later" in REQUIREMENTS.md these do not say what could do severe harm there ("- Severe: ..." or "nothing found"):\n${silent.join('\n')}`);
   }
   // A retelling can be softer than the document, and nobody would notice. So the message carries the wording itself.
@@ -1412,6 +1454,13 @@ function agreeAssumptions(files, t) {
 
 function nextNumber(prefix) {
   if (!/^(FR|AC|CON|LEG|UI|ARC|SEC|ADR|OQ|WP)-[A-Z][A-Z0-9]*$/.test(prefix ?? '')) stop('Give kind and group, for example: next AC-BOOK');
+  // The number for the first criterion is the last moment to search without a plan to confirm.
+  const m = build(loadFiles());
+  if (/^(FR|AC)-/.test(prefix) && m.stages.some((s) => !s.meta.Approved) && !m.requirements.some((r) => r.criteria.length && !agreed(r))) {
+    const unasked = frameGaps(m, true), stories = storyGaps(m);
+    if (unasked.length) stop(`Before the first criterion: "Constraints" does not say ${unasked.map((x) => `"${x}"`).join(', ')}. ${ASKED_HELP}`);
+    if (stories.length) stop(`Before the first criterion: "Ends badly" lacks ${stories.join('; ')}. ${STORY_HELP}`);
+  }
   const text = [...loadFiles().values()].join('\n') + (git('log', '--all', '--format=', '-p', `-G${prefix}-[0-9]`, '--', 'docs', ...Object.keys(RULE_DOCS)) ?? '');
   const used = [...text.matchAll(new RegExp(`\\b${prefix}-(\\d{2,})\\b`, 'g'))].map((x) => Number(x[1]));
   console.log(`${prefix}-${String(Math.max(0, ...used) + 1).padStart(2, '0')}`);
