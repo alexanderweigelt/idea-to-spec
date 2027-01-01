@@ -25,7 +25,8 @@ Given eine geprüfte Etappe
 When die Freigabe ansteht
 Then hat jemand ohne Vorwissen sie einmal mit dem Blick von Entwickler und Tester gelesen, notfalls in einem neuen Gespräch
 And hat er nur gemeldet, wo Schweres geschehen könnte oder zwei Leute im gewöhnlichen Gebrauch verschieden urteilen würden, das Schlimmste zuerst, dazu immer, auch wenn es harmlos ist, wo ein Satz mehr oder weniger sagt als die Worte in seiner Quelle und wo er etwas voraussetzt, das er nicht nennt, etwa „wie üblich“
-And hat er beurteilt, ob die Antworten auf die festen Fälle jedes Themas stimmen und ob jede Regel überall gilt, wo ihr Text es behauptet
+And hat er für jede Rolle einen ganzen Tag allein aus Kriterien und Regeln durchlebt, bevor er die Tage der Planung sah, und gemeldet, wo jemand nicht weiterkommt oder den Nutzen nicht hat, obwohl alles erfüllt ist
+And hat er nachgerechnet, wo zwei Kriterien dasselbe berühren, und beurteilt, ob jede Regel überall gilt, wo ihr Text es behauptet
 And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, ist nicht Schweres, das zwei Leute verschieden beurteilen, im vorhandenen Satz eindeutig gemacht, und das Übrige ohne neuen Text entfallen.
 ```
 ### AC-PLAN-31 – Freigabe auf einer Seite
@@ -34,9 +35,10 @@ Given die Bitte um Freigabe
 When die Projektleitung sie liest
 Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments, das Ziel neben ihren eigenen Worten, sodass eine Abschwächung auffällt
 And besteht die Nachricht nur aus dem, was das Prüfskript aus den Dokumenten zusammenstellt, dazu Anrede und Schlussfrage, ganz in ihrer Sprache; sonst trägt es ihre Zustimmung nicht ein
-And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da
-And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, Grenzen der Zusagen, offene Risiken, wichtige Annahmen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
+And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da, wenn ein Irrtum schadet oder kostet; harmlose Zusätze sind in den Dokumenten gekennzeichnet und hier nur gezählt
+And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, Grenzen der Zusagen, offene Risiken im vollen Wortlaut, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
+And bekommt sie nach einer Änderung nur gezeigt, was seitdem anders ist; ein „Ja, aber“ gilt mit ihren Worten, ohne eine zweite Seite
 And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.
 ```
 ### AC-PLAN-43 – Eine Freigabe je Etappe, am Ende

@@ -11,7 +11,7 @@
 
 ## Question
 
-{{One question. One trial answers everything the plan needs from this device, service or server, so settle that on paper first: versions, rights, address, storage, cost.}}
+{{One question, in words the project lead understands: it stands on their page. One trial answers everything the plan needs from this device, service or server, so settle that on paper first: versions, rights, address, storage, cost.}}
 
 ## Who
 

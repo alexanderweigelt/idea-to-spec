@@ -26,6 +26,7 @@ Then hat er gefragt, wie es bestehen könnte, obwohl der Nutzen ausbleibt oder S
 Given ein wichtiges Kriterium
 When man seine Beispiele ansieht
 Then ist der schwierige Alltagsfall dabei, mit echtem Material und dessen Herkunft
+And zeigt, wo zwei Kriterien denselben Betrag, dieselbe Zeit oder denselben Zustand berühren, ein Beispiel beide zusammen, damit keines unbemerkt das andere ändert
 And zählt ein Test, der gerade das Schwierige durch eine Attrappe ersetzt, nicht als Nachweis.
 ```
 ### AC-PLAN-28 – Messwerte sind messbar

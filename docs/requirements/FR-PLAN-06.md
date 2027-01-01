@@ -1,19 +1,20 @@
 # FR-PLAN-06 – Schwieriges zuerst wirklich ausprobieren
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
-Was scheitern kann und worauf anderes aufbaut, muss unter echten Bedingungen bestanden sein, bevor darauf geplant oder gebaut wird.
+Was scheitern kann, muss unter echten Bedingungen bestanden sein, bevor gebaut wird, was bei einem Scheitern wertlos wäre.
 ## Beispiel
 - **Schlecht:** Alles ist gebaut, dann zeigt sich: Die Nachricht kommt auf den Handys nicht an. Oder derselbe Mensch muss dreimal testen, weil jedes Mal etwas vergessen wurde.
 - **Gut:** Zuerst bekommen drei echte Handys eine Testnachricht. Der eine Test beantwortet alles, was der Plan von den Handys braucht.
 ## Rationale
-Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Hängt der ganze Nutzen daran, wartet die weitere Planung auf den Versuch. Bliebe der Projektleitung auch beim Scheitern genug Nutzen übrig, geht sie weiter, und nur das darauf Aufbauende wartet. Ein Versuch darf Wegwerfcode sein und braucht keine Freigabe der Etappe.
+Frühere Anläufe ließen das größte Risiko bis zuletzt ungeprüft. Hängt der ganze Nutzen daran, wartet die weitere Planung auf den Versuch. Bliebe der Projektleitung auch beim Scheitern genug Nutzen übrig, geht sie weiter, und nur das wartet, was ein Scheitern wertlos machen würde. Ein Versuch, der Geld oder fremde Hilfe braucht, hielt schon eine ganze Etappe an, obwohl sich fast alles am eigenen Rechner bauen und prüfen ließ. Ein Versuch darf Wegwerfcode sein und braucht keine Freigabe der Etappe.
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-21 – Nichts baut auf Ungeprüftem auf
 ```gherkin
 Given eine Schwierigkeit mit einem Versuch oder einer frühen Prüfung
 When man Reihenfolge und Abhängigkeiten der Arbeit ansieht
-Then kommt die Prüfung vor allem, was auf ihr aufbaut, und alles andere läuft weiter.
+Then beginnt die Prüfung sofort, und nur was bei ihrem Scheitern wertlos wäre, wartet auf sie
+And fragt das Prüfskript nach, wenn kein einziges Paket begonnen werden kann, weil alle auf Versuche warten.
 ```
 ### AC-PLAN-22 – Der Versuch gleicht dem Alltag
 ```gherkin

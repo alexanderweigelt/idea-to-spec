@@ -23,4 +23,6 @@ When {{one thing happens}}
 Then {{what somebody can see}}
 ```
 
-Assumption: {{what you added that limits or widens the words in "Source", or what two people would otherwise read differently with harm; one line; else delete}}
+Assumption: {{what nobody said and would do harm or cost something if it is wrong; they read it at the approval; else delete}}
+
+Added: {{what nobody said, limits or widens the words in "Source", and does little harm; else delete}}

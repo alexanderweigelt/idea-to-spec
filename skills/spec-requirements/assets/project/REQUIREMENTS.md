@@ -14,6 +14,10 @@
 
 ## Constraints
 
+## Real days
+
+### {{One course of events, from docs/templates/DAY.md}}
+
 ## Stage
 
 ### {{What somebody can do for the first time, in a few words}}
@@ -37,14 +41,16 @@
 
 ## Topics
 
-### {{Topic, from docs/templates/TOPIC.md}}
+### {{Topic}}
+
+{{One or two sentences: what it is for.}}
 
 ## Later
 
 ### Needed for the goal
 
 - {{Function that comes later}} ({{topic}})
-  - Severe: {{in words what could do severe harm there and is not solved yet, one line each; or "nothing found"}}
+  - Severe: {{in words what could do severe harm there, one line each. Not yet: why it cannot happen with what this stage builds; or "nothing found"}}
 
 ### Ideas
 

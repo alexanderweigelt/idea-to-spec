@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { block, built, project } from './project.mjs';
 
@@ -168,7 +169,7 @@ test('no case drops out unnoticed: each topic answers each in words before anybo
   p.edit(REQ, '- Comes back: Wer den', '- Leaves early: AC-LOAN-04\n- Comes back: Wer den'); assert.match(p.run().out, /for "Leaves early"/);
   p.edit(REQ, /- Leaves early: \[.*\n/, '- Leaves early: dann geschieht nichts Besonderes mehr\n'); assert.match(p.run().out, /for "Leaves early"/);
   p.edit(REQ, 'nichts Besonderes mehr', 'das, was beim Zurücknehmen geschieht, AC-LOAN-04'); r = clean(p);
-  const ask = block(r.out, 'DOES EACH CASE STILL HOLD'); assert.match(ask, /Ausleihe: Joins later: .*Leaves early/); assert.doesNotMatch(ask, /Mitglieder:/, 'only the topic that changed');
+  const ask = block(r.out, 'DOES EACH DAY AND CASE STILL HOLD'); assert.match(ask, /Ausleihe: Joins later: .*Leaves early/); assert.doesNotMatch(ask, /Mitglieder:/, 'only the topic that changed');
   clean(p, 'approve', 'FR-LOAN-01', '--by', 'project-lead'); assert.doesNotMatch(clean(p).out, /STILL HOLD/);
   p.edit(REQ, /(### Ausleihe[\s\S]*?#### Cases\n)[\s\S]*?(?=\n<!-- catalog)/, '$1\n- None: ein fester Text ohne Eingaben\n'); clean(p);
 });
@@ -176,8 +177,88 @@ test('no case drops out unnoticed: each topic answers each in words before anybo
 test('a project approved before the cases existed goes on, its next change answers them', () => {
   const p = project();
   p.edit('REQUIREMENTS.md', /(### Ausleihe[\s\S]*?)#### Cases\n[\s\S]*?(?=<!-- catalog)/, '$1');
-  assert.match(block(clean(p).out, 'TO JUDGE'), /"Ausleihe" has no answer .*"Joins later"/);
-  p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien'); assert.match(block(p.run().out, 'TO FIX'), /"Ausleihe" has no answer .*"Joins later"/);
+  assert.match(block(clean(p).out, 'TO JUDGE'), /"Ausleihe" appears in no real day/);
+  p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien'); assert.match(block(p.run().out, 'TO FIX'), /"Ausleihe" appears in no real day/);
+});
+
+const DAY = `## Real days
+
+### Vom Wunsch bis zum Gegenstand in der Hand
+
+- Topics: Ausleihe, Mitglieder
+- Source: user ("dann ist das Ding doch weg")
+
+Today: Man fährt auf gut Glück hin.
+
+- Went wrong: Das Ding war schon weg – AC-LOAN-01
+- Went wrong: Jemand brachte es zu spät zurück – later: Mahnen
+
+#### Steps
+
+1. Do 20:10 Ada, Mitglied: reserviert die Leiter und sieht sie als zurückgelegt – AC-LOAN-01
+2. Fr 17:00 Bo, Ladendienst: legt sie nach der Liste bereit – AC-LOAN-05
+3. Fr 17:30 Ada: nimmt sie mit – outside: Bo gibt sie aus
+
+#### Each one's day
+
+- Mitglied: 20:10 reserviert, weiß Bescheid, fährt am Freitag einmal.
+- Ladendienst: 17:00 öffnet, liest die Liste, gibt bis 19:00 aus.
+
+#### Disturbed
+
+- None: die Fälle stehen hier nicht, das Beispiel bleibt kurz
+
+`;
+const withDay = (day = DAY) => { const p = project(); p.edit('REQUIREMENTS.md', /(### (?:Mitglieder|Ausleihe)\n[\s\S]*?)#### Cases\n[\s\S]*?(?=<!-- catalog)/, '$1'); p.edit('REQUIREMENTS.md', /(### Ausleihe\n[\s\S]*?)#### Cases\n[\s\S]*?(?=<!-- catalog)/, '$1'); p.edit('REQUIREMENTS.md', '## Stage\n', `${day}## Stage\n`); p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien'); return p; };
+
+test('a real day takes the place of the cases, and what it leaves open is named', () => {
+  const p = withDay(); clean(p);
+  assert.match(block(clean(p).out, 'DOES EACH DAY'), /Ausleihe: Play through again: Vom Wunsch/);
+  clean(p, 'approve', 'FR-LOAN-01', '--by', 'project-lead'); assert.match(p.run().out, /(?![\s\S]*STILL HOLD)/);
+  const gap = (from, to, expected) => { const q = withDay(DAY.replace(from, to)); assert.match(block(q.run().out, 'TO FIX'), expected); return q; };
+  const r = gap(/Today: .*\n/, '', /lacks how it goes today/).run('approve', 'FR-LOAN-01', '--by', 'project-lead'); assert.notEqual(r.code, 0); assert.match(r.out, /cannot be approved yet/);
+  gap(/- Went wrong: .*\n- Went wrong: .*\n/, '', /lacks what went wrong so far/);
+  gap(' – later: Mahnen', '', /lacks what decides "Went wrong: Jemand brachte/);
+  gap(' – AC-LOAN-05', '', /lacks what decides "2\. Fr 17:00 Bo/);
+  gap(/- Ladendienst: .*\n/, '', /"Each one's day" for Ladendienst/);
+  gap(/- None: .*\n/, '- Two at once: AC-LOAN-02\n', /"Disturbed" for "Joins later".*"Two at once"/);
+});
+
+test('somebody uninvolved sees how it goes today, and the planner\'s day only when they ask for it', () => {
+  const p = withDay(), review = p.run('read', 'review').out, text = (o) => (/file whole.*: (\S+) \(/.test(o) ? fs.readFileSync(o.match(/: (\/\S+) \(/)[1], 'utf8') : o);
+  assert.match(text(review), /Today: Man fährt/); assert.match(text(review), /zu spät zurück/); assert.doesNotMatch(text(review), /20:10/);
+  const days = text(p.run('read', 'days').out); assert.match(days, /20:10[\s\S]*Ladendienst: 17:00/); assert.doesNotMatch(days, /## Requirements|## Goal/);
+  assert.match(text(p.run('read', 'security').out), /20:10/);
+});
+
+test('after a change the page shows only what differs, and "yes, but" needs no second page', () => {
+  const p = withDay(), T = 'Gegenstände reservieren', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-')), file = (n, t) => { const f = path.join(dir, n); fs.writeFileSync(f, t.replace(/\nNot part of the page:.*\n/, '').replace(/\{\{([^}]*)\}\}/g, 'Text')); return f; };
+  p.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
+  const first = file('1.md', p.run('ask', T).out);
+  p.edit('REQUIREMENTS.md', 'Verlängern, Mahnen, Bezahlen', 'Verlängern, Mahnen, Bezahlen, Verkaufen');
+  const again = p.run('ask', T, '--since', first).out; assert.match(again, /Verkaufen/); assert.doesNotMatch(again, /Mitglieder wissen vor dem Weg/);
+  assert.ok(again.length * 2 < fs.readFileSync(first, 'utf8').length, again);
+  assert.notEqual(p.run('approve', T, '--by', 'project-lead', '--message', first).code, 0, 'they never saw the new words');
+  const second = file('2.md', again); clean(p, 'approve', T, '--by', 'project-lead', '--message', first, '--message', second);
+  const q = withDay(); q.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
+  const page = file('3.md', q.run('ask', T).out); q.edit('REQUIREMENTS.md', 'Verlängern, Mahnen, Bezahlen', 'Verlängern, Mahnen, Bezahlen, Verkaufen');
+  const r = clean(q, 'approve', T, '--by', 'project-lead', '--message', page, '--said', 'Ja, aber verkauft wird nichts'); assert.match(r.out, /Verkaufen/, 'prints what differs from the page');
+});
+
+test('small additions are marked and only counted, a later danger says why it cannot happen yet', () => {
+  const p = project(), T = 'Gegenstände reservieren';
+  p.edit(LIST, '\n## Why', '\nAdded: Die Liste ist nach Regal sortiert.\n\n## Why');
+  p.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
+  const page = p.run('ask', T).out; assert.match(page, /marked in the documents.*\n- 1/); assert.doesNotMatch(page, /nach Regal sortiert/);
+  p.edit('REQUIREMENTS.md', '- Nothing: diese Etappe hält das Ziel schon ganz.', '- Mahnen (Ausleihe)\n  - Severe: Die Mahnung trifft den Falschen.');
+  p.edit('REQUIREMENTS.md', '- Review: done', '- Review: open');
+  assert.match(block(p.run().out, 'TO FIX'), /trifft den Falschen.*does not say why it cannot happen yet/);
+  p.edit('REQUIREMENTS.md', 'trifft den Falschen.', 'trifft den Falschen. Not yet: Es gibt noch keine Mahnung.'); assert.doesNotMatch(p.run().out, /cannot happen yet/);
+});
+
+test('nothing to build is free because of a trial: the script asks whether that must be', () => {
+  const p = project(); assert.match(block(p.run().out, 'NEXT'), /Nothing can be built yet, every package waits for Kommen die Anmelde-Mails/);
+  p.edit(p.pkg('WP-MEMBER-01'), /^- Needs: .*\n/m, ''); assert.doesNotMatch(p.run().out, /Nothing can be built yet/);
 });
 
 test('a stage title claims no agreement to what the subjects decided, and they change it themselves', () => {
@@ -338,8 +419,10 @@ test('a note about something difficult does not leave unnoticed', () => {
   const p = project(), REQ = 'REQUIREMENTS.md', later = '- Nothing: diese Etappe hält das Ziel schon ganz.';
   p.edit(REQ, later, '- Mahnen (Ausleihe)\n  - Severe: Die Mahnung trifft den Falschen.\n  - Severe: Wer nie zurückbringt, wird nicht bemerkt.'); p.run(); p.commit('plan');
   p.edit(REQ, '  - Severe: Wer nie zurückbringt, wird nicht bemerkt.\n', ''); p.edit(REQ, 'trifft den Falschen', 'trifft manchmal den Falschen');
-  const out = p.run('save', 'shorter').out; assert.match(out, /takes out[\s\S]*nie zurückbringt/); assert.doesNotMatch(out, /Mahnung trifft/);
-  assert.doesNotMatch(p.run('save', 'again').out, /takes out/);
+  const r = p.run('save', 'shorter'); assert.notEqual(r.code, 0); assert.match(r.out, /nie zurückbringt/); assert.doesNotMatch(r.out, /Mahnung trifft/);
+  assert.notEqual(p.run('save', 'shorter', '--now', 'AC-NONE-01').code, 0, 'an ID nobody knows holds nothing');
+  const ok = p.run('save', 'shorter', '--now', 'AC-LOAN-04'); assert.equal(ok.code, 0, ok.out); assert.match(ok.out, /nie zurückbringt[\s\S]*Now: AC-LOAN-04 – Given Anna/, 'the note beside what holds it now');
+  assert.doesNotMatch(p.run('save', 'again').out, /nie zurückbringt/);
 });
 
 test('a package holds what its wording measures against', () => {

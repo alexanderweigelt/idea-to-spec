@@ -6,7 +6,7 @@ Ein Skill darf nur fragen, was das Ergebnis spürbar ändert, was keine Unterlag
 - **Schlecht:** „Soll das Datum mit Punkt oder Strich geschrieben werden?“ oder „Soll ich den Plan speichern?“
 - **Gut:** „Darf jeder Trainer sofort buchen, oder muss jemand zustimmen?“ Das ändert die ganze App.
 ## Rationale
-Früher drifteten die Fragen in belanglose Einzelheiten ab, ein Lauf stellte 100. Eine Höchstzahl hilft nicht: Sie wäre für ein riesiges Projekt zu klein und für eine kleine Seite zu groß. Spürbar ist, was Umfang, Kosten, Machbarkeit, Prüfbarkeit oder das Erleben der Nutzer ändert.
+Früher drifteten die Fragen in belanglose Einzelheiten ab, ein Lauf stellte 100. Eine Höchstzahl hilft nicht: Sie wäre für ein riesiges Projekt zu klein und für eine kleine Seite zu groß. Später betrafen viele von 45 Fragen Geld und Rechte, keine den Ablauf, und gerade dort fehlte etwas. Spürbar ist, was Umfang, Kosten, Machbarkeit, Prüfbarkeit oder das Erleben der Nutzer ändert.
 source: user
 ## Acceptance criteria
 ### AC-TALK-05 – Beide Antworten machen einen Unterschied
@@ -26,7 +26,8 @@ Then fragt er nicht danach.
 ```gherkin
 Given ein offener Punkt, der keine Frage wert ist
 When der Skill ihn behandelt
-Then hält er ihn nur dann als markierte Annahme fest, wenn zwei Leute ihn sonst mit schädlicher Folge verschieden auslegen würden, und überlässt alles andere dem, der baut
+Then zeigt er, was nur eine vernünftige Antwort hat, als Vorschlag im erzählten Tag statt als Frage
+And hält er ihn nur dann als Annahme fest, wenn ein Irrtum schadet oder kostet, kennzeichnet kleinere Zusätze als hinzugefügt und überlässt alles andere dem, der baut
 And legt er Annahmen nur einmal gesammelt vor, bei der Freigabe; das Ja zu dieser Seite gilt auch für sie.
 ```
 ### AC-TALK-08 – Wichtiges kommt ungefragt und sofort

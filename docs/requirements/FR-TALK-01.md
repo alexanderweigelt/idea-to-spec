@@ -4,7 +4,7 @@ Owner: REQUIREMENTS.md · Group: TALK · Status: draft
 Der Anforderungs-Skill muss mit einem unterschriebenen Vertrag oder mit einem einzigen Satz zur Idee beginnen können und daraus Anforderungen bilden, ohne etwas zu erfinden oder etwas Geschuldetes zu verlieren.
 ## Beispiel
 - **Schlecht:** „Bitte beschreibe zuerst Zielgruppe, Budget und Datenmodell.“
-- **Gut:** Auf „Wir brauchen einen Hallenplan“ antwortet der Skill: „Zuerst könnten Trainer freie Stunden sehen und buchen, später käme eine Statistik dazu.“
+- **Gut:** Auf „Wir brauchen einen Hallenplan“ antwortet der Skill: „Zuerst könnten Trainer freie Stunden sehen und buchen, später käme eine Statistik dazu. Wie war es beim letzten Mal, als zwei dieselbe Halle wollten?“
 ## Rationale
 Es gibt zwei echte Anfänge. Ein Vertrag oder Lastenheft bindet auch gegenüber dem Kunden. Eine Idee ist oft nur ein Satz, hier führt der Skill mit Rückfragen zum Ergebnis. Zuerst klärt er den Rahmen des ganzen Vorhabens: Ziel, Nutzer, Vorgaben, Kernfunktionen, Ausschlüsse. Einzelheiten folgen nur für den Teil, der als Nächstes gebaut wird.
 source: user
@@ -13,7 +13,7 @@ source: user
 ```gherkin
 Given nur ein Satz zur Idee
 When der Skill zum ersten Mal antwortet
-Then beschreibt er kurz, was die Person zuerst benutzen könnte und was später käme, und verlangt keine weiteren Pflichtangaben.
+Then beschreibt er kurz, was die Person zuerst benutzen könnte und was später käme, und bittet darum, das letzte Mal zu erzählen; weitere Pflichtangaben verlangt er nicht.
 ```
 ### AC-TALK-02 – Jede geschuldete Leistung ist auffindbar
 ```gherkin
@@ -26,7 +26,7 @@ And hat die Projektleitung diese Zuordnung gesehen.
 ```gherkin
 Given ein Vertrag mit Lücken, Widersprüchen oder einer unhaltbaren Zusage
 When der Skill fragt
-Then fragt er nur dazu und nicht nach dem, was der Vertrag regelt.
+Then fragt er nur dazu und nach dem heutigen Alltag, den kein Vertrag beschreibt, aber nicht nach dem, was der Vertrag regelt.
 ```
 ### AC-TALK-04 – Vertrauliches bleibt draußen
 ```gherkin

@@ -13,20 +13,20 @@ Only you may change the documents of several subjects.
 
 **Start.** Read docs/PLANNING_RULES.md and follow it. Every subject must be `done`, `not needed – why` or only `waiting` for an answer from outside. For a change, look only at what is affected. Fix what the script reports.
 
-1. **Where subjects meet.** Each subject saw only the titles of the others' rules. Follow each flow across the seams: does the design show what the technology can do? Does a rule contradict a criterion, a shared rule, another running stage or what is built?
-2. **Core promises.** Does each name its limit? Is every difficulty's consequence in the plan?
-3. **One reading by somebody uninvolved,** once, not again after your corrections. Start one agent without this conversation, or ask for a new conversation. Neither possible? Say so in the approval's greeting. The task:
+1. **Where subjects meet.** Each subject saw only the titles of the others' rules. Does the design show what the technology can do? Does a rule contradict a criterion, a shared rule, another running stage or what is built?
+2. **Core promises.** Hold each sentence of the goal against every step of the real days: true there, or its limit named?
+3. **One reading by somebody uninvolved,** once, not again after corrections. Start one agent without this conversation, or ask for a new one. Neither possible? Say so with the approval. The task:
 
-   > Run `node scripts/spec-check.mjs read review` and read what it gives you, no other file. Read as the developer who has to build it, then as the tester who has to judge it. For each line under "Cases": play it through all functions of the topic with names and numbers. Is it true, and does the criterion it names really secure it? Report
+   > Run `node scripts/spec-check.mjs read review` and read what it gives you, no other file. Live a full day as each role, with clock times and only what the criteria give you, until everybody has what they wanted. Where is somebody stuck or without the benefit although every criterion is met? Calculate an example wherever two criteria touch the same amount, time or state. Only then compare with the planner's days: `read days`. Report
    > 1. what could do severe harm, or where two people would judge differently in ordinary use. Worst first, each with ID and what would happen;
-   > 2. in one line each, however harmless: statements that say more or less than the words quoted in their Source, unless marked "Assumption"; that measure against something they do not name ("the same", "as usual"); rules whose text claims more than what they are "for".
+   > 2. in one line each, however harmless: statements that say more or less than the words quoted in their Source, unless marked "Assumption" or "Added"; that measure against something they do not name ("the same", "as usual"); rules whose text claims more than what they are "for".
    >
    > No wishes, no style, no changes.
 
-4. **Resolve.** Judge each report yourself. A severe one becomes a criterion or an example in one, never a longer rule. Not severe, but two people would judge differently: make the existing sentence clear, in place. List 2: mark it "Assumption", name the ID, correct "Applies to". Drop the rest.
+4. **Resolve.** Judge each report yourself. A severe one becomes a criterion or an example in one, never a longer rule. Not severe, but unclear: reword the sentence in place. List 2: mark it, name the ID, correct "Applies to". Drop the rest.
 5. **Legal questions** still open: the project lead decides on each risk. If they accept it, it becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk`.
-6. **Ask for approval** of the stage title with the page `ask` prints. If they gave you the whole project to decide, tell them and use `delegated`.
-7. **Record it:** `node scripts/spec-check.mjs approve "<stage title>" --by project-lead --message <file with what you sent>`, or for a change only its IDs. Somebody else looks after a subject? They approve their rules.
+6. **Ask for approval** of the stage title with the page `ask` prints. Did they give you the whole project to decide? Tell them, use `delegated`.
+7. **Record it:** `node scripts/spec-check.mjs approve "<stage title>" --by project-lead --message <file with what you sent>`, for a change only its IDs. "Yes, but ...": change it and add `--said "<their words>"`. More changed than they said? Send only that: `ask ... --since <page>`. Somebody else looks after a subject? They approve their rules.
 
 **Done when** the approval is recorded and the script has nothing to fix.
 

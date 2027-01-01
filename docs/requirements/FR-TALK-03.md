@@ -21,7 +21,7 @@ And kommt eine Anleitung erst, wenn die Fragen davor beantwortet sind.
 ```gherkin
 Given eine Nachricht mit Fragen
 When der Mensch antworten will
-Then sind es höchstens drei, die wichtigste zuerst, jede mit zwei bis vier nummerierten Möglichkeiten und einer begründeten Empfehlung
+Then sind es höchstens drei, zuerst wo der echte Tag abreißt oder der Nutzen ausbleibt, dann nach möglichem Schaden, jede mit nummerierten Möglichkeiten und einer begründeten Empfehlung; nur die Bitte zu erzählen kommt ohne Auswahl
 And genügt als Antwort eine Nummer, und eine Zeile nennt, welche Themen noch offen sind.
 ```
 ### AC-TALK-11 – Ohne Vorwissen verständlich

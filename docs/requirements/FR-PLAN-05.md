@@ -1,21 +1,25 @@
 # FR-PLAN-05 – Schwieriges finden und den Plan danach richten
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
-Bevor das Ziel feststeht, muss der Skill den echten Gebrauch aller Kernfunktionen, auch der späteren, auf versteckte Schwierigkeiten durchgehen und bei einem Fund den Plan ändern, notfalls auch das Ziel.
+Bevor das Ziel feststeht, muss der Skill erfahren, wie es heute zugeht und was dabei schiefging, den Alltag mit dem Produkt zusammenhängend durchspielen, auch mit den späteren Funktionen, und bei einem Fund den Plan ändern, notfalls auch das Ziel.
 ## Beispiel
 - **Schlecht:** „Termine landen im Kalender“ klingt leicht. Viele Handys holen neue Termine aber erst nach Stunden, die Absage kommt zu spät.
-- **Gut:** Der Skill merkt das vorher und plant zusätzlich eine Nachricht. Beim Thema „Hallenplan“ steht außerdem in Worten: „Geht früher: Verlässt ein Trainer den Verein, werden seine künftigen Buchungen frei.“
+- **Gut:** Der Skill bittet zuerst: „Erzählen Sie mir, wie das letzte Training ausfiel, vom ersten Moment bis zum letzten.“ Er hört, dass zwei Familien vor der Halle standen, und schreibt den Nachmittag mit dem Produkt auf: „15:10 sagt der Trainer ab. 15:30 steigen die Eltern ins Auto: Sie wissen es durch eine Nachricht.“
 ## Rationale
-Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte. Zweimal wurde übersehen, dass jemand früher geht: Die Frage nannte drei Fälle zugleich, beantwortet wurde einer, und ein vergessener Fall sah genauso aus wie ein bedachter. In einer anderen Probe wurde ein Wunsch in derselben Nachricht verkleinert, in der nach dem Rettenden gefragt wurde; die Antwort hätte ihn gerettet, geändert wurde nichts. Je Anforderung beantwortet wären es bei 200 Anforderungen 1.400 Antworten, meist bloße Verweise. Der Fall betrifft ohnehin das ganze Thema: Wer geht, hinterlässt Buchungen, Schlüssel und offene Rechnungen zugleich.
+Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte. Mehrfach fehlte danach trotzdem etwas Schweres, in jedem Vorhaben an einer anderen Stelle, und jede Verlängerung der Frageliste half nur beim letzten Mal. Der Grund: Die Dokumente sind nach Funktionen geordnet, die Menschen leben in Tagen. Was zwischen zwei Funktionen geschieht, hatte keinen Platz, niemand hatte nach dem heutigen Ablauf gefragt, und ob wirklich durchgespielt wurde, sah man nirgends. Deshalb steht der echte Tag jetzt als lesbarer Text im Dokument, und wer ihn lebt, berichtigt ihn. Das Prüfskript sieht nur, ob er vollständig ist, nicht ob er stimmt.
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-16 – Der echte Gebrauch wird durchgespielt
 ```gherkin
 Given eine neue, geänderte oder beim Bauen gescheiterte Kernfunktion
 When der Skill sie plant oder für später vormerkt
-Then geht er sie Schritt für Schritt durch mit echten Daten, fremden Geräten und Diensten, mehreren Nutzern im selben Moment, besonderen Tagen und Zuständen wie Ferien oder Zeitumstellung und Menschen, die etwas vergessen, später dazukommen oder früher gehen
-And hat je Thema der Etappe einmal jeder feste Fall eine eigene Antwort; für Späteres hält er aus denselben Fällen nur fest, was Schweres anrichten könnte. Die Fälle: später dazu, früher weg, zurück, zwei zugleich, unterbrochen oder wiederholt, nachträglich berichtigt, besonderer Tag oder besondere Menge; sie sagt in Worten, was dann geschieht, und nennt das Kriterium, das es regelt, oder warum der Fall nicht vorkommt
-And nimmt das Prüfskript ohne diese Antworten keine Freigabe an und legt sie bei jeder Änderung einer Anforderung des Themas wieder vor
+Then bittet er zuerst ohne Auswahlmöglichkeiten darum, das letzte Mal zu erzählen: wer was tat und was schiefging
+And schreibt er je Ablauf einen echten Tag mit dem Produkt auf, mit Uhrzeiten vom ersten Anlass, bis alle haben, was sie wollten, und für jede Rolle ihren eigenen Tag über alle Funktionen: was sie tut, weiß und als Nächstes braucht
+And zeigt er den Tag als kurze Geschichte und fragt, ob es so zugeht und was fehlt
+And nennt jeder Schritt das Kriterium, das ihn regelt, oder wer sich außerhalb des Produkts darum kümmert
+And hat alles, was heute schiefgeht, eine Antwort: Kriterium, spätere Funktion, offene Frage oder wer es außerhalb regelt
+And ist derselbe Tag einmal mit jedem festen Fall gestört: später dazu, früher weg, zurück, zwei zugleich, unterbrochen oder wiederholt, nachträglich berichtigt, besonderer Tag oder besondere Menge; die Antwort sagt in Worten, was dann geschieht
+And nimmt das Prüfskript keine Freigabe an, solange ein Thema der Etappe in keinem vollständigen Tag vorkommt, und legt den Tag bei jeder Änderung einer Anforderung seiner Themen wieder vor
 And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig ausschließen.
 ```
 ### AC-PLAN-17 – Ein Fund ändert etwas
@@ -23,14 +27,15 @@ And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig
 Given ein Fund
 When der Rahmen der Etappe steht
 Then ist er mit seiner Folge festgehalten: fertiges Produkt, anderer Weg, kleinerer Umfang, früher Versuch oder geänderte Zusage
-And verschwindet keine Notiz über Schwieriges unbemerkt: Beim Sichern nennt das Prüfskript jede, die ohne Entsprechung wegfällt
+And verschwindet keine Notiz über Schwieriges: Das Prüfskript sichert erst, wenn zu jeder wegfallenden gesagt ist, welche Kennung sie jetzt trägt oder warum sie nicht mehr gilt
+And steht bei jeder Gefahr, die unter „Später“ vermerkt ist, warum sie mit dem, was jetzt gebaut wird, noch nicht eintreten kann; sonst ist sie ein Fund dieser Etappe
 And steht eine kleinere Schwierigkeit, die keinen Umbau verlangt, wenigstens als Kriterium in der Anforderung.
 ```
 ### AC-PLAN-18 – Kein unhaltbares Versprechen
 ```gherkin
 Given Ziel und Zusagen nach der Suche
 When man jede gegen die Funde hält
-Then ist sie haltbar formuliert, und eine verbleibende Grenze steht direkt bei ihr, nicht nur im Gespräch
+Then gilt jeder Satz des Ziels an jedem Schritt der echten Tage und für jede Rolle, und eine verbleibende Grenze steht direkt bei ihr, nicht nur im Gespräch
 And verspricht sie nichts, was an einer offenen Frage, einem Versuch oder einer ungelösten schweren Schwierigkeit hängt, oder sie nennt diese Bedingung
 And hat die Projektleitung einer geänderten Zusage zugestimmt.
 ```
@@ -54,5 +59,5 @@ Then hat er dessen Code auf allen Branches und die Mängel gelesen und nennt die
 ```gherkin
 Given eine Kernfunktion ohne Fund
 When man Gespräch und Dokumente liest
-Then gibt es dazu weder Frage noch Bericht; nur die Antworten auf die festen Fälle stehen beim Thema, bei Text ohne Eingaben genügt eine Zeile für alle.
+Then gibt es dazu weder Frage noch Bericht; nur der echte Tag steht da, bei einer kleinen Seite sind das wenige Zeilen und für alle Störungen eine.
 ```

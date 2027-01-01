@@ -19,7 +19,7 @@ You write for an agent or person new to the project who has a package.
 5. **AGENTS.md in subfolders** only if something applies there that would be harmful elsewhere.
 6. **Tools that do not read AGENTS.md** get a file that only points to it (Claude Code: CLAUDE.md with the line `@AGENTS.md`).
 
-**Maintain.** A rule stays only if an agent would do harm without it and neither a script nor a test would notice. One single mistake makes no new rule. A rule not followed is usually one too many, or unclear.
+**Maintain.** A rule stays only if an agent would do harm without it and neither a script nor a test would notice. One mistake makes no rule. A rule not followed is usually unclear or one too many.
 
 **Done when** somebody new finds from AGENTS.md alone what to read, how to start, when to stop and who accepts.
 
