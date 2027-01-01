@@ -20,7 +20,8 @@ Then genügt ein Gespräch vom Wunsch bis zum Paket, und alles nicht Betroffene 
 Given eine Änderung, die andere Fächer, Themen oder die gemeinsame Grundlage berührt
 When sie eingearbeitet wird
 Then nennt der Skill zuerst in Worten alles Betroffene, und die gemeinsame Prüfung löst nur dies
-And steht sie nach der Zustimmung im Hauptstand, nie nur auf dem Branch eines Pakets; dort kommt nur hinzu, was nichts Vereinbartes ändert: eine Annahme, eine Falle, ein notierter Mangel, ein Wunsch für später, ein Klärungspaket
+And steht sie nach der Zustimmung im Hauptstand, nie nur auf dem Branch eines Pakets; dort kommt nur hinzu, was nichts Vereinbartes ändert: eine Annahme, eine Falle, ein notierter Mangel, ein Wunsch für später
+And hält der Skill jeden geänderten Satz an einem gerechneten Beispiel gegen alle, die denselben Betrag, Zustand, dasselbe Recht oder dieselbe Person berühren
 And gilt der Auftrag des Menschen als Freigabe genau dieser Änderung, während weitere Folgen eigene Zustimmung brauchen.
 ```
 ### AC-LIFE-03 – Ein Wunsch über mehrere Themen wird aufgeteilt

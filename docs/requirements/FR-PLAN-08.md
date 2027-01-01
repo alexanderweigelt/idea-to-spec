@@ -10,6 +10,8 @@ Jedes Fach sieht nur sein Stück. Nur dieser Schritt darf Inhalte mehrerer Fäch
 Eine eingebaute Abschwächung des Ziels fiel zwei Lesern nicht auf: Sie sahen nur den neuen Satz und hatten nichts zum Vergleichen.
 In einer weiteren Probe wurde die Etappe schon nach den Anforderungen freigegeben. Jeder Fund der Fächer danach war eine Änderung an Freigegebenem und brauchte eine eigene Seite, zusammen las die Projektleitung doppelt so viel wie nötig.
 
+In einer Probe brachten die Korrekturen nach dem Lesen mindestens vier der sechs größten Fehler erst hinein, denn danach las niemand mehr. Eine zweite Lesung kostet mehr als ein Viertel der ganzen Planung. Deshalb rechnet nach, wer ändert, und nur an dem, was er geändert hat.
+
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-29 – Widersprüche sind gelöst
@@ -28,7 +30,8 @@ And hat er nur gemeldet, wo Schweres geschehen könnte oder zwei Leute im gewöh
 And hat er für jede Rolle einen ganzen Tag allein aus Kriterien und Regeln durchlebt, bevor er die Tage der Planung sah, und gemeldet, wo jemand nicht weiterkommt oder den Nutzen nicht hat, obwohl alles erfüllt ist
 And hat er nachgerechnet, wo zwei Kriterien dasselbe berühren, und beurteilt, ob jede Regel überall gilt, wo ihr Text es behauptet
 And hat er zu jedem Ding, mit dem das Produkt umgeht, dieselben fünf Fragen gestellt wie später die Abnahme
-And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, ist nicht Schweres, das zwei Leute verschieden beurteilen, im vorhandenen Satz eindeutig gemacht, und das Übrige ohne neuen Text entfallen.
+And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, ist nicht Schweres, das zwei Leute verschieden beurteilen, im vorhandenen Satz eindeutig gemacht, und das Übrige ohne neuen Text entfallen
+And ist danach jeder geänderte oder neue Satz an einem durchgerechneten Beispiel gegen alle gehalten, die denselben Betrag, Zustand, dasselbe Recht oder dieselbe Person berühren, ohne zweite Lesung.
 ```
 ### AC-PLAN-31 – Freigabe auf einer Seite
 ```gherkin
@@ -36,7 +39,7 @@ Given die Bitte um Freigabe
 When die Projektleitung sie liest
 Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments, das Ziel neben ihren eigenen Worten, sodass eine Abschwächung auffällt
 And besteht die Nachricht nur aus dem, was das Prüfskript aus den Dokumenten zusammenstellt, dazu Anrede und Schlussfrage, ganz in ihrer Sprache; sonst trägt es ihre Zustimmung nicht ein
-And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da, wenn ein Irrtum schadet oder kostet; harmlose Zusätze sind in den Dokumenten gekennzeichnet und hier nur gezählt
+And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da, wenn ein Irrtum schadet oder kostet; harmlose Zusätze sind in den Dokumenten gekennzeichnet und hier nur gezählt; vorher legt das Prüfskript dem Skill jeden im Wortlaut vor, damit keine Wahl mit Folgen darunter bleibt
 And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, offene Risiken im vollen Wortlaut, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
 And bekommt sie nach einer Änderung nur gezeigt, was seitdem anders ist; ein „Ja, aber“ gilt mit ihren Worten, ohne eine zweite Seite

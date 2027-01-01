@@ -25,7 +25,7 @@ Every other violation is written down as a known flaw and stops nothing.
 
 ## What no criterion says
 
-Plans follow functions, harm happens to things. Ask of each thing the work creates, changes, calculates with or releases, saved or not:
+Ask of each thing the work creates, changes, calculates with or releases, saved or not:
 
 - **Same or not?** Two real ones look alike; one is there twice, under another name, or was replaced.
 - **Ahead?** It happened and is not entered yet, or the reverse.
@@ -35,7 +35,11 @@ Plans follow functions, harm happens to things. Ask of each thing the work creat
 
 A find is severe and happens in these people's life. A criterion that settles something else, or warns when the harm is done, is no answer.
 
-**In a package** it goes under "## Not foreseen": `- who does what, what harm, your proposal`. Builders stop (`held`) only if the answer would overturn what they build. Only something not built yet is touched? An open question in REQUIREMENTS.md, `(blocks: topic)`.
+**In a package,** if nobody decided it, the first that fits:
+
+1. Goal, statement or rule leave one answer: build that. Missing, it is an ordinary defect.
+2. A wrong guess does severe harm: "## Not foreseen", `- who does what, what harm, your proposal`, even with a solution built. Builders stop (`held`) only if another answer would overturn their work. Only something not built yet is touched? An open question in REQUIREMENTS.md, `(blocks: topic)`.
+3. A wrong guess costs something: `Assumption: ...` at its requirement or rule. The rest is free.
 
 ## What goes first
 

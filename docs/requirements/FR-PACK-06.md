@@ -6,7 +6,7 @@ Ein eigener Skill muss als letzter Schritt kurze AGENTS.md-Dateien schreiben und
 - **Schlecht:** 50 Seiten Regeln, in denen der Startbefehl untergeht.
 - **Gut:** Eine Seite: So startest du, hier liegen die Aufträge, dann hältst du an, der da nimmt ab.
 ## Rationale
-In einem Projekt wuchsen diese Regeln auf 49 KB, und Agenten hielten sie nicht mehr ein. Die Grenzen sind Startwerte: 4 KB je Datei, 12 KB für alles, was in einem Ordner zusammen gilt. Kein anderer Skill ändert diese Dateien. Liest ein Werkzeug sie nicht, verweist dessen eigene Datei darauf.
+In einem Projekt wuchsen diese Regeln auf 49 KB, und Agenten hielten sie nicht mehr ein. Die Grenzen sind Startwerte: 4 KB je Datei, 12 KB für alles, was in einem Ordner zusammen gilt. Die Vorlage lässt davon mindestens 400 Bytes für die Befehle und eigenen Regeln des Projekts frei; was nur in einer Lage gilt, etwa nach einer Ablehnung, sagt das Prüfskript in dieser Lage. Kein anderer Skill ändert diese Dateien. Liest ein Werkzeug sie nicht, verweist dessen eigene Datei darauf.
 source: user, delegated (Grenzen)
 ## Acceptance criteria
 ### AC-PACK-20 – Sofort zur richtigen Datei

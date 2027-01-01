@@ -19,7 +19,7 @@
 
 ## Unchecked
 
-- {{criterion or rule ID}} – missing: {{device or access}}; checked in {{clarify package ID}} (delete the section if everything can be checked)
+- {{criterion or rule ID}} – missing: {{device or access}}; checked in {{clarify package ID, the planning fills it in}} (delete the section if everything can be checked)
 
 ## Criteria
 

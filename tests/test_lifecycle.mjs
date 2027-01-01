@@ -248,6 +248,7 @@ test('what no criterion says has its place, goes back to the planning and comes 
   const p = built(), w = 'WP-LOAN-02', line = '- Ein Mitglied tritt aus, seine Reservierung bleibt stehen und sperrt den Bohrer. Vorschlag: sie verfällt.';
   const life = p.run('read', 'days', w).out;
   assert.match(life, /The life behind .*WP-LOAN-02[\s\S]*## Goal[\s\S]*## How it goes today[\s\S]*## Real material/); assert.doesNotMatch(life, /AC-LOAN-05/, 'no criteria before the search');
+  assert.match(life, /## What this package is for\n\S[\s\S]*## Comes with other packages\n- /, 'nobody needs the package file to search');
   assert.match(p.run('read', 'days', 'WP-NO-01').out, /There is no package/);
   p.git('switch', '-qc', `package/${w}`); p.edit(p.pkg(w), 'Status: ready\n- Round: 0', 'Status: review\n- Round: 1');
   p.edit(p.pkg(w), '## Unchecked', `## Not foreseen\n\n${line}\n\n## Unchecked`); clean(p); p.commit('built');
@@ -302,7 +303,8 @@ test('small additions are marked and only counted, a later danger says why it ca
   const p = project(), T = 'Gegenstände reservieren';
   p.edit(LIST, '\n## Why', '\nAdded: Die Liste ist nach Regal sortiert.\n\n## Why');
   p.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
-  const page = p.run('ask', T).out; assert.match(page, /marked in the documents.*\n- 1/); assert.doesNotMatch(page, /nach Regal sortiert/);
+  const asked = p.run('ask', T), page = asked.page; assert.match(page, /marked in the documents.*\n- 1/); assert.doesNotMatch(page, /nach Regal sortiert/);
+  assert.match(asked.out, /NOT FOR THE PAGE[\s\S]*- FR-LOAN-03: Die Liste ist nach Regal sortiert/, 'whoever asks judges each once more');
   p.edit('REQUIREMENTS.md', '- Nothing: diese Etappe hält das Ziel schon ganz.', '- Mahnen (Ausleihe)\n  - Severe: Die Mahnung trifft den Falschen.');
   p.edit('REQUIREMENTS.md', '- Review: done', '- Review: open');
   assert.match(block(p.run().out, 'TO FIX'), /trifft den Falschen.*does not say why it cannot happen yet/);
@@ -312,6 +314,30 @@ test('small additions are marked and only counted, a later danger says why it ca
 test('nothing to build is free because of a trial: the script asks whether that must be', () => {
   const p = project(); assert.match(block(p.run().out, 'NEXT'), /Nothing can be built yet, every package waits for Kommen die Anmelde-Mails/);
   p.edit(p.pkg('WP-MEMBER-01'), /^- Needs: .*\n/m, ''); assert.doesNotMatch(p.run().out, /Nothing can be built yet/); assert.match(p.read(LISTED), /\*\*Next to build:\*\* .*WP-MEMBER-01.*To clarify with a person:.*WP-MAIL-01/);
+});
+
+test('nothing waits behind a finished package, and what is free is not called blocked', () => {
+  const p = project(), said = () => p.run('work').out;
+  p.edit(p.pkg('WP-MEMBER-01'), 'Status: ready', 'Status: done'); p.run(); p.commit(); // the trial it needed is still open
+  assert.match(said(), /Free to start: .*WP-LOAN-01/); assert.doesNotMatch(said(), /Nothing can be built yet/);
+});
+
+test('a risk is recorded with their words, and an open question says whom it holds up', () => {
+  const p = built(), id = 'UI-COLOR-01';
+  assert.match(p.run('risk', id, '--by', 'project-lead').out, /--why.*--said/);
+  assert.match(clean(p, 'risk', id, '--by', 'project-lead', '--said', 'Damit kann ich leben').out, /risk: /); assert.match(p.read('DESIGN.md'), /Accepted risk: project-lead \(seal [a-z]{6}\) – "Damit kann ich leben"/);
+  assert.match(p.run('same', id, '--by', 'reviewer', '--said', 'passt').out, /--said belongs to approve and risk/);
+  const ask = (more) => p.edit('REQUIREMENTS.md', /## Open questions\n(?:\n- OQ-LOAN-09.*\n)?/, `## Open questions\n\n- OQ-LOAN-09 – Zahlt die Gemeinde? Recommendation: vor dem Bau bestätigen lassen.${more}\n`);
+  ask(''); assert.match(block(p.run().out, 'QUESTIONS'), /OQ-LOAN-09 in REQUIREMENTS\.md, holds nobody up/);
+  ask(' (blocks: Ausleihe)'); assert.match(block(p.run().out, 'QUESTIONS'), /OQ-LOAN-09 .*holds up Ausleihe/); assert.match(p.run('WP-LOAN-02').out, /Not free to start: .*Zahlt die Gemeinde/);
+});
+
+test('a package that came back says how to go on, in each state only that', () => {
+  const p = built(), w = 'WP-LOAN-02', fix = /To fix it.*"## Cause"/, accept = /To accept it.*only at the defects/;
+  p.edit(p.pkg(w), 'Status: ready\n- Round: 0', 'Status: rejected\n- Round: 1'); p.edit(p.pkg(w), '## Unchecked', '## Open defects\n\n- AC-LOAN-05: leer.\n\n## Unchecked'); clean(p); p.commit('back');
+  let out = p.run(w).out; assert.match(out, fix); assert.doesNotMatch(out, accept);
+  p.edit(p.pkg(w), 'Status: rejected\n- Round: 1', 'Status: review\n- Round: 2'); p.edit(p.pkg(w), '## Unchecked', '## Cause\n\nNur heute war bekannt.\n\n## Unchecked'); p.run(); p.commit('fixed');
+  out = p.run(w).out; assert.match(out, accept); assert.doesNotMatch(out, fix);
 });
 
 test('a stage title claims no agreement to what the subjects decided, and they change it themselves', () => {

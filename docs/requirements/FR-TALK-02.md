@@ -36,6 +36,6 @@ And legt er Annahmen nur einmal gesammelt vor, bei der Freigabe; das Ja zu diese
 Given ein Widerspruch, eine Gefahr für Machbarkeit oder Umfang, ein spürbarer Aufwand für den Menschen oder ein deutlich einfacherer Weg
 When der Skill es bemerkt
 Then sagt er es, bevor er etwas festschreibt, mit einer Empfehlung
-And hält er genanntes Geld und genannte Termine gegen den Umfang, sobald die Etappe geschnitten wird, und sagt, ob es reicht und worauf seine Schätzung beruht
+And hält er genanntes Geld und genannte Termine gegen den Umfang, sobald die Etappe geschnitten wird, auch was der Betrieb jedes Jahr kostet, gerechnet mit dem oberen Ende jeder Spanne, und sagt, ob es reicht und worauf seine Schätzung beruht
 And zeigt er bei Vorgaben, die zusammen kaum einen Weg lassen, welche Lockerung welchen Weg öffnet.
 ```

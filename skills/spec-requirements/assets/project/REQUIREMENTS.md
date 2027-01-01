@@ -15,7 +15,7 @@
 ## Constraints
 
 - Country: {{where it is used}} – {{user, given (contract place), asked, or "shown" if it was clear and stood in a proposal}}
-- Money and date: {{what is set; from a contract only its place}} – {{user, given (contract place) or "asked, nothing set"}}
+- Money and date: {{what is set, to build and for each year of running; from a contract only its place}} – {{user, given (contract place) or "asked, nothing set"}}
 - Wishes: asked – {{none; or each in a few words with its ID, "later: function" or "refused: why"}}
 
 ## Real days

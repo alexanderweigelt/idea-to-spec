@@ -14,14 +14,14 @@ description: Finds threats to the next part of a web product and settles measure
 1. **Level.** OWASP ASVS 5.0 level 1. Level 2 with a STRIDE analysis if there is a login, payment or stored personal data.
 2. **Shared rules first:** input, sessions, rights, secrets, errors, logs, as far as this stage needs them.
 3. **Go through each real day** as an attacker, a careless and a former member. At level 2 ask the six STRIDE questions for every data flow. Keep only threats possible here.
-4. **Each severe threat gets a measure or an accepted risk,** any other a measure only if the level demands it. Look the measure up for exactly the chosen technology and version; without a source it is not a rule.
+4. **Each severe threat gets a measure or an accepted risk,** any other a measure only if the level demands it. Look the measure up for the chosen technology and version; without a source it is not a rule.
 5. **Write SECURITY.md** from [assets/SECURITY.md](assets/SECURITY.md). Rules say with which input which reaction can be seen.
-6. **A risk instead of a measure:** show the project lead what could happen, how likely, and the measure's cost. Write `### SEC-RISK-01 – ...` with "Applies to: planning" and record it with `risk`. Never accept it yourself.
+6. **A risk instead of a measure:** show the project lead what could happen, how likely, and the measure's cost. Write `### SEC-RISK-01 – ...` with "Applies to: planning" and record it with `risk`.
 7. **Other subjects:** a measure that changes a view, a function or the technology is an open question in their document. Roles and rights stand in the requirements.
 8. **Licences and dependencies:** name what may not be used and how known holes are noticed.
 
 **Done when** each severe threat has its measure or accepted risk, and each rule says how to see that it holds.
 
-**Do not finish** while a severe threat is only mentioned or a risk waits for the project lead.
+**Do not finish** while a risk waits for the project lead.
 
 **Change.** A hole that endangers people: tell the project lead at once, package `Urgent: yes`.

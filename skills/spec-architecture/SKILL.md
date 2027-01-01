@@ -20,6 +20,6 @@ description: Decides structure, technology, shared data and operation for the ne
 
 **Done when** every promise of the stage can be kept with this technology or waits for a trial, and nobody has to choose a part, a place for data or a command that others depend on.
 
-**Do not finish** while a cost, a task for a person or a step that is hard to undo has not been put forward, or a version, price or limit has no source.
+**Do not finish** while a cost, a task for a person or a step that is hard to undo has not been put forward.
 
 **Change.** A replaced decision gets a new record; the old one stays with `status: superseded by ADR-...`. Hear all who use the data. Delete a builder's `Trap: ...` once it no longer applies.

@@ -21,7 +21,7 @@
 //                                                  those on the page sent with --message are agreed to with it
 //   node scripts/spec-check.mjs same <ID>... --by <role>                      other words, same meaning
 //   node scripts/spec-check.mjs no-rebuild <ID>... --by <role> --why "..."    what is built already complies
-//   node scripts/spec-check.mjs risk <ID>... --by project-lead --why "..."    lives with an unchecked or uncovered risk
+//   node scripts/spec-check.mjs risk <ID>... --by project-lead --why "..." or --said "<their words>"  lives with an unchecked or uncovered risk
 //
 // It compares wording only. Whether two wordings mean the same is for a person or agent to judge.
 // A "seal" is six letters computed from a wording. It shows which wording somebody agreed to.
@@ -123,6 +123,9 @@ const toBuild = (text) => plain(dropLines(text, isLine('Trap')).replace(/Assumpt
 const toAgree = (text) => plain(dropLines(dropLines(text, isLine('Trap')), isLine('Assumption')));
 // The IDs a list is about: what each line begins with. What its reason mentions is not meant.
 const LEADING = new RegExp(`^(?:[-*] +)?(${ID_SOURCE}(?:(?:,| and| und) ${ID_SOURCE})*)`);
+// A trap is shown to whoever starts ("read days"). Written into packages it would change all that share the rule.
+const withoutTraps = (text) => (isTrap(text) ? dropLines(text, isLine('Trap')).replace(/\n{3,}/g, '\n\n').trim() : text);
+const isTrap = (text) => text.split('\n').some((l) => isLine('Trap').test(l));
 const listed = (text) => text.split('\n').flatMap((l) => ids(plain(l).match(LEADING)?.[1]));
 const unlisted = (text) => text.split('\n').filter((l) => /^\S/.test(l) && !LEADING.test(plain(l)));
 const withWord = (text, word) => (text ?? '').split('\n').filter((l) => isLine(word).test(l)).map((l) => oneLine(l).replace(new RegExp(`^(?:- )?${word}: `), ''));
@@ -497,6 +500,12 @@ function addWords(m, file, text) {
   }).join('\n');
 }
 
+// What still has to be finished first. Behind a finished package nothing waits any more.
+function needsOpen(m, p, seen = new Set()) {
+  for (const n of p.needs) { const q = m.pkgs.get(n); if (q && !q.done && !seen.has(n)) { seen.add(n); needsOpen(m, q, seen); } }
+  return seen;
+}
+
 const quote = (s) => s.split('\n').map((l) => ('> ' + l).trimEnd()).join('\n');
 
 // The wording a package had when work on it began, from Git: merging a changed plan must not hide the change.
@@ -522,7 +531,7 @@ function inForce(s, p, old) {
 
 function entry(m, p, s, old, notes, first) {
   const now = inForce(s, p, old), move = (x) => moveLinks(x, s.file, p.file).trim(), whole = s.parent ?? s;
-  const wording = now.wording ?? move(now.body), statement = first ? move(now.statement) : '';
+  const wording = withoutTraps(now.wording ?? move(now.body)), statement = first ? move(now.statement) : '';
   let before = p.begun ? wordingAtStart(p).get(s.id)?.wording ?? old?.before ?? old?.wording : null;
   // A new assumption is no change somebody agreed to. It gets its own words below.
   if (before && (seal(toBuild(before)) === now.build || toAgree(before) === toAgree(wording))) before = null;
@@ -1078,8 +1087,10 @@ function workSteps(m, others) {
   const can = live.filter((p) => state(p).status === 'ready' && !gate(m, p).length), free = can.filter((p) => p.type !== 'clarify'), ask = can.filter((p) => p.type === 'clarify');
   if (ask.length && m.hasAgents) out.push(`To clarify with whoever stands under "Who", nothing to build: ${ask.slice(0, 4).map((p) => `${p.title} (${p.id})`).join(', ')}${ask.length > 4 ? ` and ${ask.length - 4} more` : ''}.`);
   if (free.length && m.hasAgents) out.push(`Free to start: ${free[0].title} (${free[0].id})${free.length > 1 ? `. Also free: ${free.slice(1, 4).map((p) => `${p.title} (${p.id})`).join(', ')}${free.length > 4 ? ` and ${free.length - 4} more` : ''}` : ''}.`);
-  const toBuild = [...m.pkgs.values()].filter((p) => p.type !== 'clarify' && !p.done), trials = toBuild.map((p) => [...needsAll(m, p)].map((x) => m.pkgs.get(x)).filter((q) => q?.type === 'clarify' && !q.done));
-  if (toBuild.length && !toBuild.some((p) => p.begun) && trials.every((x) => x.length)) out.push(`Nothing can be built yet, every package waits for ${[...new Set(trials.flat())].map((p) => `${p.title} (${p.id})`).join(', ')}. Is there work that can be tried without it and keeps its value if it fails? Take the trial out of its "Needs".`);
+  const homeless = m.unchecked.filter((u) => !u.by.length);
+  if (homeless.length) out.push(`Unchecked without a clarifying package: ${homeless.map((u) => `${u.s.title} (${u.s.id})`).join(', ')}. With spec-packages, put each into the one for the person or device that is missing, or let the project lead accept the risk.`);
+  const toBuild = [...m.pkgs.values()].filter((p) => p.type !== 'clarify' && !p.done), trials = toBuild.map((p) => [...needsOpen(m, p)].map((x) => m.pkgs.get(x)).filter((q) => q?.type === 'clarify' && !q.done));
+  if (toBuild.length && !free.length && toBuild.every((p) => state(p).status === 'ready') && trials.every((x) => x.length)) out.push(`Nothing can be built yet, every package waits for ${[...new Set(trials.flat())].map((p) => `${p.title} (${p.id})`).join(', ')}. Is there work that can be tried without it and keeps its value if it fails? Take the trial out of its "Needs".`);
   return out;
 }
 
@@ -1103,8 +1114,6 @@ function nextSteps(m, others) {
   if (lead.length) out.push(`Ask for approval of: ${lead.map((s) => `${s.title}${s.id === s.title || s.id === 'frame' ? '' : ` (${s.id})`}`).slice(0, 8).join(', ')}${lead.length > 8 ? ` and ${lead.length - 8} more` : ''}. First approval of a stage: spec-review. Changed since then: whoever is responsible.`);
   const lost = m.open.filter((o) => !o.by.length && !busy(o.topic) && (!o.s.parent || agreed(o.s.parent)) && !ask.includes(o.s));
   if (lost.length && !planning.length) out.push(`${lost.length} open point${lost.length > 1 ? 's have' : ' has'} no package: spec-packages.`);
-  const homeless = m.unchecked.filter((u) => !u.by.length);
-  if (homeless.length) out.push(`Unchecked without a clarifying package: ${homeless.map((u) => `${u.s.title} (${u.s.id})`).join(', ')}. Create one with spec-packages, or let the project lead accept the risk.`);
   if (live.some((p) => p.type !== 'clarify') && !m.hasAgents) out.push('Write the rules for building agents with spec-rules.');
   out.push(...workSteps(m, others));
   if (!out.length && !live.length && !m.unchecked.length && m.flaws.some((x) => !x.by.length)) out.push('Known flaws are left. Usually one package takes those worth the effort: spec-packages.');
@@ -1145,7 +1154,7 @@ function report(m, stale) {
   show('KNOWN FLAWS, they stop nothing', m.flaws.map((x) => `${n(x.s)}, in ${n(x.pkg)}: ${x.words}${x.by.length ? ` Package: ${x.by.map(n).join(', ')}` : ''}`));
   show('NO TEST NAMES THESE BUILT CRITERIA', tested(m).map(n));
   show('ASSUMPTIONS to agree to at the next approval', [...m.files].flatMap(([file, text]) => (file.startsWith(PKG) ? [] : text.split('\n').filter((l) => isLine('Assumption').test(l)).map((l) => `${file}: ${oneLine(l).replace(/^[-*] /, '').replace('Assumption: ', '')}`))));
-  show('QUESTIONS', m.questions.map((q) => `${q.id} in ${q.file}: ${oneLine(q.text)}`));
+  show('QUESTIONS', m.questions.map((q) => `${q.id} in ${q.file}, ${q.blocks.length ? `holds up ${q.blocks.join(', ')}` : 'holds nobody up'}: ${oneLine(q.text)}`));
   const tried = new Set([...m.pkgs.values()].filter((p) => p.type === 'stage').flatMap((p) => [...needsAll(m, p)]));
   const loose = [...m.pkgs.values()].filter((p) => p.type === 'build' && !tried.has(p.id));
   if (loose.length > 1) show('NOT YET TRIED TOGETHER', [`${loose.map(n).join(', ')}. A package of kind "stage" lets somebody try them as a whole.`]);
@@ -1311,13 +1320,16 @@ function lifeBehind(m, p) {
   const below = new Set([p, ...(p.type === 'build' ? [] : needsAll(m, p))].flatMap((x) => [...(m.pkgs.get(x.id ?? x)?.topics ?? [])]));
   const text = (s) => stripComments(s ?? '').replace(/\[([^\]]*)\]\((?!https?:)[^)]*\)/g, '$1').replace(/\n{2,}/g, '\n').trim();
   const out = [], put = (title, body) => { if (body?.trim()) out.push(`## ${title}\n${body.trim()}`); };
+  put('What this package is for', text(p.words('Goal'))); put('Comes with other packages', text(p.words('Not part of this package')));
   put('Goal', text(m.frame.ask)); put('Users', text(section(m.heads, 'Users')?.full));
   const days = m.days.filter((d) => d.topics.some((t) => below.has(t)));
   put('How it goes today', days.map((d) => `### ${d.name}\n${text(d.told)}`).join('\n') || 'Nobody wrote it down. Take it from the goal.');
   const dir = path.join(root, 'docs/assets'), real = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => !f.startsWith('.')) : [];
+  const traps = m.rules.filter((r) => r.active && appliesTo(r, scopeOf(m, p)) && !p.exceptions.includes(r.id)).flatMap((r) => withWord(r.body, 'Trap').map((l) => `- ${text(l)} (${r.id})`));
   put('Real material', real.map((f) => `- docs/assets/${f}`).join('\n') || 'None in docs/assets. Make up hard cases, not tidy ones.');
   put('Known already, do not report it again', [...(m.later ?? []).flatMap((l) => l.severe.filter((x) => !NOTHING.test(x)).map((x) => `- ${text(l.what)}: ${text(x)}`)), ...m.questions.map((q) => `- Open question: ${text(q.text)}`), ...m.rules.filter((r) => r.active && /-RISK-/.test(r.id)).map((r) => `- Accepted risk: ${r.title} (${r.id})`)].join('\n'));
-  console.log(`# The life behind ${p.title} (${p.id})\nNow put the questions under "What no criterion says" in docs/WHAT_WEIGHS.md to each thing the package deals with.\n\n${out.join('\n\n')}\n`);
+  put('Traps others ran into', traps.join('\n'));
+  console.log(`# The life behind ${p.title} (${p.id})\nNow put the questions under "What no criterion says" in docs/WHAT_WEIGHS.md to each thing the package deals with, also to what these people arrange among themselves. Accepting? Open the package only afterwards: its criteria show what was thought of already.\n\n${out.join('\n\n')}\n`);
 }
 
 function readFor(m, args) {
@@ -1364,7 +1376,8 @@ function record(command, args) {
   if (!args.length) stop('Say which: an ID, "frame" or the title of a stage.');
   const allowed = { approve: APPROVERS, same: JUDGES, 'no-rebuild': JUDGES, risk: ['project-lead'] }[command];
   if (!allowed.includes(by)) stop(`Say who with --by, as a role: ${allowed.join(', ')}.`);
-  if (['no-rebuild', 'risk'].includes(command) && !why) stop('Say why with --why "...".');
+  if (command === 'no-rebuild' && !why || command === 'risk' && !why && !words) stop(`Say why with --why "..."${command === 'risk' ? ', or with the words of the project lead: --said "..."' : ''}.`);
+  if (words && !['approve', 'risk'].includes(command)) stop('--said belongs to approve and risk. The same meaning is judged, not asked for.');
   const files = loadFiles();
   let m = refresh(files);
   if (shown && (command !== 'approve' || by === 'delegated' || args.some((a) => !m.all.has(a)))) stop('An assumption is agreed to by somebody who saw it: approve <ID>... --assumptions, never for a whole stage and never as delegated.');
@@ -1401,7 +1414,7 @@ function record(command, args) {
   // A retelling can be softer than the document, and nobody would notice. So the message carries the wording itself.
   const named = (t) => t.ask !== undefined || before(t) || args.includes(t.id) || t.criteria?.some((c) => args.includes(c.id));
   const toShow = command === 'approve' && by === 'project-lead' ? [...new Set(targets)].filter((t) => !agreed(t) && t.owner === 'project-lead' && named(t)) : [];
-  if (words && (!toShow.length || toShow.some((t) => t.ask !== undefined && !messages.length || roleIn(t.meta.Source) === 'given'))) stop('--said is for a requirement or constraint the project lead wants changed in these words. Goal and stage need the page "ask" prints as well: --message <file>. A contract needs the page alone.');
+  if (words && command === 'approve' && (!toShow.length || toShow.some((t) => t.ask !== undefined && !messages.length || roleIn(t.meta.Source) === 'given'))) stop('--said is for a requirement or constraint the project lead wants changed in these words. Goal and stage need the page "ask" prints as well: --message <file>. A contract needs the page alone.');
   if (toShow.length && (!words || messages.length)) {
     const sent = (messages.length ? messages : [null]).map(readMessage), page = approvalPage(m, askedFor(m, args));
     const differs = words || sent.length > 1 ? sincePage(page, words ? sent : sent.slice(0, -1)) : null;
@@ -1437,7 +1450,7 @@ function record(command, args) {
       write(t.id, 'No rebuild', (s) => `${by} (seal ${s.build}) – ${why}`);
     } else {
       if (t.kind !== 'AC' && !t.rule) stop('A risk is accepted at a criterion or a rule.');
-      write(t.id, 'Accepted risk', (s) => `${by} (seal ${s.build}) – ${why}`);
+      write(t.id, 'Accepted risk', (s) => `${by} (seal ${s.build}) – ${[why, words && `"${words.replaceAll('"', "'")}"`].filter(Boolean).join(', ')}`);
     }
     console.log(`${command}: ${t.title}${t.id === t.title || t.id === 'frame' ? '' : ` (${t.id})`}`);
   }
@@ -1558,6 +1571,9 @@ function main(args) {
     if (early) stop(early);
     const page = approvalPage(m, targets), shown = sent.length ? sincePage(page, sent) : page;
     console.log(shown.length ? pageText(shown) : 'Nothing differs from what they saw.');
+    // For the skill, not for the page, so it goes another way out.
+    const added = onPage(m, targets).filter((s) => !agreed(s)).flatMap((s) => withWord(wholeText(s), 'Added').map((l) => `- ${s.id}: ${oneLine(spoken(l))}`));
+    if (added.length) console.error(`\nNOT FOR THE PAGE: these additions are only counted there or not shown at all. Would an error in one harm or cost somebody, or contradict what they were promised? Write "Assumption:" instead of "Added:" and ask again.\n${added.join('\n')}`);
     return;
   }
   if (args[0] === 'work') {
@@ -1580,6 +1596,8 @@ function main(args) {
     own.forEach((f) => console.log(`- ${f.what} ${f.help}`));
     if (p.status === 'ready') console.log(g.length ? `Not free to start: ${g.join('; ')}.` : s ? 'Somebody has already started it.' : 'Free to start.');
     if (p.status === 'review' && (p.round > 1 || p.round && cameBack(p)) || p.status === 'rejected' || p.status === 'building' && p.round > 0) console.log(sinceRejected(m, p));
+    if (p.status === 'rejected' && p.round < 3) console.log('To fix it, best in the session that built it: take in the main branch, set building. Under "## Cause" write why each defect could happen; fix the cause with its other ordinary or severe ways. Then a test for each, try it, hand it over again.');
+    if (p.status === 'review' && (p.round > 1 || p.round && cameBack(p))) console.log('To accept it, best in the session that sent it back: run the tests and look only at the defects, their cause, what was touched and what reads differently. No new search.');
     if (unknown) console.log(unknown);
     process.exitCode = own.length || (p.status === 'ready' && g.length) ? 1 : 0;
     return;

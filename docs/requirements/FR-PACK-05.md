@@ -38,12 +38,14 @@ And ändert sich nur, was davon betroffen ist, ohne neue unbeteiligte Lesung; di
 ```gherkin
 Given eine offene Frage beim Bauen, die den Plan nicht umwirft
 When die Antwort aussteht
-Then baut der Agent weiter, hält eine Annahme mit möglichen schädlichen Folgen an der zuständigen Stelle markiert fest und wartet nur vor einem Schritt, den man nicht zurücknehmen kann.
+Then baut der Agent weiter und wartet nur vor einem Schritt, den man nicht zurücknehmen kann
+And baut er einfach, was Ziel, Anforderung oder Regel als einzige Antwort zulassen
+And steht die Frage samt seiner Lösung als Vorschlag unter dem Unvorhergesehenen, wenn falsches Raten schweren Schaden brächte; sonst hält er sie als Annahme fest, wenn ein Irrtum etwas kostet, und entscheidet alles Übrige still.
 ```
 ### AC-PACK-19 – Fallen bleiben bekannt
 ```gherkin
 Given eine beim Bauen oder Abnehmen bestätigte Falle, in die der Nächste wieder liefe
 When das Paket fertig ist
-Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest
+Then steht sie als ein Satz bei ihrer Regel in der Architektur, und das Prüfskript zeigt sie jedem, für dessen Paket diese Regel gilt, bevor er beginnt; kein anderes Paket ändert sich dadurch
 And zeigt ein offenes Paket die bekannten Mängel im Wortlaut nur bei dem, was es selbst neu baut; gibt es andere zu seinen Regeln, verweist es mit einem Satz auf die Übersicht, damit Pakete nicht mit jedem fertigen wachsen. Was dort harmlos war, kann hier schwer sein.
 ```

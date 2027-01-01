@@ -5,11 +5,11 @@ description: Settles the look, behaviour and accessibility of the next part of a
 
 # Design
 
-- **Result:** DESIGN.md, from which a builder makes every view of the stage without inventing how it looks or reacts, and a tester can tell whether it is right.
+- **Result:** DESIGN.md, from which a builder makes every view of the stage without inventing anything, and a tester can judge it.
 - **Decide yourself:** everything about look and behaviour that nobody has settled.
 - **Put forward:** the most important view, and any wish that costs accessibility or changes a promise.
 
-**Start.** Read docs/PLANNING_RULES.md and follow it. Needs: requirements. Without a user interface write "not needed – why" and go on.
+**Start.** Read docs/PLANNING_RULES.md and follow it. Needs: requirements. Without a user interface write "not needed – why".
 
 1. **Keep what exists:** a brand, a component library, views already built. Otherwise few, well-kept parts, checked against a current source. Ask once for what only they have: name, logo, contact, texts; until then a marked placeholder.
 2. **Shared things first:** colours, type, spacing, how messages, errors and undoing look, as far as this stage needs them.
@@ -20,6 +20,6 @@ description: Settles the look, behaviour and accessibility of the next part of a
 
 **Done when** somebody who never saw the page would make the same view from the rules, and the person has seen it.
 
-**Do not finish** while a view of the stage has no error or empty state, a contrast fails without a reason, or a view promises what the requirements do not.
+**Do not finish** while a view of the stage has no error or empty state, or a view promises what the requirements do not.
 
 **Change.** A changed value reaches everything built with it. Tell the person how much before they agree.
