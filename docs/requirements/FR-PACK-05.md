@@ -6,14 +6,15 @@ Wer eine Arbeit übernimmt, muss ihren Stand, ihre Mängel und das Gelernte ohne
 - **Schlecht:** Der Entwickler ist krank. Sein Nachfolger weiß nicht, dass das Paket schon einmal abgelehnt wurde, und beginnt von vorn.
 - **Gut:** Im Paket stehen „abgelehnt, Runde 1“ und der Mangel. Er macht genau dort weiter.
 ## Rationale
-Ein abgelehntes Paket galt früher anderswo als bereit, sodass jemand von vorn begonnen hätte. Der Stand steht nur im Paket selbst. Geht der Plan nicht auf, soll niemand daran vorbeibauen.
+Ein abgelehntes Paket galt früher anderswo als bereit, sodass jemand von vorn begonnen hätte. Der Stand steht nur im Paket selbst. Geht der Plan nicht auf, soll niemand daran vorbeibauen. In einer Probe wusste weder der Behebende noch der Abnehmende, wer behobene Mängel löscht und wer die Ursache schreibt.
 source: delegated
 ## Acceptance criteria
 ### AC-PACK-16 – Der Stand ist sichtbar
 ```gherkin
 Given ein begonnenes, abgelehntes oder angehaltenes Paket, auch auf einem anderen Branch
 When jemand mit einer frischen Kopie das Prüfskript startet
-Then sieht er Stand, Runde und Ort, auch wenn sich der Plan inzwischen geändert hat, weil jeder sein Ergebnis gesichert hat, oder dass es sich nicht feststellen ließ.
+Then sieht er Stand, Runde und Ort, auch wenn sich der Plan inzwischen geändert hat, weil jeder sein Ergebnis gesichert hat, oder dass es sich nicht feststellen ließ
+And hat jeder Abschnitt des Pakets genau eine Rolle, die ihn schreibt, und eine, die ihn wieder löscht.
 ```
 ### AC-PACK-17 – Anhalten statt vorbeibauen
 ```gherkin
@@ -30,7 +31,8 @@ Then baut der Agent weiter, hält eine Annahme mit möglichen schädlichen Folge
 ```
 ### AC-PACK-19 – Fallen bleiben bekannt
 ```gherkin
-Given eine beim Bauen bestätigte Falle, in die der Nächste wieder liefe
+Given eine beim Bauen oder Abnehmen bestätigte Falle, in die der Nächste wieder liefe
 When das Paket fertig ist
-Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest.
+Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest
+And zeigt jedes noch offene Paket bei einer Regel oder einem Kriterium die bekannten Mängel, die es dazu schon gibt; was dort harmlos war, kann hier schwer sein.
 ```

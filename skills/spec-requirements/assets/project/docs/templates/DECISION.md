@@ -5,6 +5,7 @@ status: accepted
 
 - Applies to: {{IDs of requirements or criteria, topic names, everything or planning}}
 - Source: {{user, given, standard or delegated}}
+- People notice: {{in their words, if they notice it, pay for it, keep it running or can hardly change it; else delete}}
 
 ## Context and Problem Statement
 

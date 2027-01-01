@@ -1,21 +1,21 @@
 # FR-PLAN-05 – Schwieriges finden und den Plan danach richten
 Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 ## Statement
-Bevor eine Kernfunktion geplant wird, muss der Skill ihren echten Gebrauch auf versteckte Schwierigkeiten durchgehen und bei einem Fund den Plan ändern, notfalls auch das Ziel.
+Bevor das Ziel feststeht, muss der Skill den echten Gebrauch aller Kernfunktionen, auch der späteren, auf versteckte Schwierigkeiten durchgehen und bei einem Fund den Plan ändern, notfalls auch das Ziel.
 ## Beispiel
 - **Schlecht:** „Termine landen im Kalender“ klingt leicht. Viele Handys holen neue Termine aber erst nach Stunden, die Absage kommt zu spät.
-- **Gut:** Der Skill merkt das vorher und plant zusätzlich eine Nachricht. In der Anforderung steht auch je eine Zeile für „kommt später dazu“ und „geht früher“: Verlässt ein Trainer den Verein, werden seine Buchungen frei.
+- **Gut:** Der Skill merkt das vorher und plant zusätzlich eine Nachricht. Beim Thema „Hallenplan“ steht außerdem in Worten: „Geht früher: Verlässt ein Trainer den Verein, werden seine künftigen Buchungen frei.“
 ## Rationale
-Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte. Zweimal wurde übersehen, dass jemand früher geht: Die Frage nannte drei Fälle zugleich, beantwortet wurde einer, und ein vergessener Fall sah genauso aus wie ein bedachter.
+Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte. Zweimal wurde übersehen, dass jemand früher geht: Die Frage nannte drei Fälle zugleich, beantwortet wurde einer, und ein vergessener Fall sah genauso aus wie ein bedachter. Je Anforderung beantwortet wären es bei 200 Anforderungen 1.400 Antworten, meist bloße Verweise. Der Fall betrifft ohnehin das ganze Thema: Wer geht, hinterlässt Buchungen, Schlüssel und offene Rechnungen zugleich.
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-16 – Der echte Gebrauch wird durchgespielt
 ```gherkin
 Given eine neue, geänderte oder beim Bauen gescheiterte Kernfunktion
-When der Skill sie plant
+When der Skill sie plant oder für später vormerkt
 Then geht er sie Schritt für Schritt durch mit echten Daten, fremden Geräten und Diensten, mehreren Nutzern im selben Moment, besonderen Tagen und Zuständen wie Ferien oder Zeitumstellung und Menschen, die etwas vergessen, später dazukommen oder früher gehen
-And hat in jeder Anforderung jeder feste Fall eine eigene Antwort: später dazu, früher weg, zurück, zwei zugleich, unterbrochen oder wiederholt, nachträglich berichtigt, besonderer Tag oder besondere Menge; sie nennt die Stelle, die ihn regelt, oder warum er nicht vorkommt
-And nimmt das Prüfskript ohne diese Antworten keine Freigabe an und legt sie bei jeder Änderung der Anforderung wieder vor
+And hat je Thema der Etappe einmal jeder feste Fall eine eigene Antwort; für Späteres hält er aus denselben Fällen nur fest, was Schweres anrichten könnte. Die Fälle: später dazu, früher weg, zurück, zwei zugleich, unterbrochen oder wiederholt, nachträglich berichtigt, besonderer Tag oder besondere Menge; sie sagt in Worten, was dann geschieht, und nennt das Kriterium, das es regelt, oder warum der Fall nicht vorkommt
+And nimmt das Prüfskript ohne diese Antworten keine Freigabe an und legt sie bei jeder Änderung einer Anforderung des Themas wieder vor
 And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig ausschließen.
 ```
 ### AC-PLAN-17 – Ein Fund ändert etwas
@@ -30,6 +30,7 @@ And steht eine kleinere Schwierigkeit, die keinen Umbau verlangt, wenigstens als
 Given Ziel und Zusagen nach der Suche
 When man jede gegen die Funde hält
 Then ist sie haltbar formuliert, und eine verbleibende Grenze steht direkt bei ihr, nicht nur im Gespräch
+And verspricht sie nichts, was an einer offenen Frage, einem Versuch oder einer ungelösten schweren Schwierigkeit hängt, oder sie nennt diese Bedingung
 And hat die Projektleitung einer geänderten Zusage zugestimmt.
 ```
 ### AC-PLAN-19 – Früheres Scheitern zuerst verstehen
@@ -42,5 +43,5 @@ Then hat er dessen Code auf allen Branches und die Mängel gelesen und nennt die
 ```gherkin
 Given eine Kernfunktion ohne Fund
 When man Gespräch und Dokumente liest
-Then gibt es dazu weder Frage noch Bericht; nur die Antworten auf die festen Fälle stehen in der Anforderung, bei Text ohne Eingaben genügt eine Zeile für alle.
+Then gibt es dazu weder Frage noch Bericht; nur die Antworten auf die festen Fälle stehen beim Thema, bei Text ohne Eingaben genügt eine Zeile für alle.
 ```

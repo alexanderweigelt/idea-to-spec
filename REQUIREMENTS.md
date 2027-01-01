@@ -18,7 +18,7 @@ Aus ihnen folgen die meisten Anforderungen. Ist etwas nicht geregelt, entscheide
 
 1. **Geschrieben für jemanden, der nicht dabei war.** Er hat nur das Dokument vor sich und muss damit handeln können. *„Siehe FR-12“ hilft ihm nicht, „Absagen kommen in fünf Minuten an“ schon.*
 2. **Jede Aussage hat einen Ort und einen Verantwortlichen.** Der Ort ist ein Thema oder die gemeinsame Grundlage. Dort steht, was heute gilt, und nur mit Zustimmung des Verantwortlichen ändert es sich. *Wer buchen darf, steht an einer Stelle, und nur die Projektleitung ändert es.*
-3. **Aufwand nur, wo er im Ergebnis etwas ändert.** Das gilt für Fragen, Text, Regeln, Prüfungen und Verbrauch, bei jeder Projektgröße. *„Darf jeder Trainer sofort buchen?“ ist eine Frage wert, „Punkt oder Strich im Datum?“ nicht.*
+3. **Aufwand nur, wo er im Ergebnis etwas ändert.** Das gilt für Fragen, Text, Regeln, Prüfungen und Verbrauch, bei jeder Projektgröße. Gemessen wird am [Schaden (FR-SKILL-01)](docs/requirements/FR-SKILL-01.md), den ein Fehler anrichten würde. *„Darf jeder Trainer sofort buchen?“ ist eine Frage wert, „Punkt oder Strich im Datum?“ nicht.*
 4. **Erst die Wirklichkeit entscheidet.** Was scheitern könnte, wird früh unter echten Bedingungen geprüft. Hält eine Zusage nicht stand, ändert sich der Plan und notfalls das Ziel. Was niemand prüfen kann, nimmt ein Mensch ausdrücklich in Kauf. *Bevor die Absage-Nachricht gebaut wird, bekommen drei echte Handys eine zum Test.*
 5. **Ändern ist der Normalfall.** Offene Arbeit ist der Unterschied zwischen dem, was gelten soll, und dem, was zuletzt abgenommen wurde. Der erste Plan ist nur die erste Änderung. *Dürfen nun auch Eltern den Plan sehen, ändert man diesen Satz, und die Übersicht zeigt, dass das noch nicht gebaut ist.*
 
@@ -28,6 +28,9 @@ Aus ihnen folgen die meisten Anforderungen. Ist etwas nicht geregelt, entscheide
 |---|---|
 | Thema | ein Bereich des Produkts, etwa „Anmeldung“ oder „Rechnungen“; eine kleine Seite hat vielleicht eines, ein Portal fünfzig |
 | Gemeinsame Grundlage | was für mehrere Themen gilt: Ziel, Vorgaben, Bedienbarkeit, Sicherheit, gemeinsame Daten und Technik |
+| Zusage | was die Nutzer merken und worauf sie sich verlassen; steht als Kriterium in einer Anforderung, und die Projektleitung verantwortet es |
+| Technikregel | was die Bauenden für ein Fach einhalten; das Fach verantwortet sie |
+| Schwer | falsches Geld, verlorene oder unbemerkt veränderte Daten, Zugriff durch Unbefugte, verletztes Recht oder ein Nutzen, der im gewöhnlichen Gebrauch ausbleibt |
 | Etappe | der kleinste Teil, den jemand sinnvoll nutzen kann; sie darf mehrere Themen berühren |
 | Arbeitspaket | ein Auftrag wie ein Ticket: eine Sache, die man danach ausprobieren kann |
 | Klärungspaket | ein Auftrag, dessen Ergebnis eine Antwort ist, etwa ein Versuch |
@@ -124,11 +127,12 @@ Wie sich die Spezifikation über Jahre ändert, ohne zum Flickwerk zu werden.
 
 ### Die Skills selbst
 
-Wie Aufwand und Verbrauch zur Aufgabe passen.
+Wie Aufwand und Verbrauch zur Aufgabe passen und verschiedene Agenten zum gleichen Ergebnis kommen.
 
 | Anforderung | Kennung | Stand |
 |---|---|---|
 | [Der Aufwand wächst mit der Aufgabe](docs/requirements/FR-SKILL-01.md) | FR-SKILL-01 | draft |
+| [Jeder Skill ist eindeutig](docs/requirements/FR-SKILL-05.md) | FR-SKILL-05 | draft |
 
 ## Later
 

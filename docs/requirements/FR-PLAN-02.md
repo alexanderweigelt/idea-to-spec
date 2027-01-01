@@ -4,9 +4,13 @@ Owner: REQUIREMENTS.md · Group: PLAN · Status: draft
 Jedes Fach muss von anerkannten Standards und vorhandenen Lösungen ausgehen und nur festlegen, was für den echten Gebrauch des nächsten Teils nötig ist.
 ## Beispiel
 - **Schlecht:** Die Projektleitung sagt Ja zu einem Bild mit großen Überschriften. Im Design steht davon nichts, und gebaut werden kleine.
+- **Schlecht:** Die Technik schreibt in 470 Wörtern vor, wie Formulare Kennungen verwalten. Jede Ausnahme wird zum Mangel.
+- **Gut:** „Jede Buchung entsteht je Absenden genau einmal.“ Wie, entscheidet, wer baut.
 - **Gut:** Das Bild benutzt genau die Größen aus dem Design. Was ihr daran gefällt, steht dort als Wert.
 ## Rationale
 Vorbelegt sind WCAG 2.2 AA für Oberflächen, die DSGVO bei Personenbezug in der EU, eine Lizenzprüfung und OWASP ASVS 5.0 für Sicherheit: Stufe 1, bei Anmeldung, Zahlungen oder gespeicherten personenbezogenen Daten Stufe 2 mit Bedrohungsanalyse nach STRIDE. Ein Kontaktformular, das nur eine E-Mail schickt, bleibt bei Stufe 1. Was sich daraus für alles ergibt, gehört zur [gemeinsamen Grundlage (FR-PLAN-04)](FR-PLAN-04.md).
+
+In einer Probe stammten 25 von 30 Regeln nicht von der Nutzerin. Sie machten drei Viertel jedes Pakets aus, und jede Behebung machte sie länger.
 source: delegated
 ## Acceptance criteria
 ### AC-PLAN-04 – Abweichung nur mit Grund
@@ -35,5 +39,13 @@ And steht fest, was bei leerem Inhalt, bei Erfolg und bei einem Fehler erscheint
 Given fertige Dokumente für Architektur und Sicherheit
 When man sie liest
 Then steht dort, wie man startet, testet, veröffentlicht und zurückkehrt und was später schwer zu ändern ist
-And hat jede Bedrohung eine prüfbare Maßnahme mit Quelle oder ein ausdrücklich angenommenes Risiko.
+And hat jede Bedrohung mit schwerer Folge eine prüfbare Maßnahme mit Quelle oder ein ausdrücklich angenommenes Risiko.
+```
+### AC-PLAN-33 – Zusage oder Technikregel
+```gherkin
+Given etwas, das für den Bau feststehen soll
+When ein Fach es aufschreibt
+Then ist es ein Kriterium, wenn die Nutzer es merken und sich darauf verlassen
+And ist es nur dann eine Regel, wenn zwei Bauende sonst verschieden entscheiden und daraus Schweres oder sichtbar Uneinheitliches folgt oder ein Gesetz, eine Vorgabe oder ein Standard es verlangt
+And enthält die Regel eine Pflicht und nennt das Ergebnis und woran man es sieht, nicht den Bauweg.
 ```

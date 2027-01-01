@@ -28,6 +28,7 @@ spacing:
 
 - Applies to: everything
 - Source: {{user, given, standard or delegated}}
+- People notice: {{in their words, if they notice it, pay for it, keep it running or can hardly change it; else delete}}
 
 {{Text `{colors.text}` on `{colors.background}`. ... Contrast at least 4.5:1.}}
 

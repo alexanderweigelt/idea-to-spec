@@ -14,6 +14,7 @@ source: user, delegated (Grenzen)
 Given ein Agent oder Mensch mit einer Aufgabe
 When er die AGENTS.md im Hauptordner liest
 Then weiß er, welche Dokumente er dafür braucht und welche nicht
+And genügt ihm zum Bauen und Abnehmen das Paket, das Schadensmaß und ein Aufruf des Prüfskripts, der nur seine Arbeit zeigt
 And wiederholt sie keine Regel, die dort steht, und keinen Stand, der mit dem nächsten Paket veraltet, etwa „noch ist nichts gebaut“.
 ```
 ### AC-PACK-21 – Der Ablauf steht fest
@@ -31,7 +32,7 @@ Then laufen seine Tests und die der Funktionen, deren Code es ändert; alle Test
 ```
 ### AC-PACK-23 – Wachsen nur mit Grund
 ```gherkin
-Given ein einmaliger Fehler oder gewachsene Regeln
+Given ein einmaliger Fehler, gewachsene Regeln oder eine neuere Vorlage
 When der Skill läuft
-Then entsteht aus dem einen Fehler keine neue Regel, und er schlägt vor, was zusammengelegt, ersetzt oder gestrichen wird.
+Then entsteht aus dem einen Fehler keine neue Regel, fehlt danach nichts, was die Vorlage inzwischen besser macht, und er schlägt vor, was zusammengelegt, ersetzt oder gestrichen wird.
 ```

@@ -14,6 +14,7 @@
 
 - Applies to: {{IDs of requirements or criteria, topic names or everything}}
 - Source: {{user, given, standard or delegated}}
+- People notice: {{in their words, if they notice it, pay for it, keep it running or can hardly change it; else delete}}
 
 {{Data: maintained by topic, used by topics. Nobody changes or deletes it before the effects on all of them are clear.}}
 
@@ -21,7 +22,7 @@
 
 ### ARC-RUN-01 – {{Start and test}}
 
-- Applies to: everything
+- Applies to: {{the first criterion that gets built}}
 - Source: {{...}}
 
 - Start: `{{command}}`
@@ -29,7 +30,7 @@
 
 ### ARC-PUBLISH-01 – {{Publish, back up, return}}
 
-- Applies to: {{the first requirement people use for real}}
+- Applies to: {{the first criterion people use for real}}
 - Source: {{...}}
 
 - Publish: `node scripts/spec-check.mjs --release && {{command}}`

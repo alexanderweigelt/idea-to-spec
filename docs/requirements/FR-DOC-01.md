@@ -27,6 +27,7 @@ And steht ein Beispiel mit echten Werten dabei, wo der Satz allein zwei Deutunge
 Given ein Mensch, der neu ins Projekt kommt
 When er das README und dann die Übersicht der Anforderungen öffnet
 Then erfährt er, was das Produkt tut, wie man es startet, was er zuerst liest und wie er etwas ändert
+And nennt die Übersicht bei jedem Thema das nächste Arbeitspaket und führt zu allen; das erzeugt das Prüfskript
 And ist die Übersicht nach Themen geordnet, jedes mit ein bis zwei Sätzen zum Zweck; wird sie zu lang, bekommt jedes Thema seine eigene Seite.
 ```
 ### AC-DOC-04 – Von Hand ändern

@@ -21,7 +21,7 @@ And legt es nicht mehr fest, als jetzt nötig ist.
 Given jemand, der nur ein Thema liest oder ein Paket daraus baut
 When er mit der Arbeit beginnt
 Then hat der Skill die Grundlage gelesen, und im Paket stehen ihre dafür geltenden Regeln im Wortlaut
-And sagt jede Regel, wofür sie gilt: für einzelne Anforderungen oder Kriterien, ein Thema oder alles, und zwar so eng, wie es ohne Schaden geht.
+And sagt jede Regel, wofür sie gilt: für einzelne Anforderungen oder Kriterien, ein Thema oder alles, und zwar so eng, wie es ohne Schaden geht; Einmaliges wie Veröffentlichen und Sichern gilt nur für das Kriterium, mit dem es gebraucht wird.
 ```
 ### AC-PLAN-14 – Gemeinsame Daten haben einen Verantwortlichen
 ```gherkin

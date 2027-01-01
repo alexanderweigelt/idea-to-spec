@@ -6,7 +6,8 @@
 
 - Applies to: {{IDs of requirements or criteria, topic names, everything or planning}}
 - Source: standard (ASVS 5.0, {{number}})
+- People notice: {{in their words, if they notice it, pay for it, keep it running or can hardly change it; else delete}}
 
-{{What the product does, and how somebody can see it: with this input, this happens.}}
+{{One duty and how somebody can see that it holds: with this input, this happens.}}
 
 ## Open questions

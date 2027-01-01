@@ -49,7 +49,7 @@ Then erscheint derselbe Text wie bei einem Mitglied, und es wird keine E-Mail ve
 <!-- end -->
 
 ## Rules
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal dhzylz) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal bdipbk) -->
 
 ### LEG-DATA-01 – Nur nötige Daten der Mitglieder
 - From: [LEGAL.md](../../LEGAL.md#leg-data-01--nur-nötige-daten-der-mitglieder)
@@ -79,14 +79,12 @@ Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5
 Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleihe“ speichert zu jeder Reservierung nur die Nummer des Mitglieds und liest den Namen dort nach. Niemand löscht ein Mitglied, solange es offene Reservierungen hat.
 <!-- end -->
 
-### ARC-RUN-01 – Starten, testen, veröffentlichen, zurückkehren
-- From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-run-01--starten-testen-veröffentlichen-zurückkehren)
+### ARC-RUN-01 – Starten und testen
+- From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-run-01--starten-und-testen)
 
-<!-- wording bihafq -->
+<!-- wording vrwvwx -->
 - Starten: `npm start`
 - Testen: ein Paket mit `npm test -- <Datei>`, alles mit `npm test`
-- Veröffentlichen: `npm run release`; der Befehl beginnt mit `node scripts/spec-check.mjs --release` und sichert vorher die Datenbankdatei
-- Zurückkehren: `npm run rollback` startet die vorige Version mit der gesicherten Datei; spätere Reservierungen gehen dabei verloren und werden vorher ausgegeben
 <!-- end -->
 
 ### SEC-ACCESS-01 – Jede Anfrage prüft die Rechte auf dem Server
@@ -106,6 +104,6 @@ Der Link enthält mindestens 128 Bit Zufall, gilt 30 Minuten und einmal. Gespeic
 ### ADR-STORE-01 – Eine Datenbankdatei auf dem Server
 - From: [decision record](../decisions/ADR-STORE-01.md)
 
-<!-- wording avjwkz -->
-SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt. Ein eindeutiger Schlüssel aus Gegenstand und Tag verhindert doppelte Reservierungen, nicht eine Abfrage vorher.
+<!-- wording lzyxio -->
+SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt.
 <!-- end -->

@@ -16,10 +16,11 @@ Ein Mitglied reserviert einen Gegenstand für einen Öffnungstag, findet ihn unt
 
 ## Check it with
 
-Zwei Browser, angemeldet als Anna und als Ben. Das heutige Datum lässt sich für Tests einstellen.
+- Zwei Browser, angemeldet als Anna und als Ben; ohne den zweiten genügt ein privates Fenster
+- Das heutige Datum, für Tests einstellbar; ohne das wird „Nur an Öffnungstagen“ mit den nächsten Ferien geprüft
 
 ## Criteria
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal ywhoaf) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal mpljcx) -->
 
 ### AC-LOAN-01 – Reserviert heißt für andere belegt
 - From: [Einen Gegenstand reservieren (FR-LOAN-01)](../requirements/FR-LOAN-01.md)
@@ -27,12 +28,13 @@ Zwei Browser, angemeldet als Anna und als Ben. Das heutige Datum lässt sich fü
 
 > Wenn ein angemeldetes Mitglied einen freien Gegenstand und einen Öffnungstag wählt, muss die Website den Gegenstand für dieses Mitglied und diesen Tag zurücklegen.
 
-<!-- wording rvbwkt -->
+<!-- wording obozwf -->
 ```gherkin
 Given die Bohrmaschine ist am Samstag, dem 8. Mai 2027, frei
 When Anna sie für diesen Tag reserviert
 Then sieht Anna sie unter „Meine Reservierungen“, auch nach dem Schließen des Browsers
-And steht sie bei Ben für diesen Tag als belegt, ohne Annas Namen.
+And steht sie bei Ben für diesen Tag als belegt, ohne Annas Namen
+And bleibt es bei dieser einen Reservierung, auch wenn Anna zweimal drückt oder es nach einem Abbruch noch einmal versucht.
 ```
 <!-- end -->
 
@@ -79,7 +81,7 @@ And kann Anna sie erneut reservieren, solange niemand schneller war.
 <!-- end -->
 
 ## Rules
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal oyhnfm) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal gboatj) -->
 
 ### LEG-DATA-01 – Nur nötige Daten der Mitglieder
 - From: [LEGAL.md](../../LEGAL.md#leg-data-01--nur-nötige-daten-der-mitglieder)
@@ -118,16 +120,6 @@ Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5
 Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleihe“ speichert zu jeder Reservierung nur die Nummer des Mitglieds und liest den Namen dort nach. Niemand löscht ein Mitglied, solange es offene Reservierungen hat.
 <!-- end -->
 
-### ARC-RUN-01 – Starten, testen, veröffentlichen, zurückkehren
-- From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-run-01--starten-testen-veröffentlichen-zurückkehren)
-
-<!-- wording bihafq -->
-- Starten: `npm start`
-- Testen: ein Paket mit `npm test -- <Datei>`, alles mit `npm test`
-- Veröffentlichen: `npm run release`; der Befehl beginnt mit `node scripts/spec-check.mjs --release` und sichert vorher die Datenbankdatei
-- Zurückkehren: `npm run rollback` startet die vorige Version mit der gesicherten Datei; spätere Reservierungen gehen dabei verloren und werden vorher ausgegeben
-<!-- end -->
-
 ### SEC-ACCESS-01 – Jede Anfrage prüft die Rechte auf dem Server
 - From: [SECURITY.md](../../SECURITY.md#sec-access-01--jede-anfrage-prüft-die-rechte-auf-dem-server)
 
@@ -138,6 +130,8 @@ Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt �
 ### ADR-STORE-01 – Eine Datenbankdatei auf dem Server
 - From: [decision record](../decisions/ADR-STORE-01.md)
 
-<!-- wording avjwkz -->
-SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt. Ein eindeutiger Schlüssel aus Gegenstand und Tag verhindert doppelte Reservierungen, nicht eine Abfrage vorher.
+<!-- wording lzyxio -->
+SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt.
 <!-- end -->
+
+Not inserted, because they apply to other functions: [Veröffentlichen und zurückkehren (ARC-PUBLISH-01)](../../ARCHITECTURE.md#arc-publish-01--veröffentlichen-und-zurückkehren)

@@ -22,6 +22,7 @@ test('every skill follows the standard and stays within 4 KB', () => {
   }
   const rules = path.join(skills, 'spec-requirements/assets/project/docs/PLANNING_RULES.md');
   assert.ok(fs.statSync(rules).size <= 4096);
+  for (const n of names) for (const part of ['**Result:**', '**Decide yourself:**', '**Start.**', '**Done when**', '**Do not finish**']) assert.ok(fs.readFileSync(path.join(skills, n, 'SKILL.md'), 'utf8').includes(part), `${n} does not say ${part}`);
   assert.ok(fs.statSync(path.join(skills, 'spec-rules/assets/AGENTS.md')).size <= 4096);
 });
 
@@ -45,6 +46,7 @@ test('setup adds everything and never overwrites what belongs to the project', (
   assert.equal(p.read('REQUIREMENTS.md'), '# Mine\n');
   assert.match(p.read('docs/PLANNING_RULES.md'), /## Talk[\s\S]*Always ask the board/);
   assert.match(p.read('docs/templates/REQUIREMENT.md'), /## Why so/);
+  assert.match(p.read('docs/WHAT_WEIGHS.md'), /# What weighs[\s\S]*Severe/);
   assert.match(p.read('scripts/spec-check.mjs'), /createHash/);
   p.write('scripts/spec-check.mjs', '// something else\n');
   assert.match(execFileSync('node', [setup, p.dir], { encoding: 'utf8' }), /NOT OURS/);
@@ -171,7 +173,7 @@ test('a changed shared value reaches every finished package until it is renewed'
 
 test('a new shared rule also reaches what is built, a trap does not', () => {
   const p = built();
-  p.edit('ARCHITECTURE.md', '- Starten: `npm start`', 'Trap: Der Port 3000 ist oft belegt.\n\n- Starten: `npm start`');
+  p.edit('ARCHITECTURE.md', 'Name, E-Mail-Adresse', 'Trap: Der Port 3000 ist oft belegt.\n\nName, E-Mail-Adresse');
   assert.equal(block(p.run().out, 'OPEN: specified'), ''); assert.doesNotMatch(p.run().out, /NOT AGREED/);
   assert.match(p.read(p.pkg('WP-LOAN-02')), /Trap: Der Port 3000/);
   p.edit('SECURITY.md', '## Open questions', '### SEC-LOG-01 – Keine Adressen in Protokollen\n\n- Applies to: everything\n- Source: standard (ASVS 5.0, V16)\n\nServerprotokolle enthalten keine E-Mail-Adressen.\n\n## Open questions');
@@ -181,8 +183,8 @@ test('a new shared rule also reaches what is built, a trap does not', () => {
 test('striking something built needs a removal that says what happens to the data', () => {
   const p = built();
   fs.rmSync(path.join(p.dir, 'docs/requirements/FR-LOAN-02.md'));
-  assert.match(p.run().out, /FR-LOAN-01\): "Leaves early", "Corrected later" has no answer/, 'a case loses its answer with it');
-  for (const n of ['01', '03']) p.write(`docs/requirements/FR-LOAN-${n}.md`, p.read(`docs/requirements/FR-LOAN-${n}.md`).replace(/: \S*\[.*AC-LOAN-04.*$/gm, ': cannot happen – niemand nimmt etwas zurück'));
+  p.write('REQUIREMENTS.md', p.read('REQUIREMENTS.md').replace(/^- (Leaves early|Corrected later): .*AC-LOAN-04.*$/gm, '- $1: AC-LOAN-04')); assert.match(p.run().out, /"Ausleihe" has no answer under "Cases" for "Leaves early", "Corrected later"/, 'a case loses its answer with it');
+  p.write('REQUIREMENTS.md', p.read('REQUIREMENTS.md').replace(/^- (Leaves early|Corrected later): AC-LOAN-04.*$/gm, '- $1: cannot happen – niemand nimmt etwas zurück'));
   p.run();
   assert.match(block(p.run().out, 'OPEN'), /AC-LOAN-04\): struck, still built\. No package/);
   const head = '# WP-LOAN-04 – Zurücknehmen entfällt\n\n- Kind: remove\n- Status: ready\n- Round: 0\n\n## Goal\n\nDer Knopf ist weg.\n\n## Not part of this package\n\nNothing is left out.\n\n## Removes\n\n### AC-LOAN-04\n';
@@ -277,7 +279,7 @@ test('finished packages are neither edited nor deleted, and rounds end', () => {
   p.git('rm', '-q', p.pkg('WP-MEMBER-01')); p.commit();
   assert.match(p.run().out, /finished package Anmelden.*was deleted/);
   p.edit(p.pkg('WP-LOAN-02'), 'Status: ready\n- Round: 0', 'Status: rejected\n- Round: 3');
-  assert.match(p.run().out, /third round started without a cause/); assert.match(p.run().out, /rejected in the third round/);
+  assert.match(p.run().out, /rejected in the third round/);
 });
 
 test('the script names built criteria without a test', () => {
@@ -335,10 +337,10 @@ test('two teams never share a topic, and one can release without the other', () 
 
 test('a large portal is stopped by no number', () => {
   const p = project();
-  p.edit('REQUIREMENTS.md', '## Later', '### Rechnungen\n\nWas ein Mitglied schuldet.\n\n## Later');
+  p.edit('REQUIREMENTS.md', '## Later', '### Rechnungen\n\nWas ein Mitglied schuldet.\n\n#### Cases\n\n- None: nur eine Anzeige\n\n## Later');
   for (let i = 1; i <= 300; i++) {
     const n = String(i).padStart(3, '0');
-    p.write(`docs/requirements/FR-BILL-${n}.md`, `# FR-BILL-${n} – Fall ${i}\n\n- Topic: Rechnungen\n- Source: given (contract § ${i})\n\n## Statement\n\nWenn Fall ${i} eintritt, muss das Portal ihn zeigen.\n\n## Why\n\nVertrag.\n\n## Cases\n\n- None: nur eine Anzeige\n\n## Acceptance criteria\n\n### AC-BILL-${n} – Fall ${i} sichtbar\n\n\`\`\`gherkin\nGiven Fall ${i}\nWhen man öffnet\nThen steht er da\n\`\`\`\n`);
+    p.write(`docs/requirements/FR-BILL-${n}.md`, `# FR-BILL-${n} – Fall ${i}\n\n- Topic: Rechnungen\n- Source: given (contract § ${i})\n\n## Statement\n\nWenn Fall ${i} eintritt, muss das Portal ihn zeigen.\n\n## Why\n\nVertrag.\n\n## Acceptance criteria\n\n### AC-BILL-${n} – Fall ${i} sichtbar\n\n\`\`\`gherkin\nGiven Fall ${i}\nWhen man öffnet\nThen steht er da\n\`\`\`\n`);
   }
   const t = Date.now(), r = p.run();
   assert.doesNotMatch(r.out, /TO FIX/); assert.ok(Date.now() - t < 10000);

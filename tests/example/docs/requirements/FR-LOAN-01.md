@@ -1,8 +1,8 @@
 # FR-LOAN-01 – Einen Gegenstand reservieren
 
 - Topic: Ausleihe
-- Source: user
-- Approved: project-lead (seal azbqzi)
+- Source: user ("Ich will es vorher zurücklegen lassen können.")
+- Approved: project-lead (seal jycntb)
 
 ## Statement
 
@@ -12,16 +12,6 @@ Wenn ein angemeldetes Mitglied einen freien Gegenstand und einen Öffnungstag w�
 
 Heute fahren Mitglieder umsonst zum Laden, weil jemand anderes schneller war.
 
-## Cases
-
-- Joins later: [Reserviert heißt für andere belegt (AC-LOAN-01)](#ac-loan-01--reserviert-heißt-für-andere-belegt)
-- Leaves early: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](FR-LOAN-02.md#ac-loan-04--zurückgenommen-heißt-wieder-frei)
-- Comes back: [Reserviert heißt für andere belegt (AC-LOAN-01)](#ac-loan-01--reserviert-heißt-für-andere-belegt)
-- Two at once: [Im selben Moment gewinnt nur einer (AC-LOAN-02)](#ac-loan-02--im-selben-moment-gewinnt-nur-einer)
-- Interrupted or repeated: [Leer, geklappt, schiefgegangen (UI-STATE-01)](../../DESIGN.md#ui-state-01--leer-geklappt-schiefgegangen)
-- Corrected later: [Zurückgenommen heißt wieder frei (AC-LOAN-04)](FR-LOAN-02.md#ac-loan-04--zurückgenommen-heißt-wieder-frei)
-- Unusual day or amount: [Nur an Öffnungstagen (AC-LOAN-03)](#ac-loan-03--nur-an-öffnungstagen)
-
 ## Acceptance criteria
 
 ### AC-LOAN-01 – Reserviert heißt für andere belegt
@@ -30,7 +20,8 @@ Heute fahren Mitglieder umsonst zum Laden, weil jemand anderes schneller war.
 Given die Bohrmaschine ist am Samstag, dem 8. Mai 2027, frei
 When Anna sie für diesen Tag reserviert
 Then sieht Anna sie unter „Meine Reservierungen“, auch nach dem Schließen des Browsers
-And steht sie bei Ben für diesen Tag als belegt, ohne Annas Namen.
+And steht sie bei Ben für diesen Tag als belegt, ohne Annas Namen
+And bleibt es bei dieser einen Reservierung, auch wenn Anna zweimal drückt oder es nach einem Abbruch noch einmal versucht.
 ```
 
 ### AC-LOAN-02 – Im selben Moment gewinnt nur einer
