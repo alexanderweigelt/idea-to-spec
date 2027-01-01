@@ -36,7 +36,7 @@ When die Projektleitung sie liest
 Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments, das Ziel neben ihren eigenen Worten, sodass eine Abschwächung auffällt
 And besteht die Nachricht nur aus dem, was das Prüfskript aus den Dokumenten zusammenstellt, dazu Anrede und Schlussfrage, ganz in ihrer Sprache; sonst trägt es ihre Zustimmung nicht ein
 And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da, wenn ein Irrtum schadet oder kostet; harmlose Zusätze sind in den Dokumenten gekennzeichnet und hier nur gezählt
-And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, Grenzen der Zusagen, offene Risiken im vollen Wortlaut, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
+And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, offene Risiken im vollen Wortlaut, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
 And bekommt sie nach einer Änderung nur gezeigt, was seitdem anders ist; ein „Ja, aber“ gilt mit ihren Worten, ohne eine zweite Seite
 And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.

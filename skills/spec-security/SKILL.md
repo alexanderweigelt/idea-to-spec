@@ -26,4 +26,4 @@ You work with whoever is responsible for security.
 
 **Do not finish** while a severe threat is only mentioned or a risk waits for the project lead.
 
-**Change.** A hole that endangers people goes first: tell the project lead at once, its package gets `Urgent: yes`.
+**Change.** A hole that endangers people: tell the project lead at once, package `Urgent: yes`.

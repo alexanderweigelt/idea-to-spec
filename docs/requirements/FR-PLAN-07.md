@@ -19,7 +19,7 @@ Then kommen sie zum selben Ja oder Nein.
 ```gherkin
 Given ein wichtiges Kriterium
 When der Skill es festhält
-Then hat er gefragt, wie es bestehen könnte, obwohl der Nutzen ausbleibt oder Schweres geschieht, und es geändert, bis kein solcher Weg mehr bleibt; harmlose Lücken dürfen bleiben.
+Then hat er gefragt, wie es bestehen könnte, obwohl der Nutzen ausbleibt oder Schweres geschieht, und es geändert, bis kein solcher Weg mehr bleibt; gesendet oder angezeigt gilt dabei nicht als gesehen; harmlose Lücken dürfen bleiben.
 ```
 ### AC-PLAN-27 – Der schwierige Alltagsfall gehört dazu
 ```gherkin

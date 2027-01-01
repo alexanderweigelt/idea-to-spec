@@ -36,5 +36,5 @@ Then gehört jedes Kriterium und jede Bauregel der Etappe zu mindestens einem Pa
 ```gherkin
 Given eine Regel im Paket, deren eigenes Kriterium erst später an der Reihe ist
 When jemand das Paket abnimmt
-Then gilt sie für alles, was dieses Paket baut, außer das Paket nimmt sie ausdrücklich aus.
+Then gilt sie für alles, was dieses Paket baut, außer das Paket nimmt sie ausdrücklich aus; was sie über ausgeschlossene Teile sagt, kommt mit diesen.
 ```

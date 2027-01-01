@@ -21,7 +21,7 @@ Today: {{how it goes now, or went the last time, from the first moment to the la
 
 #### Disturbed
 
-<!-- The same run, disturbed anywhere. In words what happens then to whom, and the ID that decides it. Or: cannot happen – why. Nothing to enter at all? Only "- None: why". Delete this comment. -->
+<!-- The same run, disturbed anywhere. In words what happens then to whom, and the ID that decides it. Those that cannot happen may share a line: "- Two at once, Corrected later: cannot happen – why". "As on the other day" is no answer: what is different here? Delete this comment. -->
 
 - Joins later: {{somebody or something is added when others have already begun; what counts for them from before?}}
 - Leaves early: {{drops out before the end; what still counts for them afterwards?}}

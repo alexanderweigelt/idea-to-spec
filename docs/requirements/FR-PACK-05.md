@@ -34,5 +34,5 @@ Then baut der Agent weiter, hält eine Annahme mit möglichen schädlichen Folge
 Given eine beim Bauen oder Abnehmen bestätigte Falle, in die der Nächste wieder liefe
 When das Paket fertig ist
 Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest
-And zeigt jedes noch offene Paket bei einer Regel oder einem Kriterium die bekannten Mängel, die es dazu schon gibt; was dort harmlos war, kann hier schwer sein.
+And zeigt ein offenes Paket die bekannten Mängel im Wortlaut nur bei dem, was es selbst neu baut; gibt es andere zu seinen Regeln, verweist es mit einem Satz auf die Übersicht, damit Pakete nicht mit jedem fertigen wachsen. Was dort harmlos war, kann hier schwer sein.
 ```

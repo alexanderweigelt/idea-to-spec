@@ -31,6 +31,7 @@ And stammen Versionen, Preise, Lizenzen und Grenzen aus einer aktuellen Quelle, 
 Given ein Ablauf des nächsten Teils
 When das Design fertig ist
 Then hat der Mensch die wichtigste Ansicht als Bild oder Wegwerfseite gesehen, die nur Werte und Regeln aus dem Design benutzt
+And ist er einmal um alles gebeten worden, was nur er hat und eine Ansicht zeigt, etwa Name, Logo, Kontakt und Texte; bis es da ist, steht ein gekennzeichneter Platzhalter
 And steht alles, was er daran bemerken würde, in den Regeln, sodass jemand ohne das Bild dasselbe baut
 And steht fest, was bei leerem Inhalt, bei Erfolg und bei einem Fehler erscheint und wie man etwas rückgängig macht.
 ```

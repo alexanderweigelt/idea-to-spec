@@ -15,10 +15,10 @@ Given eine neue, geänderte oder beim Bauen gescheiterte Kernfunktion
 When der Skill sie plant oder für später vormerkt
 Then bittet er zuerst ohne Auswahlmöglichkeiten darum, das letzte Mal zu erzählen: wer was tat und was schiefging
 And schreibt er je Ablauf einen echten Tag mit dem Produkt auf, mit Uhrzeiten vom ersten Anlass, bis alle haben, was sie wollten, und für jede Rolle ihren eigenen Tag über alle Funktionen: was sie tut, weiß und als Nächstes braucht
-And zeigt er den Tag als kurze Geschichte und fragt, ob es so zugeht und was fehlt
+And zeigt er den Tag als kurze Geschichte und fragt, ob es so zugeht, wer wen vertritt, was fehlt und was man sich wünscht
 And nennt jeder Schritt das Kriterium, das ihn regelt, oder wer sich außerhalb des Produkts darum kümmert
 And hat alles, was heute schiefgeht, eine Antwort: Kriterium, spätere Funktion, offene Frage oder wer es außerhalb regelt
-And ist derselbe Tag einmal mit jedem festen Fall gestört: später dazu, früher weg, zurück, zwei zugleich, unterbrochen oder wiederholt, nachträglich berichtigt, besonderer Tag oder besondere Menge; die Antwort sagt in Worten, was dann geschieht
+And ist derselbe Tag einmal mit jedem festen Fall gestört: später dazu, früher weg, zurück, zwei zugleich, unterbrochen oder wiederholt, nachträglich berichtigt, besonderer Tag oder besondere Menge; die Antwort sagt in Worten, was dann geschieht, und mehrere Fälle teilen sich eine Zeile nur, wenn sie nicht eintreten können; „wie an einem anderen Tag“ ist keine Antwort, denn dahinter verschwand Schweres
 And nimmt das Prüfskript keine Freigabe an, solange ein Thema der Etappe in keinem vollständigen Tag vorkommt, und legt den Tag bei jeder Änderung einer Anforderung seiner Themen wieder vor
 And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig ausschließen.
 ```

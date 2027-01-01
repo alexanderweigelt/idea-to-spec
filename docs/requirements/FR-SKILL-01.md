@@ -15,6 +15,7 @@ Ohne gemeinsames Maß behandelt jeder Schritt jeden Rand gleich, und die Arbeit 
 |---|---|
 | **Schwer** | falsches Geld; Gespeichertes geht verloren oder ändert sich unbemerkt; Unbefugte sehen oder ändern etwas; eine Rechtspflicht wird verletzt; der versprochene Nutzen bleibt im gewöhnlichen Gebrauch aus |
 | **Gewöhnlich** | höchstens ein Missgeschick zugleich, etwa Netz weg oder zurückgeblättert; mehrere Menschen zur selben Zeit, zwei Tabs oder zwei Geräte sind kein Missgeschick, sondern Gebrauch |
+| **Nicht weiterkommen** | weder was die Seite sagt noch neu laden hilft |
 | **Nicht schwer** | nicht Gespeichertes neu eintippen; ein Doppel oder Rest, der nirgends zählt, nichts blockiert und nichts enthält, was löschbar sein muss; ob ihn jemand sieht, ist gleich |
 source: user, delegated (4 KB, genaue Grenzen des Maßes)
 ## Acceptance criteria

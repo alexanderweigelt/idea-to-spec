@@ -23,13 +23,13 @@ Only you may change the documents of several subjects.
    >
    > No wishes, no style, no changes.
 
-4. **Resolve.** Judge each report yourself. A severe one becomes a criterion or an example in one, never a longer rule. Not severe, but unclear: reword the sentence in place. List 2: mark it, name the ID, correct "Applies to". Drop the rest.
+4. **Resolve.** Judge each yourself. A severe one becomes a criterion or an example in one, never a longer rule. Not severe, but unclear: reword the sentence in place. List 2: mark it, name the ID, correct "Applies to". Drop the rest.
 5. **Legal questions** still open: the project lead decides on each risk. If they accept it, it becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk`.
-6. **Ask for approval** of the stage title with the page `ask` prints. Did they give you the whole project to decide? Tell them, use `delegated`.
+6. **Ask for approval** of the stage title with the page `ask` prints. The whole project is yours to decide? Tell them, use `delegated`.
 7. **Record it:** `node scripts/spec-check.mjs approve "<stage title>" --by project-lead --message <file with what you sent>`, for a change only its IDs. "Yes, but ...": change it and add `--said "<their words>"`. More changed than they said? Send only that: `ask ... --since <page>`. Somebody else looks after a subject? They approve their rules.
 
 **Done when** the approval is recorded and the script has nothing to fix.
 
 **Do not finish** while a severe report is unresolved, a legal risk is undecided or the project lead has not answered.
 
-**Same words, same meaning?** The script shows a changed wording you did not write: record `same` only if every builder and tester would do the same as before, `no-rebuild` with the reason if what is built already complies with a rule. In doubt it is new work.
+**Same words, same meaning?** For a changed wording you did not write: record `same` only if every builder and tester would do as before, `no-rebuild` with the reason if what is built already complies. In doubt it is new work.

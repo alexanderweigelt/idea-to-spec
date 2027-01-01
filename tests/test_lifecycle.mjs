@@ -12,6 +12,7 @@ const later = { from: 'höchstens drei Monate', to: 'höchstens zwei Monate' };
 // Another package as somebody would write it by hand.
 const pack = (p, id, { kind = 'build', needs = '', body }) => p.write(p.pkg(id), `# ${id} – Paket ${id}\n\n- Kind: ${kind}\n- Status: ready\n- Round: 0\n${needs ? `- Needs: ${needs}\n` : ''}\n## Goal\n\nEtwas ausprobieren.\n\n${kind === 'clarify' ? '## Who\n\nJemand mit iPhone.' : '## Not part of this package\n\nNothing is left out.'}\n\n${body}\n`);
 const clean = (p, ...a) => { const r = p.run(...a); assert.equal(r.code, 0, r.out); return r; };
+const LISTED = 'docs/packages/README.md';
 const clean2 = (p) => p.run().out;
 const entryOf = (p, w, id) => p.read(p.pkg(w)).match(new RegExp(`### ${id} [\\s\\S]*?<!-- end -->`))?.[0] ?? '';
 const wording = (p, w, id) => entryOf(p, w, id).match(/<!-- wording \w+ -->([\s\S]*)<!-- end -->/)?.[1] ?? '';
@@ -206,7 +207,7 @@ Today: Man fährt auf gut Glück hin.
 
 #### Disturbed
 
-- None: die Fälle stehen hier nicht, das Beispiel bleibt kurz
+- Joins later, Leaves early, Comes back, Two at once, Interrupted or repeated, Corrected later, Unusual day or amount: cannot happen – das Beispiel bleibt kurz
 
 `;
 const withDay = (day = DAY) => { const p = project(); p.edit('REQUIREMENTS.md', /(### (?:Mitglieder|Ausleihe)\n[\s\S]*?)#### Cases\n[\s\S]*?(?=<!-- catalog)/, '$1'); p.edit('REQUIREMENTS.md', /(### Ausleihe\n[\s\S]*?)#### Cases\n[\s\S]*?(?=<!-- catalog)/, '$1'); p.edit('REQUIREMENTS.md', '## Stage\n', `${day}## Stage\n`); p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien'); return p; };
@@ -221,7 +222,9 @@ test('a real day takes the place of the cases, and what it leaves open is named'
   gap(' – later: Mahnen', '', /lacks what decides "Went wrong: Jemand brachte/);
   gap(' – AC-LOAN-05', '', /lacks what decides "2\. Fr 17:00 Bo/);
   gap(/- Ladendienst: .*\n/, '', /"Each one's day" for Ladendienst/);
-  gap(/- None: .*\n/, '- Two at once: AC-LOAN-02\n', /"Disturbed" for "Joins later".*"Two at once"/);
+  gap(/- Joins later, .*\n/, '- Two at once: AC-LOAN-02\n', /"Disturbed" for "Joins later".*"Two at once"/);
+  gap(/- Joins later, .*\n/, '- None: gleiche Störungen wie am anderen Tag\n', /"Disturbed" for "Joins later"/);
+  gap(': cannot happen – das Beispiel bleibt kurz', ': wie am anderen Tag, AC-LOAN-02', /"Disturbed" for "Joins later"/);
 });
 
 test('somebody uninvolved sees how it goes today, and the planner\'s day only when they ask for it', () => {
@@ -389,13 +392,40 @@ test('what nobody said does not pass for their words, and what is severe later d
   p.run('approve', 'frame', T, '--by', 'project-lead'); assert.doesNotMatch(p.run().out, /GONE FROM/);
 });
 
-test('what acceptance found reaches every package that builds on the same', () => {
+test('a known flaw stands where the same is built anew, elsewhere one sentence leads to the list', () => {
   const p = built(), w = 'WP-LOAN-02', rule = 'UI-STATE-01';
   p.edit(p.pkg(w), '## Unchecked', `## Known flaws\n\n- ${rule} – Seite springt beim Laden. Nobody loses anything.\n- ${rule} – Satz steht zu weit links. Nobody loses anything.\n\n## Unchecked`);
   p.finish(w); pack(p, 'WP-LOAN-07', { body: '## Criteria\n\n### AC-LOAN-02' }); pack(p, 'WP-LOAN-08', { body: '## Criteria\n\n### AC-LOAN-03' });
   const out = p.run().out, known = block(out, 'KNOWN FLAWS'); assert.match(known, /springt/); assert.match(known, /zu weit links/, 'two at the same rule are two');
-  for (const id of ['WP-LOAN-07', 'WP-LOAN-08']) { const e = entryOf(p, id, rule); assert.match(e, /Known flaw in \[.*weigh it anew.*springt/); assert.match(e, /zu weit links/); }
-  assert.doesNotMatch(entryOf(p, w, rule), /weigh it anew/, 'the finished package stays');
+  for (const id of ['WP-LOAN-07', 'WP-LOAN-08']) { const t = p.read(p.pkg(id)); assert.doesNotMatch(t, /springt/); assert.equal(t.match(/known flaws\]\(README\.md#known-flaws\)/g).length, 1, 'two flaws, one sentence'); }
+  assert.match(p.read(LISTED), /## Known flaws/); assert.doesNotMatch(p.read(p.pkg(w)), /README\.md#known-flaws/, 'the finished package stays');
+  pack(p, 'WP-LOAN-09', { needs: w, body: `## Renews\n\n### ${rule}\n\n## Check\n\nJede Seite öffnen.` }); p.run();
+  const e = entryOf(p, 'WP-LOAN-09', rule); assert.match(e, /Known flaw in \[.*weigh it anew.*springt/); assert.match(e, /zu weit links/);
+});
+
+test('a second round is told what reads differently and what the fix touched, not everything', () => {
+  const p = built(), w = 'WP-LOAN-02';
+  p.git('switch', '-qc', `package/${w}`); p.set(w, 'ready', 'building'); clean(p); p.commit();
+  p.edit(p.pkg(w), 'Status: building\n- Round: 0', 'Status: rejected\n- Round: 1');
+  p.edit(p.pkg(w), '## Unchecked', '## Open defects\n\n- Violated: AC-LOAN-05. Freitag öffnen, die Seite ist leer.\n\n## Unchecked'); clean(p); p.commit('rejected');
+  const then = p.git('rev-parse', 'HEAD').slice(0, 10);
+  p.edit(p.pkg(w), /## Open defects[\s\S]*?(?=## Unchecked)/, '$&## Cause\n\nNur heute war bekannt.\n\n'); p.set(w, 'rejected', 'building');
+  p.edit('DESIGN.md', /(### UI-STATE-01[\s\S]*?)(?=\n###|\n## )/, '$1\nAssumption: Ein Satz genügt.\n'); p.edit(p.pkg(w), 'Status: building\n- Round: 1', 'Status: review\n- Round: 2'); p.run(); p.commit('fixed');
+  const out = p.run(w).out; assert.match(out, new RegExp(`git log -p --first-parent --no-merges ${then}\\.\\.`));
+  assert.match(out, /Reads differently since then: nothing\./, 'an assumption makes no full acceptance'); assert.match(out, /New assumptions.*: UI-STATE-01\./);
+});
+
+test('a legal document in the wrong folder is named, and what is saved is complete', () => {
+  const p = project(); p.write('docs/LEGAL.md', '# Legal\n\n### LEG-DATA-01 – Löschen\n\n- Applies to: everything\n- Source: given\n\nAuf Wunsch wird gelöscht.\n');
+  assert.match(block(p.run().out, 'TO FIX'), /docs\/LEGAL\.md:1: Nobody reads this file here/);
+  p.run('save', 'legal'); assert.equal(p.git('status', '--porcelain', '--', 'docs').trim(), '', 'nothing stays behind');
+});
+
+test('the page names a later function once, however much can go wrong there', () => {
+  const p = project(), T = 'Gegenstände reservieren';
+  p.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
+  p.edit('REQUIREMENTS.md', '- Nothing: diese Etappe hält das Ziel schon ganz.', '- Mahnen: Wer zu spät ist, bekommt am Abend eine Erinnerung. (Ausleihe)\n  - Severe: Die Mahnung trifft den Falschen. Not yet: Es gibt keine.\n  - Severe: Niemand wird gemahnt. Not yet: Es gibt keine.');
+  const page = p.run('ask', T).out; assert.match(page, /\n- Mahnen: Die Mahnung trifft den Falschen\. Niemand wird gemahnt\.\n/); assert.doesNotMatch(page, /bekommt am Abend/);
 });
 
 test('one approval for each stage, after all subjects', () => {

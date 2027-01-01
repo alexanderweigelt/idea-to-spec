@@ -34,6 +34,6 @@ Then sagt er, was fehlt und wer es liefert, oder warum das Fach entfällt.
 ```gherkin
 Given personenbezogene Daten, fremde Inhalte oder Dienste Dritter, etwa ein Kontaktformular
 When die Anforderungen stehen
-Then nennt der Skill die rechtlichen Fragen, und eine Fachperson beantwortet sie in LEGAL.md, solange es keinen eigenen Skill dafür gibt
+Then nennt der Skill die rechtlichen Fragen, und eine Fachperson beantwortet sie, solange es keinen eigenen Skill dafür gibt; der Anforderungs-Skill trägt die Antworten in LEGAL.md ein und schließt das Fach ab
 And bleibt etwas offen, entscheidet die Projektleitung vor der Freigabe ausdrücklich über das Risiko.
 ```

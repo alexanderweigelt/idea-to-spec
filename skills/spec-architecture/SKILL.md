@@ -11,7 +11,7 @@ You work with whoever is responsible for technology.
 - **Decide yourself:** technology, structure, shared data.
 - **Put forward and wait:** what people must set up, pay for, keep running or can hardly change.
 
-**Start.** Read docs/PLANNING_RULES.md and follow it. Needs: requirements, and design if there is a user interface. Look at the existing code and its versions.
+**Start.** Read docs/PLANNING_RULES.md and follow it. Needs: requirements, and design if there is a user interface. Look at existing code and versions.
 
 1. **Existing and simple first.** A finished product, then what the project already uses, then the fewest well-kept parts. Versions, prices, licences and limits come from a current source, not from memory.
 2. **Hold this technology against** the difficulties and real days of the stage. Can it keep every promise, also with huge input or a failing service? If not, an open question for the requirements; if unsure, a trial (CLARIFY.md).
@@ -24,4 +24,4 @@ You work with whoever is responsible for technology.
 
 **Do not finish** while a cost, a task for a person or a step that is hard to undo has not been put forward, or a version, price or limit has no source.
 
-**Change.** A replaced decision gets a new record; the old one stays with `status: superseded by ADR-...`. Hear every topic that uses the data. Delete a builder's `Trap: ...` once it no longer applies.
+**Change.** A replaced decision gets a new record; the old one stays with `status: superseded by ADR-...`. Hear all who use the data. Delete a builder's `Trap: ...` once it no longer applies.
