@@ -4,6 +4,8 @@
 
 ## Goal
 
+- Source: user ("{{their own words}}")
+
 {{What is better for whom once it exists. Only what can be kept; a remaining limit stands right here.}}
 
 ## Users
@@ -38,5 +40,12 @@
 ### {{Topic, from docs/templates/TOPIC.md}}
 
 ## Later
+
+### Needed for the goal
+
+- {{Function that comes later}} ({{topic}})
+  - Severe: {{in words what could do severe harm there and is not solved yet, one line each; or "nothing found"}}
+
+### Ideas
 
 ## Open questions

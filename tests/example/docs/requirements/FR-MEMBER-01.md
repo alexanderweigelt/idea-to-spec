@@ -1,7 +1,7 @@
 # FR-MEMBER-01 – Anmelden mit einem Link per E-Mail
 
 - Topic: Mitglieder
-- Source: user
+- Source: user ("Bloß kein Passwort, das vergessen alle.")
 - Approved: project-lead (seal qyeapz)
 
 ## Statement

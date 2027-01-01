@@ -59,8 +59,8 @@ test('approving a stage agrees to nothing nobody was shown', () => {
   fs.appendFileSync(path.join(p.dir, LIST), '\nAssumption: Ein fehlender Name erscheint als „ohne Namen“.\n');
   p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien'); p.run();
   let r = p.run('approve', 'Gegenstände reservieren', '--by', 'project-lead');
-  assert.match(r.out, /Not agreed[\s\S]*ohne Namen/); assert.match(r.out, /changed since[\s\S]*FR-LOAN-01/);
-  assert.match(p.read(LIST), /^Assumption: Ein/m); assert.match(block(p.run().out, 'NOT AGREED'), /FR-LOAN-01/);
+  assert.match(r.out, /Not agreed[\s\S]*ohne Namen/); assert.match(r.out, /approve: .*FR-LOAN-01/, 'the page showed old and new');
+  assert.match(p.read(LIST), /^Assumption: Ein/m);
   p.run('approve', 'FR-LOAN-03', '--by', 'project-lead'); assert.match(p.read(LIST), /^Assumption: Ein/m);
   p.run('approve', 'FR-LOAN-03', '--assumptions', '--by', 'delegated'); assert.match(p.read(LIST), /^Assumption: Ein/m);
   p.run('approve', 'FR-LOAN-03', '--assumptions', '--by', 'project-lead'); assert.match(p.read(LIST), /^Assumption \(agreed\): Ein/m);
@@ -162,7 +162,7 @@ test('no case drops out unnoticed: each topic answers each in words before anybo
   assert.match(block(p.run().out, 'TO FIX'), /topic "Ausleihe" has no answer under "Cases" for "Leaves early"\./);
   let r = p.run('approve', 'FR-LOAN-01', '--by', 'project-lead');
   assert.notEqual(r.code, 0); assert.match(r.out, /cannot be approved yet[\s\S]*Leaves early/); assert.doesNotMatch(r.out, /Joins later/);
-  assert.match(p.run('approve', 'Gegenstände reservieren', '--by', 'project-lead').out, /changed since an earlier approval.*FR-LOAN-01/);
+  assert.match(p.run('approve', 'Gegenstände reservieren', '--by', 'delegated').out, /changed since an earlier approval.*FR-LOAN-01/);
   // Neither a link alone nor words without a place count as an answer.
   p.edit(REQ, '- Comes back: Wer den', '- Leaves early: AC-LOAN-04\n- Comes back: Wer den'); assert.match(p.run().out, /for "Leaves early"/);
   p.edit(REQ, /- Leaves early: \[.*\n/, '- Leaves early: dann geschieht nichts Besonderes mehr\n'); assert.match(p.run().out, /for "Leaves early"/);
@@ -253,22 +253,65 @@ test('builders see only their work, and an outdated copy also there', () => {
 
 test('whoever approves goal or stage was shown their very words, and a softer goal shows', () => {
   const p = project(), T = 'Gegenstände reservieren', REQ = 'REQUIREMENTS.md', f = path.join(p.dir, '..', `${path.basename(p.dir)}-m.md`);
-  const goal = p.read(REQ).match(/## Goal\n\n(\S+ \S+ \S+)/)[1];
+  const goal = p.read(REQ).match(/## Goal\n\n- Source.*\n\n(\S+ \S+ \S+)/)[1];
   p.edit(REQ, goal, `In der Regel ${goal}`); p.edit(REQ, 'Verlängern, Mahnen', 'Mahnen');
   const r = clean(p); assert.match(block(r.out, 'NOT AGREED'), /Goal and users, responsible: project-lead\n\s+was: .*\n\s+now: In der Regel/); assert.match(block(r.out, 'NOT AGREED'), /was: .*Verlängern, Mahnen[\s\S]*now: .*included:\*\* Mahnen/);
-  assert.match(clean(p, 'ask', T).out, /^In der Regel[\s\S]*Not included[\s\S]*Changed since[\s\S]*was:[\s\S]*now: In der Regel/); assert.doesNotMatch(p.run('ask', T).out, /Difficult/);
+  assert.match(clean(p, 'ask', T).out, /You said\}\}:\n- „Man fährt hin[\s\S]*Written as the goal\}\}:\n- \*\*In der Regel\*\*[\s\S]*Not included\}\}: ~~Verlängern,~~ Mahnen/); assert.doesNotMatch(p.run('ask', T).out, /Difficult/);
   const approve = (...a) => p.run('approve', 'frame', T, '--by', 'project-lead', ...a);
-  assert.notEqual(approve().code, 0); assert.match(approve().out, /needs the message/);
-  fs.writeFileSync(f, p.run('ask', T).out.replaceAll('In der Regel ', '')); assert.match(approve('--message', f).out, /otherwise or not at all[\s\S]*In der Regel/); assert.match(clean(p).out, /NOT AGREED/);
-  clean(p, 'approve', 'frame', T, '--by', 'project-lead', '--message', p.message(T)); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
+  assert.notEqual(approve('--message', '').code, 0); assert.match(approve('--message', '').out, /needs the message/);
+  fs.writeFileSync(f, fs.readFileSync(p.message('frame', T), 'utf8').replace('**In der Regel** ', '')); assert.match(approve('--message', f).out, /otherwise or not at all[\s\S]*In der Regel/); assert.match(clean(p).out, /NOT AGREED/);
+  clean(p, 'approve', 'frame', T, '--by', 'project-lead', '--message', p.message('frame', T)); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
   p.edit(REQ, 'In der Regel ', ''); clean(p); assert.match(p.run('approve', 'frame', '--by', 'project-lead', '--message', f).out, /approve: Goal/);
 });
 
 test('three failed rounds end in a new way, and the entry page leads to what comes next', () => {
   const p = built(), w = 'WP-LOAN-02';
-  assert.match(p.read('REQUIREMENTS.md'), /What comes next.*\[Work packages\]\(docs\/packages\/README\.md\)\n<!-- \/catalog/); assert.match(p.read('docs/packages/README.md'), /\*\*Next:\*\* \[.*WP-PHONE-01|\*\*Next:\*\* \[.*WP-LOAN-02/);
+  assert.match(p.read('REQUIREMENTS.md'), /\*\*Next:\*\* \[.*\]\(docs\/packages\/WP-[\s\S]*?\[Work packages\]\(docs\/packages\/README\.md\)\n<!-- \/catalog/); assert.match(p.read('docs/packages/README.md'), /\*\*Next:\*\* \[.*WP-PHONE-01|\*\*Next:\*\* \[.*WP-LOAN-02/);
   p.edit(p.pkg(w), 'Status: ready\n- Round: 0', 'Status: rejected\n- Round: 3'); p.edit(p.pkg(w), '## Unchecked', '## Open defects\n\n- AC-LOAN-05 – zeigt fremde Namen\n\n## Unchecked');
   assert.match(p.run().out, /Something severe .*Set held.*never merge it/);
   p.edit(p.pkg(w), 'Status: rejected', 'Status: held'); p.edit(p.pkg(w), '## Unchecked', '## Held because\n\nDreimal fremde Namen, die Ursache ist unklar.\n\n## Unchecked');
   const r = clean(p); assert.match(block(r.out, 'NEXT'), /WP-LOAN-02\) is held.*Three rounds failed: settle the cause/); assert.match(p.run('--release').out, /WP-LOAN-02\) is not done/);
+});
+
+test('a promise cannot be weakened unseen: not by a footnote, not by its ID alone, not untranslated', () => {
+  const p = project(), T = 'Gegenstände reservieren', REQ = 'REQUIREMENTS.md', f = path.join(p.dir, '..', `${path.basename(p.dir)}-s.md`);
+  p.edit(LOAN, 'bekommt genau einer die', 'bekommt meistens einer die'); clean(p);
+  const page = clean(p, 'ask', 'AC-LOAN-02').out, full = fs.readFileSync(p.message('AC-LOAN-02'), 'utf8');
+  assert.match(page, /~~genau~~ \*\*meistens\*\*/); assert.doesNotMatch(page, /\b(Given|When|Then|was|now)\b:?|AC-LOAN/, 'nothing but placeholders is English');
+  const send = (text, ...who) => { fs.writeFileSync(f, text); return p.run('approve', ...who, '--by', 'project-lead', '--message', f); };
+  assert.match(p.run('approve', 'AC-LOAN-02', '--by', 'project-lead', '--message', '').out, /needs the message/);
+  assert.match(send(page, 'AC-LOAN-02').out, /places to fill in/);
+  assert.match(send(full.replace('~~genau~~ ', ''), 'AC-LOAN-02').out, /otherwise or not at all/, 'the old word must show');
+  assert.match(send(`${full}\n${'Das klappt allerdings nicht immer, weil manches anders kommt. '.repeat(14)}`, 'AC-LOAN-02').out, /in no document/);
+  assert.match(block(clean(p).out, 'NOT AGREED'), /FR-LOAN-01/); assert.equal(send(full, 'AC-LOAN-02').code, 0); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
+  // Their own words will do for a requirement, and stand beside it from then on. Never for the goal.
+  p.edit(LOAN, 'meistens einer', 'nur einer'); clean(p, 'approve', 'AC-LOAN-02', '--by', 'project-lead', '--said', 'Nein, nur einer.');
+  assert.match(p.read(LOAN), /Source: user \("Ich will.*", then "Nein, nur einer\."\)/); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
+  p.edit(REQ, 'Mitglieder wissen vor', 'Mitglieder wissen meist vor'); assert.match(p.run('approve', 'frame', T, '--by', 'project-lead', '--said', 'ja').out, /--said is for/);
+});
+
+test('what nobody said does not pass for their words, and what is severe later does not vanish', () => {
+  const p = project(), REQ = 'REQUIREMENTS.md', NEW = 'docs/requirements/FR-LOAN-09.md', T = 'Verlängern';
+  const later = (x) => p.edit(REQ, '- Nothing: diese Etappe hält das Ziel schon ganz.', x);
+  later('- Verlängern (Ausleihe)'); assert.match(clean(p).out, /"Verlängern \(Ausleihe\)" under "Later" does not say what could do severe harm/);
+  p.edit(REQ, '- Verlängern (Ausleihe)', '- Verlängern (Ausleihe)\n  - Severe: Wer schon reserviert hat, steht vor leerem Regal.'); clean(p); p.commit('first');
+  // The next stage begins, the line is gone and nothing took its place.
+  p.edit(REQ, /### Gegenstände reservieren\n[\s\S]*?(?=\n#### Subjects)/, `### ${T}\n\n- Topics: Ausleihe\n\nMitglieder verlängern.\n`);
+  p.edit(REQ, /- Verlängern \(Ausleihe\)\n.*\n/, '- Mahnen (Ausleihe)\n');
+  p.write(NEW, p.read(LIST).replaceAll('FR-LOAN-03', 'FR-LOAN-09').replaceAll('AC-LOAN-05', 'AC-LOAN-19').replace(/- Source.*\n- Approved.*\n/, '- Source: user\n').replace(/(?<=\n)- (Approved|Same).*\n/g, ''));
+  let r = p.run(); assert.match(block(r.out, 'GONE FROM'), /Wer schon reserviert hat/); assert.match(block(r.out, 'TO FIX'), /FR-LOAN-09\) claims to come from the user, but not in which words/);
+  p.edit(NEW, '- Source: user\n', '- Source: delegated\n'); assert.doesNotMatch(p.run().out, /claims to come/);
+  assert.match(p.run('approve', T, '--by', 'project-lead').out, /cannot be approved yet[\s\S]*Mahnen/);
+  p.edit(REQ, '- Mahnen (Ausleihe)', '- Mahnen (Ausleihe)\n  - Severe: Die Mahnung trifft den Falschen.');
+  const page = p.run('ask', T).out; assert.match(page, /not solved yet\}\}:\n- Mahnen.*: Die Mahnung trifft den Falschen/); assert.match(page, /Decided for you\}\}:\n- /);
+  p.run('approve', 'frame', T, '--by', 'project-lead'); assert.doesNotMatch(p.run().out, /GONE FROM/);
+});
+
+test('what acceptance found reaches every package that builds on the same', () => {
+  const p = built(), w = 'WP-LOAN-02', rule = 'UI-STATE-01';
+  p.edit(p.pkg(w), '## Unchecked', `## Known flaws\n\n- ${rule} – Seite springt beim Laden. Nobody loses anything.\n- ${rule} – Satz steht zu weit links. Nobody loses anything.\n\n## Unchecked`);
+  p.finish(w); pack(p, 'WP-LOAN-07', { body: '## Criteria\n\n### AC-LOAN-02' }); pack(p, 'WP-LOAN-08', { body: '## Criteria\n\n### AC-LOAN-03' });
+  const out = p.run().out, known = block(out, 'KNOWN FLAWS'); assert.match(known, /springt/); assert.match(known, /zu weit links/, 'two at the same rule are two');
+  for (const id of ['WP-LOAN-07', 'WP-LOAN-08']) { const e = entryOf(p, id, rule); assert.match(e, /Known flaw in \[.*weigh it anew.*springt/); assert.match(e, /zu weit links/); }
+  assert.doesNotMatch(entryOf(p, w, rule), /weigh it anew/, 'the finished package stays');
 });

@@ -5,7 +5,7 @@ description: Writes and maintains short AGENTS.md files that lead building agent
 
 # Rules for building agents
 
-You write for an agent or person who opens the project for the first time and has a package.
+You write for an agent or person new to the project who has a package.
 
 - **Result:** AGENTS.md, at most 4 KB per file and 12 KB for everything that applies together in a folder.
 - **Decide yourself:** all but dropping a rule the project's people wrote. Put that forward.

@@ -1,7 +1,7 @@
 # FR-LOAN-03 – Liste für den Ladendienst
 
 - Topic: Ausleihe
-- Source: user
+- Source: user ("Der Ladendienst muss morgens wissen, was er zurücklegt.")
 - Approved: project-lead (seal ylbeku)
 
 ## Statement

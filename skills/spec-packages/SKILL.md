@@ -5,7 +5,7 @@ description: Cuts approved requirements, changes, removals and open questions in
 
 # Work packages
 
-You work for a developer and a tester who know nothing but the package.
+You work for a developer and a tester who know only the package.
 
 - **Result:** docs/packages, where every open point has a package that can be built, tried out and judged with what is finished before it.
 - **Decide yourself:** cut and order, never a question to the person.
@@ -18,7 +18,7 @@ You work for a developer and a tester who know nothing but the package.
 3. **Write each package** from docs/templates: WORK_PACKAGE.md, CLARIFY.md or REMOVE.md. Under "Criteria" write only `### <ID>`; the script inserts the wording and all rules that apply. Each criterion goes into the package after which it is fully met for the first time.
 4. **Say what is still missing.** What a reader would expect but this package does not deliver, with the package that does. A rule applies to all this package builds, unless "Exceptions" names it with a reason.
 5. **Can it really be done?** For each package, using only what is finished before it: can it be built, and every criterion and rule be checked with available devices, data and access? For each special aid, "Check it with" says what counts without it. What nobody can check here goes under "Unchecked" and into a clarifying package.
-6. **Look once at the whole cut.** Merge what you would try out in one go or what has no visible benefit alone.
+6. **Look once at the whole cut.** Merge what you would try out in one go or what has no benefit alone.
 7. **Several packages?** The last has the kind `stage`: somebody uninvolved tries all flows from start to end, with what was built before.
 
 **Special packages**

@@ -14,7 +14,7 @@ source: user, delegated (Grenze und Form)
 Given eine Nachricht eines Skills, auch bei einem großen Vorhaben
 When man sie liest
 Then stellt sie entweder Fragen, erklärt einen Versuch, berichtet oder bittet um Freigabe, in höchstens 250 Wörtern
-And darf nur die Bitte um Freigabe 400 haben, samt der Entscheidungen über Risiken, die zu ihr gehören
+And darf nur die Bitte um Freigabe 400 haben, samt der Entscheidungen über Risiken, die zu ihr gehören; reicht das nicht, kommen die geänderten Zusagen vorher in einer eigenen Nachricht
 And kommt eine Anleitung erst, wenn die Fragen davor beantwortet sind.
 ```
 ### AC-TALK-10 – Leicht zu beantworten

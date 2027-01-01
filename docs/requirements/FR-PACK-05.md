@@ -31,7 +31,8 @@ Then baut der Agent weiter, hält eine Annahme mit möglichen schädlichen Folge
 ```
 ### AC-PACK-19 – Fallen bleiben bekannt
 ```gherkin
-Given eine beim Bauen bestätigte Falle, in die der Nächste wieder liefe
+Given eine beim Bauen oder Abnehmen bestätigte Falle, in die der Nächste wieder liefe
 When das Paket fertig ist
-Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest.
+Then steht sie als ein Satz an der Stelle der Architektur, die der Nächste liest
+And zeigt jedes noch offene Paket bei einer Regel oder einem Kriterium die bekannten Mängel, die es dazu schon gibt; was dort harmlos war, kann hier schwer sein.
 ```

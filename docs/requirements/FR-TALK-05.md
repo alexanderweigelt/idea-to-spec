@@ -13,7 +13,8 @@ source: user, delegated
 ```gherkin
 Given eine Änderung, die ein Kriterium erleichtert, eine Vorgabe lockert oder das Ziel ändert
 When noch niemand zugestimmt hat
-Then bleibt der alte Wortlaut stehen, und die Änderung ist nur ein Vorschlag mit altem und neuem Text.
+Then bleibt der alte Wortlaut stehen, und die Änderung ist nur ein Vorschlag mit altem und neuem Text, in dem jedes geänderte Wort markiert ist
+And trägt das Prüfskript die Zustimmung nur mit der gezeigten Nachricht ein oder mit den Worten, in denen der Mensch die Änderung selbst verlangt hat; das gilt auch für ein einzelnes Kriterium.
 ```
 ### AC-TALK-18 – Neues wartet
 ```gherkin

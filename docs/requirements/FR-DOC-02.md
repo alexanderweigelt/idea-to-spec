@@ -6,14 +6,15 @@ Alles, was für das Projekt entschieden ist, muss an genau einer zuständigen St
 - **Schlecht:** Die Frist „fünf Minuten“ steht in der Anforderung, im Design und in der Architektur. Nach der Änderung auf zwei Minuten stimmt nur noch eine davon.
 - **Gut:** Sie steht einmal in der Anforderung. Wer sie ändert, ändert eine Zeile.
 ## Rationale
-Was nur im Gespräch oder nur in einem Skill steht, geht beim nächsten Umbau verloren. Kopien widersprechen sich bald. In einem Projekt bestanden 87 % der Anforderungsdatei aus altem Fragenverlauf. Die Geschichte liefert Git. Drei Dinge bleiben bewusst stehen, weil man sie weiter braucht: der [abgenommene Wortlaut fertiger Pakete (FR-LIFE-02)](FR-LIFE-02.md), ersetzte Architekturentscheidungen und in einem offenen Paket der frühere Wortlaut über einem geänderten, damit wer abnimmt eine Erleichterung erkennt.
+Was nur im Gespräch oder nur in einem Skill steht, geht beim nächsten Umbau verloren. Kopien widersprechen sich bald. In einem Projekt bestanden 87 % der Anforderungsdatei aus altem Fragenverlauf. Die Geschichte liefert Git. Die zitierten Worte sind kein Protokoll, sondern der Beleg: In einer Probe standen Empfehlungen des Agenten als Wunsch der Projektleitung da, und niemand konnte es am Dokument erkennen. Drei Dinge bleiben bewusst stehen, weil man sie weiter braucht: der [abgenommene Wortlaut fertiger Pakete (FR-LIFE-02)](FR-LIFE-02.md), ersetzte Architekturentscheidungen und in einem offenen Paket der frühere Wortlaut über einem geänderten, damit wer abnimmt eine Erleichterung erkennt.
 source: user
 ## Acceptance criteria
 ### AC-DOC-05 – Vom Gespräch in die Spezifikation
 ```gherkin
 Given eine Entscheidung eines Menschen, neu oder geändert
 When die Arbeit daran endet
-Then steht sie an der zuständigen Stelle, mit ihrer Quelle als Rolle: user (Mensch im Gespräch), given (Vorgabe), standard oder delegated (vom Agenten entschieden)
+Then steht sie an der zuständigen Stelle, mit ihrer Quelle als Rolle: user (Mensch im Gespräch, mit seinen Worten oder der gewählten Antwort), given (Vorgabe), standard oder delegated (vom Agenten entschieden)
+And gilt als delegated auch, was ein Agent empfohlen und niemand ausdrücklich bejaht hat; was über die zitierten Worte hinausgeht, ist eine eigene Entscheidung
 And nennt keine Stelle einen Personennamen.
 ```
 ### AC-DOC-06 – Von der Regel zur Anforderung

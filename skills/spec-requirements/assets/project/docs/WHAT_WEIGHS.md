@@ -13,9 +13,9 @@ Whoever plans, builds or accepts measures by this.
 
 Unclear whether something is severe? Then it is, until that is settled.
 
-**Ordinary use** has at most one mishap at a time: slow or lost connection, back, reload, pressed twice. Several people working at the same moment are no mishap where several people use the product. What needs several mishaps in a row is rare.
+**Ordinary use** has at most one mishap at a time: slow or lost connection, back, reload, pressed twice. Several people at the same moment, two tabs or two devices are no mishap, they are use. What needs several mishaps in a row is rare.
 
-**Not severe:** typing in again what was never saved; a visible duplicate that changes no amount and can be corrected.
+**Not severe:** typing in again what was never saved; a duplicate or leftover, seen or not, that counts nowhere, blocks nothing and holds nothing that must be deletable.
 
 ## What stops a package
 

@@ -14,6 +14,7 @@
 
 - Applies to: {{IDs of requirements or criteria, topic names or everything}}
 - Source: {{user, given, standard or delegated}}
+- People notice: {{in their words, if they notice it, pay for it, keep it running or can hardly change it; else delete}}
 
 {{Data: maintained by topic, used by topics. Nobody changes or deletes it before the effects on all of them are clear.}}
 

@@ -5,6 +5,8 @@ Eine Website, auf der Mitglieder eines Vereins Gegenstände reservieren.
 
 ## Goal
 
+- Source: user ("Man fährt hin, und dann ist das Ding doch weg. Das soll aufhören.")
+
 Mitglieder wissen vor dem Weg zum Laden, dass der gewünschte Gegenstand für sie zurückgelegt ist. Die Reservierung hält niemanden davon ab, einen Gegenstand zu spät zurückzubringen; dann kann er trotz Reservierung fehlen.
 
 ## Users
@@ -66,7 +68,9 @@ Wer zum Verein gehört und wie sich jemand anmeldet.
 |---|---|
 | [Anmelden mit einem Link per E-Mail (FR-MEMBER-01)](docs/requirements/FR-MEMBER-01.md) | to be built |
 
-What comes next and how far each part is: [Work packages](docs/packages/README.md)
+**Next:** [Kommen die Anmelde-Mails wirklich an? (WP-MAIL-01)](docs/packages/WP-MAIL-01.md)
+
+All of them and how far each is: [Work packages](docs/packages/README.md)
 <!-- /catalog -->
 
 ### Ausleihe
@@ -91,10 +95,18 @@ Welche Gegenstände es gibt und wer sie wann bekommt.
 | [Eine Reservierung zurücknehmen (FR-LOAN-02)](docs/requirements/FR-LOAN-02.md) | to be built |
 | [Liste für den Ladendienst (FR-LOAN-03)](docs/requirements/FR-LOAN-03.md) | to be built |
 
-What comes next and how far each part is: [Work packages](docs/packages/README.md)
+**Next:** [Kommen die Anmelde-Mails wirklich an? (WP-MAIL-01)](docs/packages/WP-MAIL-01.md)
+
+All of them and how far each is: [Work packages](docs/packages/README.md)
 <!-- /catalog -->
 
 ## Later
+
+### Needed for the goal
+
+- Nothing: diese Etappe hält das Ziel schon ganz.
+
+### Ideas
 
 - Erinnerung am Tag vor der Rückgabe (Ausleihe)
 - Mitglieder ändern ihre Adresse selbst (Mitglieder)

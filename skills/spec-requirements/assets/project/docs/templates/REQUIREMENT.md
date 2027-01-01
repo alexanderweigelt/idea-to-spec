@@ -1,7 +1,7 @@
 # FR-GROUP-01 – {{Title that says what happens}}
 
 - Topic: {{one topic from REQUIREMENTS.md}}
-- Source: {{user, given (contract §), standard or delegated}}
+- Source: {{user ("their words"), given (contract §), standard or delegated}}
 
 ## Statement
 

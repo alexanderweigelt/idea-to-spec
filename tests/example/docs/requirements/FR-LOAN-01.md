@@ -1,7 +1,7 @@
 # FR-LOAN-01 – Einen Gegenstand reservieren
 
 - Topic: Ausleihe
-- Source: user
+- Source: user ("Ich will es vorher zurücklegen lassen können.")
 - Approved: project-lead (seal jycntb)
 
 ## Statement

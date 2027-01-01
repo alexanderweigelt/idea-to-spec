@@ -32,7 +32,7 @@ And ist jedes prüfbare Kriterium bestätigt, von Hand oder durch einen Test, de
 Given ein abgelehntes Paket
 When die zweite Runde beginnt
 Then hat der Behebende die Ursache aufgeschrieben und ihre weiteren gewöhnlichen oder schweren Wege mit behoben
-And prüft sie nur die gemeldeten Mängel, ihre Ursache und was die Behebung berührt hat; Schweres hält in jeder Runde auf
+And prüft sie nur die gemeldeten Mängel, ihre Ursache und was die Behebung berührt hat, das ganze Paket nur, wenn sich seitdem geändert hat, was gilt; Schweres hält in jeder Runde auf
 And wird ein Paket mit einem schweren Mangel nie fertig und nie zusammengeführt; nach der dritten Runde hält man es an, klärt die Ursache und entscheidet den Weg neu, statt weiter nachzubessern
 And darf nur nicht Schweres nach der dritten Runde in ein neues Paket wandern, über das die Projektleitung entscheidet; Erfülltes ist dann fertig.
 ```
