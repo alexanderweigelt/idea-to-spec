@@ -39,10 +39,10 @@ Aus ihnen folgen die meisten Anforderungen. Ist etwas nicht geregelt, entscheide
 ## Der Weg
 
 1. **Einstieg.** Aus Vertrag oder Idee entsteht der Rahmen: Ziel, Nutzer, Vorgaben, Themen und die erste Etappe.
-2. **Schwieriges.** Der Skill spielt den echten Gebrauch durch. Was scheitern könnte, ändert den Plan oder wird zuerst ausprobiert.
+2. **Schwieriges.** Der Skill spielt den echten Gebrauch durch. Was scheitern könnte, ändert den Plan oder wird zuerst ausprobiert. Alles Schwere findet er nicht; der Rest muss in Schritt 5 auffallen.
 3. **Fächer.** Recht, Design, Architektur und Sicherheit legen fest, was diese Etappe braucht, das Gemeinsame zuerst.
 4. **Prüfung und Freigabe.** Widersprüche werden gelöst, die Projektleitung gibt eine Seite frei.
-5. **Arbeitspakete.** Einer baut, jemand anderes nimmt ab, ein Paket nach dem anderen. Geht der Plan nicht auf, ändert ihn die Planung.
+5. **Arbeitspakete.** Einer baut, jemand anderes nimmt ab, ein Paket nach dem anderen. Beide suchen auch nach Schwerem, das kein Kriterium nennt. Geht der Plan nicht auf, ändert ihn die Planung.
 6. **Leben.** Jede spätere Änderung nimmt denselben Weg, nur so weit wie nötig. Bevor ein Thema zum Flickwerk wird, wird es neu geschrieben.
 
 ## Constraints

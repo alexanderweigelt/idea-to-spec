@@ -9,7 +9,7 @@
 - a legal duty is violated
 - the promised benefit does not come about in ordinary use
 
-Unclear? Then it is severe, until that is settled.
+Unclear whether a case you can show is severe? Then it is, until that is settled.
 
 **Ordinary use** has at most one mishap at a time: slow or lost connection, back, reload, pressed twice. Several people at the same moment, two tabs or two devices are no mishap, they are use. What needs several mishaps in a row is rare.
 
@@ -17,11 +17,25 @@ Unclear? Then it is severe, until that is settled.
 
 ## What stops a package
 
-- everything severe, in every round: never done, never merged
+- everything severe, in every round, even if no criterion names it: never done, never merged
 - in ordinary use: a criterion is missed, somebody cannot go on (neither what the page says nor reloading leads them on), or reads something untrue about what they did, what applies or what comes next
 - a basis other packages build on is not as agreed, such as technology or shared data
 
 Every other violation is written down as a known flaw and stops nothing.
+
+## What no criterion says
+
+Plans follow functions, harm happens to things. Ask of each thing the work creates, changes, calculates with or releases, saved or not:
+
+- **Same or not?** Two real ones look alike; one is there twice, under another name, or was replaced.
+- **Ahead?** It happened and is not entered yet, or the reverse.
+- **Taken up again?** Changed, returned or disputed after it was finished, paid or handed over.
+- **Whose?** Who else has a claim, must agree, must not see it?
+- **Missing?** Nobody acts, time runs out, a detail is unknown or a guess.
+
+A find is severe and happens in these people's life. A criterion that settles something else, or warns when the harm is done, is no answer.
+
+**In a package** it goes under "## Not foreseen": `- who does what, what harm, your proposal`. Builders stop (`held`) only if the answer would overturn what they build. Only something not built yet is touched? An open question in REQUIREMENTS.md, `(blocks: topic)`.
 
 ## What goes first
 

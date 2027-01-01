@@ -23,6 +23,17 @@ When der Bauende das merkt
 Then hält er es mit Grund an und nimmt eines, das nicht darauf aufbaut
 And ändert die Planung Lösung, Umfang oder Zusage; danach nennt das Prüfskript den Branch, auf dem es weitergeht.
 ```
+### AC-PACK-25 – Unvorhergesehenes hat einen Ort und einen Rückweg
+```gherkin
+Given etwas Schweres, das kein Kriterium und keine Regel verhindert
+When es beim Bauen oder Abnehmen auffällt
+Then steht es in einem eigenen Abschnitt des Pakets, und solange er dasteht, lässt das Prüfskript das Paket nicht fertig werden
+And hält der Bauende nur an, wenn die Antwort umwirft, was er gerade baut; sonst baut er weiter, und die Abnahme gibt alles gesammelt an die Planung zurück
+And sperrt etwas, das nur noch nicht Gebautes betrifft, als offene Frage dessen Thema und nicht dieses Paket
+And fragt der Anforderungs-Skill die Projektleitung, was dann gelten soll, mit einem Vorschlag und das Schwerste zuerst; ihre Antwort genügt als Zustimmung, und sie wird Kriterium, kleinere Zusage, vermerkte spätere Gefahr oder angenommenes Risiko
+And steht ein „kann nicht geschehen“ mit seinem Grund als Annahme bei der Anforderung, damit es niemand noch einmal meldet
+And ändert sich nur, was davon betroffen ist, ohne neue unbeteiligte Lesung; die Runde zählt nicht weiter, und nachgeprüft wird nur das Neue und Berührte.
+```
 ### AC-PACK-18 – Kleine Fragen halten nicht auf
 ```gherkin
 Given eine offene Frage beim Bauen, die den Plan nicht umwirft

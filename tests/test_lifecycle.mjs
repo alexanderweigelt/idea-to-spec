@@ -227,29 +227,43 @@ test('a real day takes the place of the cases, and what it leaves open is named'
   gap(': cannot happen – das Beispiel bleibt kurz', ': wie am anderen Tag, AC-LOAN-02', /"Disturbed" for "Joins later"/);
 });
 
-test('the search comes first: no number for a criterion before the frame is asked and every harm has its story', () => {
-  const REQ = 'REQUIREMENTS.md', p = project({ empty: true });
-  const next = () => p.run('next', 'AC-BOOK');
-  assert.match(next().out, /"Country", "Money and date", "Wishes"/); assert.equal(p.run('next', 'OQ-BOOK').code, 0);
-  p.edit(REQ, /- Country: .*\n- Money and date: .*\n- Wishes: .*\n/, '- Country: Deutschland – user\n- Money and date: asked, nothing set\n- Wishes: asked – none\n');
-  assert.match(next().out, /for "Wrong money" a story.*for "No benefit" a story/);
-  p.edit(REQ, /- Wrong money: [\s\S]*?(?=\n## Stage)/, '- Wrong money, Law broken: cannot happen – es geht nur um freie Stunden\n- Lost or changed, Wrong people: wie üblich\n- No benefit: Die Halle ist am Telefon an eine Schule vergeben, im Plan steht sie frei – open\n');
-  assert.match(next().out, /for "Lost or changed" a story.*"Wrong people"/); assert.doesNotMatch(next().out, /for "(Wrong money|Law broken|No benefit)"/);
-  p.edit(REQ, '- Lost or changed, Wrong people: wie üblich\n', '- Lost or changed: Eine Buchung wird überschrieben, und der Trainer erfährt nichts davon – open\n- Wrong people: Ein früherer Trainer kommt mit seinem alten Zugang noch hinein – open\n');
-  assert.equal(next().out.trim(), 'AC-BOOK-01');
+test('the frame says what was asked, and a country that was clear need only be shown', () => {
+  const REQ = 'REQUIREMENTS.md', p = project(); unapproved(p); p.edit(REQ, /^(# .*\n)- Approved.*\n/, '$1');
+  p.edit(REQ, '\n## Constraints\n', '\n## Constraints\n\n- Country: {{Land}}\n- Money and date: asked, nothing set\n- Wishes: asked – none\n');
+  const line = (x) => p.edit(REQ, /^- Country: .*$/m, `- Country: Deutschland – ${x}`), gap = () => block(p.run().out, 'TO FIX');
+  line('angenommen'); assert.match(gap(), /"Constraints" does not say "Country"/);
+  line('shown'); assert.doesNotMatch(gap(), /"Country"/);
+  p.edit(REQ, /^- Wishes: .*$/m, '- Wishes: shown'); assert.match(gap(), /"Wishes"/, 'wishes have to be asked for');
 });
 
 const unapproved = (p) => p.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
 
-test('once there are criteria, each story says what prevents it and how that was attacked', () => {
-  const REQ = 'REQUIREMENTS.md', T = 'Gegenstände reservieren', p = project(); unapproved(p); p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien');
-  const line = (x) => p.edit(REQ, /^- Lost or changed: .*$/m, `- Lost or changed: Eine Reservierung ist weg, ohne dass es jemand merkt – ${x}`), gap = () => block(p.run().out, 'TO FIX') ?? '';
-  line('open'); assert.match(gap(), /"Lost or changed" what stops it, now/); assert.match(p.run('approve', T, '--by', 'project-lead').out, /cannot be approved yet[\s\S]*"Ends badly"/);
-  line('before: AC-LOAN-02'); assert.match(gap(), /tried: /);
-  line('before: so wird es gemacht, tried: zwei Geräte und lange offen'); assert.match(gap(), /the ID that prevents it/);
-  line('only after: AC-LOAN-02'); assert.match(gap(), /"Less than asked" at the promise/);
-  line('before: AC-LOAN-02, tried: zwei Geräte – später noch einmal, lange offen'); assert.doesNotMatch(p.run().out, /"Ends badly" lacks/);
-  assert.match(p.run('read', 'days').out, /Eine Reservierung ist weg/);
+test('a section "Ends badly" from before stays without complaint', () => {
+  const p = project(); unapproved(p); const before = p.run().out;
+  p.edit('REQUIREMENTS.md', '\n## Stage\n', '\n## Ends badly\n\n- Wrong money: Jemand zahlt zweimal, und es merkt niemand – open\n\n## Stage\n');
+  assert.equal(p.run().out, before);
+});
+
+test('what no criterion says has its place, goes back to the planning and comes back to the same round', () => {
+  const p = built(), w = 'WP-LOAN-02', line = '- Ein Mitglied tritt aus, seine Reservierung bleibt stehen und sperrt den Bohrer. Vorschlag: sie verfällt.';
+  const life = p.run('read', 'days', w).out;
+  assert.match(life, /The life behind .*WP-LOAN-02[\s\S]*## Goal[\s\S]*## How it goes today[\s\S]*## Real material/); assert.doesNotMatch(life, /AC-LOAN-05/, 'no criteria before the search');
+  assert.match(p.run('read', 'days', 'WP-NO-01').out, /There is no package/);
+  p.git('switch', '-qc', `package/${w}`); p.edit(p.pkg(w), 'Status: ready\n- Round: 0', 'Status: review\n- Round: 1');
+  p.edit(p.pkg(w), '## Unchecked', `## Not foreseen\n\n${line}\n\n## Unchecked`); clean(p); p.commit('built');
+  p.set(w, 'review', 'done'); assert.match(p.run(w).out, /"Not foreseen" still names something severe/);
+  p.set(w, 'done', 'rejected'); assert.match(p.run(w).out, /settled by the planning first/);
+  p.set(w, 'rejected', 'held'); clean(p); p.commit('held');
+  p.git('switch', '-q', 'main'); assert.match(p.run().out, /held on branch package\/WP-LOAN-02.*"Not foreseen" \(spec-requirements\)/);
+  const others = ['WP-MEMBER-01', 'WP-LOAN-01'].map((x) => p.read(p.pkg(x)));
+  p.edit(LIST, 'am Freitag', 'am Freitagabend'); p.run('approve', 'FR-LOAN-03', '--by', 'project-lead', '--said', 'ja, so machen wir es'); clean(p); p.commit('planned');
+  assert.deepEqual(['WP-MEMBER-01', 'WP-LOAN-01'].map((x) => p.read(p.pkg(x))), others, 'nothing else changes');
+  assert.match(p.run('work').out, /plan has changed since.*the round stays/);
+  p.git('switch', '-q', `package/${w}`); p.git('merge', '-q', '--no-edit', 'main');
+  p.edit(p.pkg(w), /## Not foreseen[\s\S]*?(?=## Unchecked)/, ''); p.set(w, 'held', 'building'); p.run(); p.commit('goes on');
+  p.set(w, 'building', 'review'); p.run(); p.commit('built again');
+  const out = p.run(w).out; assert.match(out, /Since it came back: git log/); assert.match(out, /Reads differently since then: .*AC-LOAN-0/);
+  p.set(w, 'review', 'done'); p.run(); assert.doesNotMatch(p.run(w).out, /Not foreseen/);
 });
 
 test('what comes later is told too, a deleted or empty day is noticed', () => {
@@ -259,7 +273,7 @@ test('what comes later is told too, a deleted or empty day is noticed', () => {
   later('Beleg für Spenden'); assert.match(block(p.run().out, 'TO FIX'), /does not name its topic/);
   later('Beleg schreiben (Spenden)'); assert.match(block(p.run().out, 'TO FIX'), /Nothing says how "Spenden" goes today/);
   assert.match(p.run('approve', T, '--by', 'project-lead').out, /cannot be approved yet[\s\S]*"Spenden"/);
-  p.edit(REQ, '\n## Ends badly\n', '\n## Real days\n\n### Vom Karton zum Beleg\n\n- Topics: Spenden\n- Source: user ("der Karton stand vor der Tür")\n\nToday: Jemand stellt einen Karton ab, der Kassierer schreibt den Beleg.\n\n- Went wrong: Der Beleg kam nie an – later: Beleg schreiben\n\n## Ends badly\n');
+  p.edit(REQ, '\n## Stage\n', '\n## Real days\n\n### Vom Karton zum Beleg\n\n- Topics: Spenden\n- Source: user ("der Karton stand vor der Tür")\n\nToday: Jemand stellt einen Karton ab, der Kassierer schreibt den Beleg.\n\n- Went wrong: Der Beleg kam nie an – later: Beleg schreiben\n\n## Stage\n');
   assert.doesNotMatch(p.run().out, /Nothing says how|real day/, 'no steps, roles or disturbances for what comes later');
 });
 
