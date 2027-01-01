@@ -232,7 +232,8 @@ function parseFile(file, text, note = () => {}) {
     const status = text.match(/^---\n[\s\S]*?^status:\s*["']?(.*?)["']?\s*$[\s\S]*?^---/m)?.[1] ?? '';
     const d = { ...base(h, t[1], t[2]), body: section(heads, 'Decision Outcome')?.body ?? '', owner: 'architecture', status, rule: true };
     d.active = status === 'accepted';
-    if (!new RegExp(`^(proposed|accepted|rejected|deprecated|superseded by (ADR-[A-Z][A-Z0-9]*-\\d{2,}|\\[.*\\]\\(.*\\)))$`).test(status)) note(file, 1, 'The decision has no valid status.', 'Put "status: accepted" or "status: superseded by ADR-..." between two --- lines at the top.');
+    d.unclear = !new RegExp(`^(proposed|accepted|rejected|deprecated|superseded by (ADR-[A-Z][A-Z0-9]*-\\d{2,}|\\[.*\\]\\(.*\\)))$`).test(status);
+    if (d.unclear) note(file, 1, 'The decision has no valid status.', 'Put "status: accepted" or "status: superseded by ADR-..." between two --- lines at the top.');
     out.push(d);
   } else if (RULE_DOCS[file]) {
     const { kind, owner } = RULE_DOCS[file], values = tokens(text);
@@ -897,7 +898,7 @@ function checkPackage(m, p, fix, look, name) {
     if (p.words('Not foreseen')) f('it is done, but "Not foreseen" still names something severe.', 'The planning settles it first (spec-requirements). Until then the package is held.');
     if (p.words('Open defects')) f('it is done but still lists defects.', 'Delete defects that are fixed. Otherwise it is not done.');
     if (p.type === 'clarify' && !OUTCOMES.includes(p.outcome)) f('it is done without an outcome.', 'Add "- Outcome: passed", "failed" or "answered". Could it not be set up? Then it is held, not done.');
-    if (p.outcome === 'failed' && !p.criteria.length && p.needs.some((n) => ['build', 'stage'].includes(m.pkgs.get(n)?.type))) f('what is built failed here, but no criterion says so.', 'Set it held and describe it under "## Not foreseen" (docs/WHAT_WEIGHS.md), so that the planning settles it. Or list the criterion under "## Criteria" and "## Failed".');
+    if (p.outcome === 'failed' && !p.criteria.length && [...needsAll(m, p)].some((n) => (m.pkgs.get(n)?.type ?? 'clarify') !== 'clarify')) f('what is built failed here, but no criterion says so.', 'Set it held and describe it under "## Not foreseen" (docs/WHAT_WEIGHS.md), so that the planning settles it. Or list the criterion under "## Criteria" and "## Failed".');
     if (p.outcome === 'failed' && p.criteria.length && !p.failed.length) f('it failed, but "Failed" names no criterion.', 'Add "## Failed" with "- <ID> – what was seen". The others count as passed.');
     return;
   }
@@ -1193,8 +1194,10 @@ function releaseGate(m, stageName) {
   for (const p of m.pkgs.values()) if (!p.done && (!p.topics.length ? !stage || !needsAll(m, p).size || [...needsAll(m, p)].some((n) => m.pkgs.get(n)?.topics.some(mine)) : p.topics.some(mine))) bad.push(`The package ${p.title} (${p.id}) is not done.`);
   // What the check finds wrong with something finished, such as a severe find nobody settled.
   for (const x of m.findings) if (x.level === 'fix' && m.pkgs.get(x.pkg)?.done && (!stage || !m.pkgs.get(x.pkg).topics.length || m.pkgs.get(x.pkg).topics.some(mine))) bad.push(x.what);
+  for (const r of m.rules) if (r.unclear) bad.push(`${r.title} (${r.id}) has no valid status, so nobody knows whether it applies.`);
+  for (const q of m.questions) if (q.blocks.some((b) => b === 'everything' || mine(b))) bad.push(`Still open: ${q.title} (${q.id}).`);
   const scope = stage && [...stage.topics, ...m.requirements.filter((r) => stage.topics.includes(r.topic)).flatMap((r) => [r.id, ...r.criteria.map((c) => c.id)])];
-  for (const s of [m.frame, ...m.requirements.filter((r) => mine(r.topic)), ...m.rules.filter((r) => r.active && (!stage || r.applies.includes('planning') || appliesTo(r, scope)))]) if (!agreed(s)) bad.push(`${s.title} (${s.id}) is not approved as it stands.`);
+  for (const s of [m.frame, ...(stage ? [stage] : m.stages.filter((s) => !isDraft(s))), ...m.requirements.filter((r) => mine(r.topic)), ...m.rules.filter((r) => r.active && (!stage || r.applies.includes('planning') || appliesTo(r, scope)))]) if (!agreed(s)) bad.push(`${s.title} (${s.id}) is not approved as it stands.`);
   return bad;
 }
 
@@ -1573,7 +1576,7 @@ function save(message, m, places, linked) {
   }
   if (!remote) return console.log(`Saved in this folder${files.length ? '' : ' already'}. There is no remote, so there is no second copy.`);
   // Commits of somebody's other work go out only when they say so.
-  const foreign = (git('log', '--format=%h %s', 'HEAD', '--not', '--remotes', '--', ...NOT_SPEC) ?? '').split('\n').filter(Boolean);
+  const foreign = (git('log', '--format=%h %s', 'HEAD', '--not', `--remotes=${remote}`, '--', ...NOT_SPEC) ?? '').split('\n').filter(Boolean);
   if (foreign.length) stop(`Saved here, but NOT PUSHED: this branch also holds other work that is not on ${remote} yet:\n${foreign.slice(0, 5).map((l) => `- ${l}`).join('\n')}${foreign.length > 5 ? `\n- and ${foreign.length - 5} more` : ''}\nAsk the person whether it may go there. If so: git push -u ${remote} HEAD`);
   const pushed = gitRun('push', ...(git('rev-parse', '--abbrev-ref', '-q', '@{upstream}') ? [] : ['-u']), remote, 'HEAD');
   if (!pushed.ok) stop(`Saved here, but NOT PUSHED: ${pushed.why}`);
@@ -1605,6 +1608,7 @@ function main(args) {
   if (args.includes('--release')) {
     const bad = releaseGate(m, args[args.indexOf('--release') + 1]);
     console.log(bad.length ? `DO NOT RELEASE\n${bad.map((b) => `- ${b}`).join('\n')}` : 'Everything built is checked or accepted. Release is possible.');
+    if (bad.length && m.stages.length > 1 && m.stages.every((s) => s.title !== args[args.indexOf('--release') + 1])) console.log('Only one of the stages goes out? --release "<its title>" checks that one.');
     if (m.flaws.length) console.log(`Known flaws that go out with it:\n${m.flaws.map((x) => `- ${x.s.title} (${x.s.id}): ${x.words}`).join('\n')}`);
     process.exitCode = bad.length ? 1 : 0;
     return;

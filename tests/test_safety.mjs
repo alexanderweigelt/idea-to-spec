@@ -29,8 +29,10 @@ test('save never pushes commits of other work, nor to another remote than the br
   p.git('switch', '-qc', 'feature/login'); p.write('src/secret.js', '1'); p.commit('half done');
   p.edit(REQ, '## Later', '## Later\n\n- Mahnungen verschicken');
   const r = p.run('save', 'Mahnungen'); assert.notEqual(r.code, 0); assert.match(r.out, /NOT PUSHED[\s\S]*half done[\s\S]*Ask the person/);
+  p.git('push', '-q', 'aaa', 'feature/login'); p.edit(REQ, '- Mahnungen verschicken', '- Mahnungen senden');
+  assert.match(p.run('save', 'Anders').out, /NOT PUSHED[\s\S]*half done/); p.git('push', '-q', 'aaa', '--delete', 'feature/login');
   assert.doesNotMatch(inRemote(two, 'branch') + inRemote(one, 'branch'), /feature/);
-  p.git('push', '-q', '-u', 'origin', 'feature/login'); p.edit(REQ, '- Mahnungen verschicken', '- Mahnungen');
+  p.git('push', '-q', '-u', 'origin', 'feature/login'); p.edit(REQ, '- Mahnungen senden', '- Mahnungen');
   assert.match(p.run('save', 'Kürzer').out, /Saved and pushed on branch feature\/login/);
   assert.match(inRemote(two, 'log', '--format=%s', 'feature/login'), /^Kürzer/); assert.equal(inRemote(one, 'branch').trim(), '');
 });
@@ -93,12 +95,18 @@ test('no release with something severe in a finished package, an unagreed goal o
   const p = all(); p.edit(p.pkg('WP-LOAN-01'), '## Criteria', '## Not foreseen\n\n- Wer absagt, zahlt doppelt.\n\n## Criteria');
   const r = p.run('--release'); assert.equal(r.code, 1); assert.match(r.out, /something severe/);
   const q = all(); q.edit(REQ, 'Mitglieder wissen vor', 'Mitglieder wissen meist vor'); assert.match(q.run('--release').out, /DO NOT RELEASE[\s\S]*Goal and users/);
+  const s = all(); s.edit(REQ, 'Verlängern, Mahnen', 'Mahnen'); assert.match(s.run('--release').out, /DO NOT RELEASE[\s\S]*is not approved as it stands/);
+  const d = all(); d.edit('docs/decisions/ADR-STORE-01.md', /status: .*/, 'status: accepted pending review'); assert.match(d.run('--release').out, /DO NOT RELEASE[\s\S]*ADR-STORE-01\) has no valid status/);
+  const o = all(); o.edit('SECURITY.md', '## Open questions', '## Open questions\n\n- OQ-LOGIN-01 – Wer sperrt ein Mitglied? Recommendation: der Ladendienst.'); assert.equal(o.run('--release').code, 0);
+  o.edit('SECURITY.md', 'der Ladendienst.', 'der Ladendienst. (blocks: Mitglieder)'); assert.match(o.run('--release').out, /DO NOT RELEASE[\s\S]*Still open: .*OQ-LOGIN-01/);
   const e = project({ empty: true }); assert.equal(e.run('--release').code, 1);
 });
 
 test('no release after a failed trial of what is built', () => {
   const p = all(); clarify(p, 'WP-REAL-01', '', 'WP-LOAN-01'); p.finish('WP-REAL-01', '\n- Outcome: failed');
   const r = p.run('--release'); assert.equal(r.code, 1); assert.match(r.out, /what is built failed here/);
+  const s = all(); clarify(s, 'WP-REAL-01', '', 'WP-LOAN-01'); s.finish('WP-REAL-01', '\n- Outcome: passed'); clarify(s, 'WP-REAL-02', '', 'WP-REAL-01'); s.finish('WP-REAL-02', '\n- Outcome: failed');
+  assert.match(s.run('--release').out, /DO NOT RELEASE[\s\S]*what is built failed here/);
   const q = built(); q.finish('WP-LOAN-02'); q.finish('WP-PHONE-01', '\n- Outcome: failed'); q.finish('WP-STAGE-01');
   assert.match(block(q.run().out, 'OPEN'), /AC-LOAN-06\): built, but fails/); assert.equal(q.run('--release').code, 1);
 });
