@@ -13,7 +13,8 @@ source: user, delegated
 ```gherkin
 Given ein Paket, bei dem nur solche Kriterien oder Regeln offen sind
 When es abgenommen wird
-Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht in der Übersicht und in einem Klärungspaket, möglichst einem schon vorhandenen für dieselbe Person oder dasselbe Gerät: was fehlt, wer es prüft und wann es bestanden ist.
+Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht mit dem, was fehlt, im Paket und in der Übersicht
+And ordnet es die Planung, nicht der Abnehmende, einem Klärungspaket für diese Person oder dieses Gerät zu; das Prüfskript nennt es, bis das geschehen ist.
 ```
 ### AC-PACK-26 – Ein Betroffener versucht es vor dem Ernstfall
 ```gherkin

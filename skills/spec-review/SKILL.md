@@ -19,17 +19,17 @@ Only you may change the documents of several subjects.
 
    > Run `node scripts/spec-check.mjs read review` and read what it gives you, no other file. Live a full day as each role, with clock times and only what the criteria give you, until everybody has what they wanted. Where is somebody stuck or without the benefit although every criterion is met? Calculate an example wherever two criteria touch the same amount, time or state. Put the questions from "What no criterion says" to each thing. Only then compare with the planner's days: `read days`. Report
    > 1. what could do severe harm, or where two people would judge differently in ordinary use. Worst first, each with ID and what would happen;
-   > 2. in one line each, however harmless: statements that say more or less than the words quoted in their Source, unless marked "Assumption" or "Added"; that measure against something they do not name ("the same", "as usual"); rules whose text claims more than what they are "for".
+   > 2. in one line each, however harmless: statements that say more or less than the words quoted in their Source, unless marked "Assumption"; "Added" only if an error there harms or costs; that measure against something they do not name ("the same", "as usual"); rules whose text claims more than what they are "for".
    >
    > No wishes, no style, no changes.
 
-4. **Resolve.** Judge each yourself. A severe one becomes a criterion or an example in one, never a longer rule. Not severe, but unclear: reword the sentence in place. List 2: mark it, name the ID, correct "Applies to". Drop the rest.
-5. **Legal questions** still open: the project lead decides on each risk. If they accept it, it becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk`.
+4. **Resolve.** Judge each yourself. A severe one becomes a criterion or an example in one, never a longer rule. Unclear only: reword it in place. List 2: mark it, name the ID, correct "Applies to". Drop the rest. Nobody reads your corrections: calculate through each new or changed statement (`git diff`), as the planning rules say.
+5. **Legal questions** still open: the project lead decides on each risk. Accepted, it becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk`.
 6. **Ask for approval** of the stage title with the page `ask` prints. All yours to decide? `delegated`.
 7. **Record it:** `node scripts/spec-check.mjs approve "<stage title>" --by project-lead --message <file with what you sent>`, for a change only its IDs. "Yes, but ...": change it and add `--said "<their words>"`. More changed than they said? Send only that: `ask ... --since <page>`. Somebody else looks after a subject? They approve their rules.
 
 **Done when** the approval is recorded and the script has nothing to fix.
 
-**Do not finish** while a severe report is unresolved, a legal risk is undecided or the project lead has not answered.
+**Do not finish** while a severe report is unresolved or a legal risk undecided.
 
 **Same words, same meaning?** For a changed wording you did not write: record `same` only if every builder and tester would do as before, `no-rebuild` with the reason if what is built already complies. In doubt it is new work.

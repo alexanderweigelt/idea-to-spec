@@ -19,7 +19,7 @@ Then beschreibt er kurz, was die Person zuerst benutzen könnte und was später 
 ```gherkin
 Given ein Vorhaben ohne freigegebenen Rahmen
 When der Skill das erste Kriterium schreiben will
-Then steht im Rahmen, in welchem Land es benutzt wird, welches Geld und welcher Termin gelten und was aus jedem geäußerten Wunsch wurde, jeweils mit den Worten der Projektleitung, der Vertragsstelle oder dem Vermerk, dass danach gefragt wurde
+Then steht im Rahmen, in welchem Land es benutzt wird, welches Geld für den Bau und jedes Jahr und welcher Termin gelten und was aus jedem geäußerten Wunsch wurde, jeweils mit den Worten der Projektleitung, der Vertragsstelle oder dem Vermerk, dass danach gefragt wurde
 And vermisst das Prüfskript eine fehlende Angabe; aus einem Vertrag steht statt des Preises nur die Stelle da.
 ```
 ### AC-TALK-02 – Jede geschuldete Leistung ist auffindbar

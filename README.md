@@ -19,6 +19,14 @@ Geplant wird in Etappen: immer nur der kleinste Teil, den jemand sinnvoll nutzen
 | 7 | [spec-packages](skills/spec-packages/SKILL.md) | schneidet Arbeitspakete, jedes eine Sache zum Ausprobieren |
 | 8 | [spec-rules](skills/spec-rules/SKILL.md) | schreibt kurze Regeln für die Agenten, die danach bauen (AGENTS.md) |
 
+## Was die Skills nicht leisten
+
+**Sie können nicht garantieren, dass nichts Schweres übersehen wird.** Im jüngsten Probelauf fand die Planung sieben von acht vorher festgelegten schweren Problemen, drei davon nach strenger Lesart nur halb. Das achte, eine Absprache zwischen Menschen, von der im Gespräch niemand erzählt hatte, fiel auch beim Bauen und Abnehmen niemandem auf. Die Skills fragen seitdem danach; ob das hilft, hat noch kein Probelauf gezeigt.
+
+Lass deshalb vor dem echten Einsatz jemanden, der diese Arbeit täglich tut, mit echten Fällen ausprobieren, was gebaut wurde, auch mit den ärgerlichen und den Ausnahmen. Die Skills legen dafür ein eigenes Arbeitspaket an. Lass es nicht aus, auch wenn alle Kriterien erfüllt sind.
+
+## Stand
+
 Die Skills sind in dieser Fassung noch nicht erprobt. Bis der Satz vollständig ist, liegen die abgelösten Prompts in [lib/](lib/README.md). Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Installieren

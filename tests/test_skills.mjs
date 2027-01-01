@@ -23,7 +23,7 @@ test('every skill follows the standard and stays within 4 KB', () => {
   const rules = path.join(skills, 'spec-requirements/assets/project/docs/PLANNING_RULES.md');
   assert.ok(fs.statSync(rules).size <= 4096);
   for (const n of names) for (const part of ['**Result:**', '**Decide yourself:**', '**Start.**', '**Done when**', '**Do not finish**']) assert.ok(fs.readFileSync(path.join(skills, n, 'SKILL.md'), 'utf8').includes(part), `${n} does not say ${part}`);
-  assert.ok(fs.statSync(path.join(skills, 'spec-rules/assets/AGENTS.md')).size <= 4096);
+  assert.ok(fs.statSync(path.join(skills, 'spec-rules/assets/AGENTS.md')).size <= 3696, 'the project needs room for its commands and own rules');
 });
 
 test('no sentence stands in two skills or in a skill and the shared rules', () => {
@@ -175,7 +175,8 @@ test('a new shared rule also reaches what is built, a trap does not', () => {
   const p = built();
   p.edit('ARCHITECTURE.md', 'Name, E-Mail-Adresse', 'Trap: Der Port 3000 ist oft belegt.\n\nName, E-Mail-Adresse');
   assert.equal(block(p.run().out, 'OPEN: specified'), ''); assert.doesNotMatch(p.run().out, /NOT AGREED/);
-  assert.match(p.read(p.pkg('WP-LOAN-02')), /Trap: Der Port 3000/);
+  assert.doesNotMatch(p.read(p.pkg('WP-LOAN-02')), /Port 3000/, 'a trap changes no other package');
+  assert.match(p.run('read', 'days', 'WP-LOAN-02').out, /## Traps others ran into\n- Der Port 3000 ist oft belegt\. \(ARC-/);
   p.edit('SECURITY.md', '## Open questions', '### SEC-LOG-01 – Keine Adressen in Protokollen\n\n- Applies to: everything\n- Source: standard (ASVS 5.0, V16)\n\nServerprotokolle enthalten keine E-Mail-Adressen.\n\n## Open questions');
   assert.match(block(p.run().out, 'OPEN'), /SEC-LOG-01\): rule newer than what is built/);
 });

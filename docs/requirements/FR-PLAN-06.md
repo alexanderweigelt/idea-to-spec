@@ -14,7 +14,8 @@ source: user, delegated
 Given eine Schwierigkeit mit einem Versuch oder einer frühen Prüfung
 When man Reihenfolge und Abhängigkeiten der Arbeit ansieht
 Then beginnt die Prüfung sofort, und nur was bei ihrem Scheitern wertlos wäre, wartet auf sie
-And fragt das Prüfskript nach, wenn kein einziges Paket begonnen werden kann, weil alle auf Versuche warten.
+And ist auch eine Zusage oder Bestätigung von außen, die vorher da sein muss, ein Klärungspaket, auf das die betroffenen Pakete warten; ein Satz „bevor gebaut wird“ hält niemanden auf, und das Prüfskript zeigt bei jeder offenen Frage, was sie aufhält
+And fragt das Prüfskript nach, wenn kein einziges Paket begonnen werden kann, weil alle auf Versuche warten, und nur dann.
 ```
 ### AC-PLAN-22 – Der Versuch gleicht dem Alltag
 ```gherkin

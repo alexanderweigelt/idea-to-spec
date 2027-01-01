@@ -5,7 +5,7 @@
 
 Today: {{how it goes now, or went the last time, from the first moment to the last}}
 
-- Went wrong: {{what they told}} – {{ID that prevents it; or "outside: who sees to it", "later: function", "open: question". Nothing known? "nothing they know of – outside: asked"}}
+- Went wrong: {{what they told, also each exception somebody allowed}} – {{ID that prevents it; or "outside: who sees to it", "later: function", "open: question". Nothing known? "nothing they know of – outside: asked"}}
 
 <!-- Only later functions? Then the rest is left out until their stage. Delete this comment. -->
 
