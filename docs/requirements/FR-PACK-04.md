@@ -15,6 +15,13 @@ Given ein Paket, bei dem nur solche Kriterien oder Regeln offen sind
 When es abgenommen wird
 Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht in der Übersicht und in einem Klärungspaket, möglichst einem schon vorhandenen für dieselbe Person oder dasselbe Gerät: was fehlt, wer es prüft und wann es bestanden ist.
 ```
+### AC-PACK-26 – Ein Betroffener versucht es vor dem Ernstfall
+```gherkin
+Given das früheste Paket, das für sich allein schon nützt
+When die Pakete geschnitten werden
+Then gibt es ein Klärungspaket, in dem jemand, der diese Arbeit heute tut, seinen ärgerlichsten Fall mit eigenem Material wiederholt, in einem großen Projekt je Hauptrolle einer
+And geht vorher nichts davon in den echten Gebrauch.
+```
 ### AC-PACK-14 – Jemand entscheidet
 ```gherkin
 Given ein ungeprüftes Kriterium oder eine ungeprüfte Regel am Ende der Etappe

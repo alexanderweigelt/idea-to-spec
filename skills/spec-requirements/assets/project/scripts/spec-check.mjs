@@ -6,6 +6,7 @@
 //   node scripts/spec-check.mjs work               only the packages: which is free, running, rejected or held
 //   node scripts/spec-check.mjs read <subject> [topic or ID]...  what this subject has to know, in one piece; subjects: READERS below
 //   node scripts/spec-check.mjs read <ID>...       only these, in full
+//   node scripts/spec-check.mjs read days WP-BOOK-01  for builders and testers: how people live with what this package touches
 //   node scripts/spec-check.mjs --check            same report, writes nothing (for automation)
 //   node scripts/spec-check.mjs --release [stage]  fails while something built is unchecked or work is open
 //   node scripts/spec-check.mjs save "<what changed>"  commits the specification, and only it, and pushes it if there is a remote
@@ -59,7 +60,7 @@ const CASES = {
   'Unusual day or amount': 'Holiday, clock change, month end, nothing at all, very many.',
 };
 // The kinds of severe harm from WHAT_WEIGHS.md. Searching starts from them, before there is a criterion to confirm.
-const HARMS = ['Wrong money', 'Lost or changed', 'Wrong people', 'Law broken', 'No benefit'], ASKED = ['Country', 'Money and date', 'Wishes'];
+const ASKED = ['Country', 'Money and date', 'Wishes'];
 const SUBJECTS = ['Requirements', 'Legal', 'Design', 'Architecture', 'Security', 'Review'];
 const SUBJECT_OF = { legal: 'Legal', design: 'Design', architecture: 'Architecture', security: 'Security' };
 const SKILL = {
@@ -715,9 +716,8 @@ function check(m) {
   for (const t of m.topics) if (!t.purpose) note('REQUIREMENTS.md', t.line, `The topic "${t.name}" does not say what it is for.`, 'Add one or two sentences.', { topic: t.name });
   const planning = m.stages.some((s) => !s.meta.Approved && !/\{\{/.test(s.title)), level = planning ? 'fix' : 'look', at = section(m.heads, 'Later')?.line + 1;
   if (planning && at && !m.later) note('REQUIREMENTS.md', at, '"Later" does not say what the goal still needs.', 'Add "### Needed for the goal" with its functions, or "- Nothing: why".');
-  const unasked = frameGaps(m), stories = planning ? storyGaps(m) : [], untold = planning ? untoldGaps(m) : [];
+  const unasked = frameGaps(m), untold = planning ? untoldGaps(m) : [];
   if (unasked.length) note('REQUIREMENTS.md', section(m.heads, 'Constraints')?.line + 1 || 1, `"Constraints" does not say ${unasked.map((x) => `"${x}"`).join(', ')}.`, ASKED_HELP);
-  if (stories.length) note('REQUIREMENTS.md', (section(m.heads, 'Ends badly') ?? section(m.heads, 'Stage'))?.line + 1 || 1, `"Ends badly" lacks ${stories.join('; ')}.`, STORY_HELP);
   for (const x of untold) note('REQUIREMENTS.md', at || 1, x, UNTOLD_HELP);
   for (const l of m.later ?? []) if (!l.severe.length) note('REQUIREMENTS.md', at, `"${l.what}" under "Later" does not say what could do severe harm there.`, 'Add below it "- Severe: what happens to whom", or "nothing found" after looking.', { level });
   if (planning) for (const l of m.later ?? []) for (const x of l.severe) if (!NOTHING.test(x) && !NOT_YET.test(x)) note('REQUIREMENTS.md', at, `"${x.slice(0, 60)}" under "Later" does not say why it cannot happen yet.`, 'Play it through with what this stage builds. It can happen? Then it belongs into this stage. Otherwise end the line with "Not yet: why".');
@@ -822,30 +822,13 @@ function dayGaps(m, d) {
   if (cases.length) out.push(`"Disturbed" for ${cases.map(([k]) => `"${k}"`).join(', ')}`);
   return out;
 }
-const ASKED_HELP = 'Ask for them, one after the other. Then: "- Country: ... – user", "- Money and date: ... – user" or "asked, nothing set", "- Wishes: asked – none" or what became of each. From a contract: "given (place)", never the price.';
-const STORY_HELP = 'Under "## Ends badly" one line for each kind: "- Wrong money: how it came to this – open". Once there are criteria it ends with "before: ID, tried: how it could still happen", "only after: ID" together with "Less than asked" at the promise, "outside: who", "later: function" or "open: question". Or "- Wrong money, Law broken: cannot happen – why".';
+const ASKED_HELP = 'Ask for them, one after the other. Then: "- Country: ... – user", or "shown" if it was clear and stood in a proposal, "- Money and date: ... – user" or "asked, nothing set", "- Wishes: asked – none" or what became of each. From a contract: "given (place)", never the price.';
 const UNTOLD_HELP = 'Let them tell how it goes today. Under "## Real days" a part with Topics, Source, "Today: ..." and "- Went wrong: ..." is enough for what comes later.';
 const isDraft = (s) => /\{\{/.test(s.title), wordCount = (t) => (plain(t).match(/\p{L}[\p{L}\p{N}-]*/gu) ?? []).length;
-function frameGaps(m, now) {
+function frameGaps(m) {
   const body = stripComments(section(m.heads, 'Constraints')?.body ?? '');
-  if (m.frame.meta.Approved || !now && !m.stages.some((s) => !isDraft(s))) return [];
-  return ASKED.filter((k) => { const v = body.match(new RegExp(`^- ${k}: (.*)$`, 'm'))?.[1]; return !v || /\{\{/.test(v) || !/\b(user|given|asked)\b/.test(v); });
-}
-// Until the first criterion stands, every story may end with "open". Then it says what stops it, and how that was attacked.
-function storyGaps(m) {
-  const lines = [...stripComments(section(m.heads, 'Ends badly')?.body ?? '').matchAll(/^- ([A-Z][A-Za-z ,]+):[ \t]*(.*)$/gm)].map((x) => ({ kinds: x[1].split(',').map((k) => k.trim()), text: x[2] }));
-  const drafted = m.requirements.some((r) => r.criteria.length && !agreed(r));
-  const wrong = (l) => {
-    if (/^cannot happen [–—-] \S/.test(l.text)) return null;
-    const [, story, end] = l.text.match(/^(.*?) [–—-] ((?:(?:before|only after|outside|later|open):|open$).*)$/) ?? [];
-    if (l.kinds.length > 1 || /\{\{/.test(l.text) || !end || wordCount(story) < 6) return 'a story with its ending';
-    if (/^(outside|later|open): \S/.test(end) || !drafted && /^open/.test(end)) return null;
-    const named = ids(end).map((i) => m.all.get(i)).filter(Boolean);
-    if (/^before:/.test(end)) return !named.length ? 'the ID that prevents it' : wordCount(end.split(/\btried:/)[1] ?? '') < 4 ? 'how you tried to get around it ("tried: ...")' : null;
-    if (/^only after:/.test(end)) return !named.length ? 'the ID that shows it' : [m.frame, ...named.map((s) => s.parent ?? s)].some((s) => withWord(wholeText(s), LESS).length) ? null : 'the "Less than asked" at the promise';
-    return 'what stops it, now that there are criteria';
-  };
-  return HARMS.flatMap((k) => { const own = lines.filter((l) => l.kinds.includes(k)), bad = own.length ? own.map(wrong).find(Boolean) : 'a story'; return bad ? [`for "${k}" ${bad}`] : []; });
+  if (m.frame.meta.Approved || !m.stages.some((s) => !isDraft(s))) return [];
+  return ASKED.filter((k) => { const v = body.match(new RegExp(`^- ${k}: (.*)$`, 'm'))?.[1]; return !v || /\{\{/.test(v) || !/\b(user|given|asked)\b/.test(v) && !(k === 'Country' && /\bshown\b/.test(v)); });
 }
 // What only comes later needs no played day, but somebody has to have told how it goes.
 function untoldGaps(m) {
@@ -894,6 +877,7 @@ function checkPackage(m, p, fix, look, name) {
   }
   for (const x of p.words('Material').matchAll(/docs\/assets\/[^\s)\]`",;]*[^\s)\]`",;.]/g)) if (p.done && !fs.existsSync(path.join(root, x[0]))) f(`its material ${x[0]} is not in the project.`, 'Put it there, so that nobody has to ask for it again.');
   if (p.done) {
+    if (p.words('Not foreseen')) f('it is done, but "Not foreseen" still names something severe.', 'The planning settles it first (spec-requirements). Until then the package is held.');
     if (p.words('Open defects')) f('it is done but still lists defects.', 'Delete defects that are fixed. Otherwise it is not done.');
     if (p.type === 'clarify' && !OUTCOMES.includes(p.outcome)) f('it is done without an outcome.', 'Add "- Outcome: passed", "failed" or "answered". Could it not be set up? Then it is held, not done.');
     if (p.outcome === 'failed' && p.criteria.length && !p.failed.length) f('it failed, but "Failed" names no criterion.', 'Add "## Failed" with "- <ID> – what was seen". The others count as passed.');
@@ -919,16 +903,17 @@ function checkPackage(m, p, fix, look, name) {
     else if (!e.seal) f(`it removes ${e.id}, which was never built.`, 'Take the entry out.');
   }
   for (const l of p.words('Exceptions').split('\n').filter((x) => x.trim())) if (!/ [–—-] \S/.test(l.replace(/\[[^\]]*\]\([^)]*\)/g, 'x'))) f('an exception has no reason.', 'Write "- <ID> – reason".');
-  if (p.status === 'held' && !p.words('Held because')) f('it is held without a reason.', 'Fill "## Held because": what does not work, what was tried, what has to be decided.');
+  if (p.status === 'held' && !p.words('Held because') && !p.words('Not foreseen')) f('it is held without a reason.', 'Fill "## Held because": what does not work, what was tried, what has to be decided. Or "## Not foreseen": who does what, what harm, your proposal.');
+  if (p.status === 'rejected' && p.words('Not foreseen')) f('it was rejected, but "Not foreseen" has to be settled by the planning first.', 'Set held. The defects stay listed and are fixed together with it.');
   if (p.status === 'rejected' && !p.words('Open defects')) f('it was rejected without a defect.', 'List under "## Open defects" the violated criterion or rule and the steps to see it.');
-  if (p.status === 'rejected' && p.round >= 3) f('it was rejected in the third round.', 'Something severe (docs/WHAT_WEIGHS.md)? Set held, say why under "## Held because", never merge it; the way is decided anew. Only what is not severe may move to a new package with status held for the project lead; the rest is done.');
+  if (p.status === 'rejected' && p.round >= 3) f('it was rejected in the third round.', 'Something severe (docs/WHAT_WEIGHS.md)? Set held, say why under "## Held because", never merge it; the way is decided anew. Only what is not severe may leave, into a new package with status held for the project lead: its criteria, or a violated rule ("## Exceptions" here, "## Renews" there). The rest is done.');
   if (p.status === 'review' && p.round > 1 && p.words('Open defects') && !p.words('Cause')) f('its defects were fixed without naming a cause.', 'Whoever fixed them says under "## Cause" why they could happen, and has looked for the other ways the cause opens.');
   const words = stripComments(p.text.replace(/^## (Criteria|Renews|Removes|Rules|Referred to)\n[\s\S]*?(?=^## |(?![\s\S]))/gm, '')).split(/\s+/).length;
   if (words > 500) look(p, `${name(p)}: ${words} words besides the inserted wording.`, 'Does it say how to build? Leave that to the builder.', { pkg: p.id });
 }
 
 function checkWords(m, look) {
-  const names = [...new Set((git('log', '--all', '--format=%an', '-n', '2000') ?? '').split('\n'))].filter((n) => n.trim().length > 3 && !/bot|claude|codex|copilot|github|agent|test|root|user/i.test(n));
+  const names = [...new Set((git('log', '--all', '--format=%an', '-n', '2000') ?? '').split('\n'))].filter((n) => /\S \S/.test(n) && !/bot|claude|codex|copilot|github|agent|test|root|user/i.test(n));
   for (const [file, text] of m.files) {
     const p = m.pkgs.get(path.basename(file, '.md'));
     if (file === PACKAGE_LIST || p?.done || file.startsWith('docs/topics/')) continue;
@@ -942,7 +927,7 @@ function checkWords(m, look) {
       if (/^#{1,6}\s+(change ?log|history|protocol|review log|decision log|answered|resolved|verlauf|änderungsverlauf|protokoll|prüfprotokoll|beantwortet|erledigt)\b/i.test(l)) say('fix', i + 1, `"${l.replace(/^#+\s*/, '')}" is a record of the past.`, 'Keep what applies today at its place and delete the rest. Git keeps the history.');
       if (!fence && (clean.match(/(?<![#\w])[0-9a-f]{7,40}\b/g) ?? []).some((h) => /\d/.test(h) && /[a-f]/.test(h))) say('fix', i + 1, 'This looks like a commit hash.', 'Delete it. Git keeps the history.');
       if (/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(clean) && !/example\.(org|com|net)|beispiel/.test(clean)) say('look', i + 1, 'There is an e-mail address here.', 'Does it belong to a person? Then replace it by a role.');
-      for (const n of names) if (new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'u').test(clean)) say(n.includes(' ') ? 'fix' : 'look', i + 1, `"${n}" is the name of somebody who works on this project.`, 'Replace it by a role.');
+      for (const n of names) if (new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'u').test(clean)) say('fix', i + 1, `"${n}" is the name of somebody who works on this project.`, 'Replace it by a role.');
       for (const x of clean.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) if (!/^(mailto:|\/)/.test(x[1]) && !m.files.has(path.posix.join(path.posix.dirname(file), x[1])) && !fs.existsSync(path.join(root, path.dirname(file), decodeURI(x[1])))) say('fix', i + 1, `The link to ${x[1]} leads nowhere.`, 'Correct or delete it.');
       if (!p || !/^- (From|Replaces|Built in)/.test(l)) for (const id of ids(clean)) if (!m.all.has(id) && !(m.records.get(id)?.length) && !(p && [...p.criteria, ...p.renews, ...p.removes].some((e) => e.id === id))) say('fix', i + 1, `${id} does not exist.`, 'Correct the ID or delete the mention.');
     });
@@ -1035,12 +1020,17 @@ function elsewhere(m) {
 }
 
 // A second round looks at what can have changed, not at everything once more.
+const cameBack = (p) => Boolean(git('log', '--format=%H', '-n', '1', '-G^- Status: held$', '--', p.file)?.trim());
 function sinceRejected(m, p) {
-  const then = (git('log', '--format=%H', '-n', '50', '--', p.file) ?? '').split('\n').filter(Boolean).find((h) => /^- Status: rejected$/m.test(git('show', `${h}:${p.file}`) ?? ''));
-  if (!then) return 'The rejected state is not in Git here, so nobody can see what has changed since. Look at everything.';
+  // Taking in the main branch keeps the status and brings new wording, so the first commit of that state counts, not the last.
+  const past = (git('log', '--first-parent', '--format=%H', '-n', '50', '--', p.file) ?? '').split('\n').filter(Boolean), back = (h) => /^- Status: (rejected|held)$/m.test(git('show', `${h}:${p.file}`) ?? '');
+  let at = past.findIndex(back);
+  while (at >= 0 && past[at + 1] && back(past[at + 1])) at++;
+  const then = past[at];
+  if (!then) return 'The state that came back is not in Git here, so nobody can see what has changed since. Look at everything.';
   const all = (q) => [...q.criteria, ...q.renews, ...q.rules, ...q.removes], words = (e) => toAgree(e?.wording ?? ''), old = new Map(all(parsePackage(p.file, git('show', `${then}:${p.file}`))).map((e) => [e.id, e]));
   const other = all(p).filter((e) => e.wording && words(old.get(e.id)) !== words(e)), noted = all(p).filter((e) => !other.includes(e) && hasOpenAssumption(e.wording) && toBuild(old.get(e.id)?.wording ?? '') !== toBuild(e.wording));
-  return [`Since the last rejection: git log -p --first-parent --no-merges ${then.slice(0, 10)}.. -- . ':!*.md' shows what the fix touched.`, `Reads differently since then: ${other.length ? other.map((e) => `${e.title} (${e.id})`).join(', ') : 'nothing'}.`, ...(noted.length ? [`New assumptions, nobody agreed to them: ${noted.map((e) => e.id).join(', ')}.`] : [])].join('\n');
+  return [`Since it came back: git log -p --first-parent --no-merges ${then.slice(0, 10)}.. -- . ':!*.md' shows what the fix touched.`, `Reads differently since then: ${other.length ? other.map((e) => `${e.title} (${e.id})`).join(', ') : 'nothing'}.`, ...(noted.length ? [`New assumptions, nobody agreed to them: ${noted.map((e) => e.id).join(', ')}.`] : [])].join('\n');
 }
 
 // ---------------------------------------------------------------- report
@@ -1079,8 +1069,8 @@ function workSteps(m, others) {
   for (const p of live) {
     const s = state(p), n = `${p.title} (${p.id})`;
     if (s.status === 'done') out.push(`${n} is accepted${where(p)}. Merge that branch.`);
-    if (s.status === 'held' && s.replanned) out.push(`${n} is held${where(p)}, but its plan has changed since. If that answers "Held because", go on there: take in the main branch, delete that section, set building.`);
-    else if (s.status === 'held') out.push(`${n} is held${where(p)}. The planning has to change it: read "Held because".${s.round >= 3 ? ' Three rounds failed: settle the cause and decide the way anew, then round 0.' : ''}`);
+    if (s.status === 'held' && s.replanned) out.push(`${n} is held${where(p)}, but its plan has changed since. If that settles why, go on there: take in the main branch, delete "Held because" or "Not foreseen", set building, or review if nothing is to build. After "Not foreseen" the round stays.`);
+    else if (s.status === 'held') out.push(`${n} is held${where(p)}. The planning has to change it: read why under "Not foreseen" (spec-requirements) or "Held because" there. Settled without a change to this package? Then it goes on as well.${s.round >= 3 ? ' Three rounds failed: settle the cause and decide the way anew, then round 0.' : ''}`);
     if (s.status === 'rejected') out.push(`Fix the open defects of ${n}, round ${s.round}${where(p)}.`);
     if (s.status === 'review') out.push(`Accept ${n}, round ${s.round}${where(p)}. Not by whoever built it.`);
     if (s.status === 'building') out.push(`${n} is being built${where(p)}.`);
@@ -1309,14 +1299,30 @@ function vanished(m) {
 
 // Notes that were saved and now have nothing like them left.
 function droppedNotes(m) {
-  const notes = (text) => { const heads = outline(text); return [...frameAndStages(heads).stages.filter((s) => !s.meta.Approved || m.stages.some((x) => x.title === s.title)).flatMap((s) => lines(s.ask.split('**Difficult:**')[1] ?? '')), ...[...(section(heads, 'Later')?.full ?? '').matchAll(/Severe:\s*(\S.*)/g)].map((x) => x[1].replace(NOT_YET, '')), ...[...(section(heads, 'Real days')?.full ?? '').matchAll(/^- Went wrong: (.*)/gm)].map((x) => x[1]), ...[...stripComments(section(heads, 'Ends badly')?.body ?? '').matchAll(/^- [A-Z][A-Za-z ,]+: (.*)/gm)].map((x) => x[1].replace(/ [–—-] (?:(?:before|only after|outside|later|open):.*|open)$/, '')).filter((x) => !/^cannot happen/.test(x))].map(bare).filter((x) => x && !/^(nothing found|looked for)/i.test(x) && !/\{\{/.test(x)); };
+  const notes = (text) => { const heads = outline(text); return [...frameAndStages(heads).stages.filter((s) => !s.meta.Approved || m.stages.some((x) => x.title === s.title)).flatMap((s) => lines(s.ask.split('**Difficult:**')[1] ?? '')), ...[...(section(heads, 'Later')?.full ?? '').matchAll(/Severe:\s*(\S.*)/g)].map((x) => x[1].replace(NOT_YET, '')), ...[...(section(heads, 'Real days')?.full ?? '').matchAll(/^- Went wrong: (.*)/gm)].map((x) => x[1])].map(bare).filter((x) => x && !/^(nothing found|looked for)/i.test(x) && !/\{\{/.test(x)); };
   const now = notes(m.files.get('REQUIREMENTS.md') ?? '');
   return notes(git('show', 'HEAD:REQUIREMENTS.md') ?? '').filter((x) => !now.some((y) => alike(x, y) > 0.5));
 }
 
 // ---------------------------------------------------------------- what a subject has to know
 
+// For whoever builds or accepts: how these people live with what the package touches, and what is known already.
+function lifeBehind(m, p) {
+  const below = new Set([p, ...(p.type === 'build' ? [] : needsAll(m, p))].flatMap((x) => [...(m.pkgs.get(x.id ?? x)?.topics ?? [])]));
+  const text = (s) => stripComments(s ?? '').replace(/\[([^\]]*)\]\((?!https?:)[^)]*\)/g, '$1').replace(/\n{2,}/g, '\n').trim();
+  const out = [], put = (title, body) => { if (body?.trim()) out.push(`## ${title}\n${body.trim()}`); };
+  put('Goal', text(m.frame.ask)); put('Users', text(section(m.heads, 'Users')?.full));
+  const days = m.days.filter((d) => d.topics.some((t) => below.has(t)));
+  put('How it goes today', days.map((d) => `### ${d.name}\n${text(d.told)}`).join('\n') || 'Nobody wrote it down. Take it from the goal.');
+  const dir = path.join(root, 'docs/assets'), real = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => !f.startsWith('.')) : [];
+  put('Real material', real.map((f) => `- docs/assets/${f}`).join('\n') || 'None in docs/assets. Make up hard cases, not tidy ones.');
+  put('Known already, do not report it again', [...(m.later ?? []).flatMap((l) => l.severe.filter((x) => !NOTHING.test(x)).map((x) => `- ${text(l.what)}: ${text(x)}`)), ...m.questions.map((q) => `- Open question: ${text(q.text)}`), ...m.rules.filter((r) => r.active && /-RISK-/.test(r.id)).map((r) => `- Accepted risk: ${r.title} (${r.id})`)].join('\n'));
+  console.log(`# The life behind ${p.title} (${p.id})\nNow put the questions under "What no criterion says" in docs/WHAT_WEIGHS.md to each thing the package deals with.\n\n${out.join('\n\n')}\n`);
+}
+
 function readFor(m, args) {
+  const pkg = args[0] === 'days' && /^WP-/.test(args[1] ?? '') ? m.pkgs.get(args[1]) ?? stop(`There is no package ${args[1]}.`) : null;
+  if (pkg) return lifeBehind(m, pkg);
   const what = READERS[args[0]], rest = what ? args.slice(1) : args, names = m.topics.map((t) => t.name);
   const found = rest.map((a) => (names.includes(a) ? a : m.all.get(a) ?? stop(`"${a}" is no topic and no ID.${what ? '' : ` Or name a subject: ${Object.keys(READERS).join(', ')}.`}`)));
   if (!args.length) stop(`Say for which subject: ${Object.keys(READERS).join(', ')}.`);
@@ -1344,7 +1350,6 @@ function readFor(m, args) {
   // Somebody uninvolved plays the day through before seeing how the planner did, so only what was told comes along.
   if (what?.only) out.length = 0;
   if (what?.cases) put(what.alone ? 'How it goes today. The planner\'s own days come later, with "read days"' : 'Real days, as the planning played them through', m.days.filter((d) => d.topics.some((t) => topics.includes(t))).map((d) => `### ${d.name}\n${text(what.alone ? d.told : d.full)}`).join('\n'));
-  if (what?.only) put('Ends badly', text(section(m.heads, 'Ends badly')?.body));
   const page = `# ${what ? `For ${args[0]}` : 'Looked up'}\nPut together from the documents. Change it there: a requirement in docs/requirements/<ID>.md, goal, topics and constraints in REQUIREMENTS.md.\n\n${out.join('\n\n')}\n`;
   if (page.length <= LONG_PRINT) return console.log(page);
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'spec-read-')), `${what ? args[0] : 'looked-up'}.md`);
@@ -1389,8 +1394,8 @@ function record(command, args) {
     const early = notYet(m, t);
     if (early) stop(early);
     const silent = m.stages.includes(t) && !t.meta.Approved && (m.later ? m.later.filter((l) => !l.severe.length).map((l) => `- ${l.what}`) : ['- "### Needed for the goal" is missing']);
-    const unready = m.stages.includes(t) && !t.meta.Approved ? [...storyGaps(m).map((x) => `"Ends badly" lacks ${x}.`), ...untoldGaps(m)] : [];
-    if (unready.length) stop(`${t.title} cannot be approved yet.\n- ${unready.join('\n- ')}\n${STORY_HELP}\n${UNTOLD_HELP}`);
+    const unready = m.stages.includes(t) && !t.meta.Approved ? untoldGaps(m) : [];
+    if (unready.length) stop(`${t.title} cannot be approved yet.\n- ${unready.join('\n- ')}\n${UNTOLD_HELP}`);
     if (silent?.length) stop(`${t.title} cannot be approved yet. Under "Later" in REQUIREMENTS.md these do not say what could do severe harm there ("- Severe: ..." or "nothing found"):\n${silent.join('\n')}`);
   }
   // A retelling can be softer than the document, and nobody would notice. So the message carries the wording itself.
@@ -1454,13 +1459,6 @@ function agreeAssumptions(files, t) {
 
 function nextNumber(prefix) {
   if (!/^(FR|AC|CON|LEG|UI|ARC|SEC|ADR|OQ|WP)-[A-Z][A-Z0-9]*$/.test(prefix ?? '')) stop('Give kind and group, for example: next AC-BOOK');
-  // The number for the first criterion is the last moment to search without a plan to confirm.
-  const m = build(loadFiles());
-  if (/^(FR|AC)-/.test(prefix) && m.stages.some((s) => !s.meta.Approved) && !m.requirements.some((r) => r.criteria.length && !agreed(r))) {
-    const unasked = frameGaps(m, true), stories = storyGaps(m);
-    if (unasked.length) stop(`Before the first criterion: "Constraints" does not say ${unasked.map((x) => `"${x}"`).join(', ')}. ${ASKED_HELP}`);
-    if (stories.length) stop(`Before the first criterion: "Ends badly" lacks ${stories.join('; ')}. ${STORY_HELP}`);
-  }
   const text = [...loadFiles().values()].join('\n') + (git('log', '--all', '--format=', '-p', `-G${prefix}-[0-9]`, '--', 'docs', ...Object.keys(RULE_DOCS)) ?? '');
   const used = [...text.matchAll(new RegExp(`\\b${prefix}-(\\d{2,})\\b`, 'g'))].map((x) => Number(x[1]));
   console.log(`${prefix}-${String(Math.max(0, ...used) + 1).padStart(2, '0')}`);
@@ -1581,7 +1579,7 @@ function main(args) {
     console.log(`${p.title} (${p.id}): ${s ? `${s.status}, round ${s.round}, on branch ${s.branch}` : `${p.status}, round ${p.round}`}`);
     own.forEach((f) => console.log(`- ${f.what} ${f.help}`));
     if (p.status === 'ready') console.log(g.length ? `Not free to start: ${g.join('; ')}.` : s ? 'Somebody has already started it.' : 'Free to start.');
-    if (p.round > 1 && p.status === 'review' || p.status === 'rejected' || p.status === 'building' && p.round > 0) console.log(sinceRejected(m, p));
+    if (p.status === 'review' && (p.round > 1 || p.round && cameBack(p)) || p.status === 'rejected' || p.status === 'building' && p.round > 0) console.log(sinceRejected(m, p));
     if (unknown) console.log(unknown);
     process.exitCode = own.length || (p.status === 'ready' && g.length) ? 1 : 0;
     return;

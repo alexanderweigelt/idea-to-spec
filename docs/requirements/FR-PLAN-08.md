@@ -27,6 +27,7 @@ Then hat jemand ohne Vorwissen sie einmal mit dem Blick von Entwickler und Teste
 And hat er nur gemeldet, wo Schweres geschehen könnte oder zwei Leute im gewöhnlichen Gebrauch verschieden urteilen würden, das Schlimmste zuerst, dazu immer, auch wenn es harmlos ist, wo ein Satz mehr oder weniger sagt als die Worte in seiner Quelle und wo er etwas voraussetzt, das er nicht nennt, etwa „wie üblich“
 And hat er für jede Rolle einen ganzen Tag allein aus Kriterien und Regeln durchlebt, bevor er die Tage der Planung sah, und gemeldet, wo jemand nicht weiterkommt oder den Nutzen nicht hat, obwohl alles erfüllt ist
 And hat er nachgerechnet, wo zwei Kriterien dasselbe berühren, und beurteilt, ob jede Regel überall gilt, wo ihr Text es behauptet
+And hat er zu jedem Ding, mit dem das Produkt umgeht, dieselben fünf Fragen gestellt wie später die Abnahme
 And ist ein schwerer Fund als Kriterium oder Beispiel gelöst, nicht als längere Regel, ist nicht Schweres, das zwei Leute verschieden beurteilen, im vorhandenen Satz eindeutig gemacht, und das Übrige ohne neuen Text entfallen.
 ```
 ### AC-PLAN-31 – Freigabe auf einer Seite

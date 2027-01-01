@@ -15,7 +15,7 @@
 
 ## Check it with
 
-- {{Device, test data, account or access}}; without it: {{what may be checked instead, or which ID then goes under "Unchecked"}}
+- {{Device, account, access, test data: real material from docs/assets where there is some}}; without it: {{what may be checked instead, or which ID then goes under "Unchecked"}}
 
 ## Unchecked
 
@@ -31,5 +31,5 @@
 
 <!-- Delete this comment.
 A changed rule: "## Renews" with "### <rule ID>" lines, and "## Check".
-stage: instead of criteria "## Steps": play every real day from REQUIREMENTS.md through to its end, as each role, also with what was built earlier; Needs names all packages of the stage.
-While working: "## Open defects", "## Cause", "## Known flaws", "## Held because"; AGENTS.md says who writes them. "- Urgent: yes" puts a package first. -->
+stage: instead of criteria "## Steps": play every real day from REQUIREMENTS.md through to its end, as each role, also with what was built earlier; then the questions under "What no criterion says" in docs/WHAT_WEIGHS.md to each thing that passes through several packages. Needs names all packages of the stage.
+While working: "## Not foreseen", "## Open defects", "## Cause", "## Known flaws", "## Held because"; AGENTS.md says who writes them. "- Urgent: yes" puts a package first. -->

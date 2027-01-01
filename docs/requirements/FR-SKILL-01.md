@@ -56,5 +56,6 @@ Then nennt er den Verbrauch je Schritt und vergleicht ihn mit der vorigen.
 Given eine Schwierigkeit, eine Bedrohung, ein Lesefund oder eine Beobachtung bei der Abnahme
 When jemand entscheidet, wie viel Aufwand sie wert ist
 Then benutzt er dasselbe Maß, das an einer einzigen Stelle im Projekt steht
+And stehen dort auch die fünf Fragen nach dem, was kein Kriterium sagt
 And wird Schweres immer verhindert, geprüft oder von der Projektleitung als Risiko angenommen, auch wenn es selten ist oder unklar bleibt, ob es schwer ist.
 ```

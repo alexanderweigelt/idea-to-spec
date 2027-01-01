@@ -20,7 +20,8 @@ And betrifft sie nicht die Arbeitsweise der Skills, etwa Dateien oder Kennungen.
 ```gherkin
 Given ein Punkt, den eine Vorgabe, ein Standard, ein Dokument oder eine frühere Antwort klärt
 When der Skill ihn behandelt
-Then fragt er nicht danach.
+Then fragt er nicht danach, auch nicht in anderen Worten
+And nennt er, was aus dem Erzählten klar ist, etwa das Land, im Vorschlag, statt danach zu fragen.
 ```
 ### AC-TALK-07 – Der Rest wird Annahme oder bleibt frei
 ```gherkin
