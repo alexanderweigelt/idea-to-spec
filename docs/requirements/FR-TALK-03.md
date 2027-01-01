@@ -6,7 +6,7 @@ Jede Nachricht an einen Menschen muss ein einziges Anliegen haben, auf einmal zu
 - **Schlecht:** „Wie ist mit konkurrierenden Schreibzugriffen umzugehen?“
 - **Gut:** „Zwei Trainer buchen im selben Moment Montag 18 Uhr. Wer bekommt die Halle? 1. Wer zuerst tippt (Empfehlung) 2. Der Vorstand entscheidet.“
 ## Rationale
-In einer Probe hatten zwei Nachrichten 509 und 677 Wörter und mischten Entscheidungen, eine Versuchsanleitung und Fragen. Viel Klärungsbedarf heißt mehr kurze Nachrichten, nicht längere. Die Grenzen sind Startwerte. Sie gelten bei jeder Projektgröße, weil sie nur begrenzen, was jemand auf einmal liest.
+In einer Probe hatten zwei Nachrichten 509 und 677 Wörter und mischten Entscheidungen, eine Versuchsanleitung und Fragen. Viel Klärungsbedarf heißt mehr kurze Nachrichten, nicht längere. Auch die Freigabe hatte eine Grenze, und weil sie Dokumente wörtlich zeigt, wurden die Dokumente gekürzt und Notiertes ging verloren. Die Grenzen sind Startwerte. Sie gelten bei jeder Projektgröße, weil sie nur begrenzen, was jemand auf einmal liest.
 source: user, delegated (Grenze und Form)
 ## Acceptance criteria
 ### AC-TALK-09 – Ein Anliegen, höchstens 250 Wörter
@@ -14,14 +14,14 @@ source: user, delegated (Grenze und Form)
 Given eine Nachricht eines Skills, auch bei einem großen Vorhaben
 When man sie liest
 Then stellt sie entweder Fragen, erklärt einen Versuch, berichtet oder bittet um Freigabe, in höchstens 250 Wörtern
-And darf nur die Bitte um Freigabe 400 haben, samt der Entscheidungen über Risiken, die zu ihr gehören; reicht das nicht, kommen die geänderten Zusagen vorher in einer eigenen Nachricht
+And hat nur die Freigabe der Etappe keine Wortgrenze: Das Prüfskript wählt aus, was darauf steht, und niemand kürzt dafür ein Dokument
 And kommt eine Anleitung erst, wenn die Fragen davor beantwortet sind.
 ```
 ### AC-TALK-10 – Leicht zu beantworten
 ```gherkin
 Given eine Nachricht mit Fragen
 When der Mensch antworten will
-Then sind es höchstens drei, die wichtigste zuerst, jede mit zwei bis vier nummerierten Möglichkeiten und einer begründeten Empfehlung
+Then sind es höchstens drei, zuerst wo der echte Tag abreißt oder der Nutzen ausbleibt, dann nach möglichem Schaden, jede mit nummerierten Möglichkeiten und einer begründeten Empfehlung; nur die Bitte zu erzählen kommt ohne Auswahl
 And genügt als Antwort eine Nummer, und eine Zeile nennt, welche Themen noch offen sind.
 ```
 ### AC-TALK-11 – Ohne Vorwissen verständlich

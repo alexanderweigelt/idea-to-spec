@@ -6,13 +6,17 @@
 
 - Source: user ("{{their own words}}")
 
-{{What is better for whom once it exists. Only what can be kept; a remaining limit stands right here.}}
+{{What is better for whom once it exists. Only what can be kept; a remaining limit stands right here, in a line "Less than asked: what, why. Would take: what could save it."}}
 
 ## Users
 
 - **{{Role}}** {{what they want and what they may do}}
 
 ## Constraints
+
+## Real days
+
+### {{One course of events, from docs/templates/DAY.md}}
 
 ## Stage
 
@@ -37,14 +41,16 @@
 
 ## Topics
 
-### {{Topic, from docs/templates/TOPIC.md}}
+### {{Topic}}
+
+{{One or two sentences: what it is for.}}
 
 ## Later
 
 ### Needed for the goal
 
 - {{Function that comes later}} ({{topic}})
-  - Severe: {{in words what could do severe harm there and is not solved yet, one line each; or "nothing found"}}
+  - Severe: {{in words what could do severe harm there, one line each. Not yet: why it cannot happen with what this stage builds; or "nothing found"}}
 
 ### Ideas
 

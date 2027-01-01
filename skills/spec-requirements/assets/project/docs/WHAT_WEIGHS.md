@@ -1,8 +1,6 @@
 <!-- what-weighs: from idea-to-spec, renewed by its setup. -->
 # What weighs
 
-Whoever plans, builds or accepts measures by this.
-
 **Severe,** however rare:
 
 - wrong money
@@ -11,7 +9,7 @@ Whoever plans, builds or accepts measures by this.
 - a legal duty is violated
 - the promised benefit does not come about in ordinary use
 
-Unclear whether something is severe? Then it is, until that is settled.
+Unclear? Then it is severe, until that is settled.
 
 **Ordinary use** has at most one mishap at a time: slow or lost connection, back, reload, pressed twice. Several people at the same moment, two tabs or two devices are no mishap, they are use. What needs several mishaps in a row is rare.
 
@@ -20,12 +18,10 @@ Unclear whether something is severe? Then it is, until that is settled.
 ## What stops a package
 
 - everything severe, in every round: never done, never merged
-- in ordinary use: a criterion is missed, somebody cannot go on, or reads something untrue
+- in ordinary use: a criterion is missed, somebody cannot go on (neither what the page says nor reloading leads them on), or reads something untrue about what they did, what applies or what comes next
 - a basis other packages build on is not as agreed, such as technology or shared data
 
 Every other violation is written down as a known flaw and stops nothing.
-
-Nothing is released while something is unfinished or "Unchecked": `node scripts/spec-check.mjs --release` must pass.
 
 ## What goes first
 

@@ -13,7 +13,7 @@ source: user, delegated
 ```gherkin
 Given ein Paket, bei dem nur solche Kriterien oder Regeln offen sind
 When es abgenommen wird
-Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht in der Übersicht und in einem Klärungspaket: was fehlt, wer es prüft und wann es bestanden ist.
+Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht in der Übersicht und in einem Klärungspaket, möglichst einem schon vorhandenen für dieselbe Person oder dasselbe Gerät: was fehlt, wer es prüft und wann es bestanden ist.
 ```
 ### AC-PACK-14 – Jemand entscheidet
 ```gherkin

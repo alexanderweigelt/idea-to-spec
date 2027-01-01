@@ -1,15 +1,16 @@
 # Finding difficulties
 
-Play through the whole project once, from the first use until long after the last, step by step as it happens on real days, with five people, not two. At each step ask:
+What is hard lies less in a function than between two, where nobody is looking. Only those who live it know it.
 
-- Is there a simple verb ("recognises", "syncs", "imports") for which whole products exist? Would one of them do the job?
-- What do we not control: real data, other people's devices and services, browsers? Look up their current limits.
-- What if somebody forgets, types nonsense or never reads the message?
-- Which of the seven "Cases" in docs/templates/TOPIC.md could do severe harm here? Try each.
-- Do two limits exclude each other? Do the arithmetic.
-- Could the check pass on clean examples while the real case fails?
-- Was it tried before? Read that code on all branches and its defects, and name the cause. An unknown cause is a find.
+1. **Let them tell,** before any other question and without options: "Tell me about the last time, from first moment to last. Who did what, what went wrong?" Nothing like it yet? The last time they missed it.
+2. **Write the day** from docs/templates/DAY.md, one per course of events, through later functions too. Take everything they told to its end: what does it do to everybody else that day?
+3. **Show it to them** as a short story with your proposals in it: "Is that how it goes? Who stands in for whom? What is missing, what do you wish for?" Then ask only where it breaks off.
+4. **At each step:**
+   - A simple verb ("recognises", "syncs") for which whole products exist? Would one do?
+   - What do we not control: real data, other people's devices and services? Look up current limits.
+   - Do two limits exclude each other? Do the arithmetic.
+   - Was it tried before? Read that code on all branches and name the cause. Unknown? That is a find.
 
-**A find** is what could cost a function, overturn finished work or do severe harm. If it touches this stage or what is settled now (goal, constraints, money, dates), its consequence comes now: finished product, another way, less scope, early trial or changed promise. Any other severe one is a `Severe:` line at its function under "Later": what happens to whom, without solution or question. If hardly any way is left, show which limit opens which way when loosened. A smaller difficulty becomes a criterion.
+**A find** is what could cost a function, overturn finished work or do severe harm. Can it happen with what this stage builds, or does it touch what is settled now? Its consequence comes now: finished product, another way, early trial, and only then less scope or a smaller promise. Else a line at its function under "Later": `Severe: what happens to whom. Not yet: why it cannot happen before`. A smaller difficulty becomes a criterion.
 
-**What can fail and carries other work** is passed under real conditions before anything is planned or built on it. Write a package from docs/templates/CLARIFY.md; it needs no approval. If the whole benefit hangs on it, set Requirements to `waiting – <package ID>` and stop there. Otherwise go on; only what builds on it waits.
+**What can fail** is tried under real conditions, with docs/templates/CLARIFY.md, without approval, while the rest goes on. If the whole benefit hangs on it, set Requirements to `waiting – <package ID>` and stop.

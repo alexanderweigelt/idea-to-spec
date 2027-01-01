@@ -15,6 +15,7 @@ Given ein beliebiges Arbeitspaket
 When man es liest
 Then stehen dort das Ziel, der volle Wortlaut jedes zugesagten Kriteriums und jeder dafür geltenden Regel aus Themen und gemeinsamer Grundlage, samt Werten wie Farben oder Fristen
 And steht bei jedem besonderen Hilfsmittel, das jemand vielleicht nicht hat, was ohne es gilt
+And steht auch im Wortlaut da, worauf sich ein Kriterium oder eine Regel darin bezieht, etwa eine Rechtetabelle oder eine Schwelle, als Nachschlageteil am Ende
 And hat das Prüfskript diesen Wortlaut aus den Quellen eingesetzt, niemand hat ihn abgeschrieben
 And fehlen Regeln, die nur andere Funktionen betreffen; das Paket nennt sie in einer Zeile, damit ein Irrtum auffällt.
 ```
@@ -35,5 +36,5 @@ Then gehört jedes Kriterium und jede Bauregel der Etappe zu mindestens einem Pa
 ```gherkin
 Given eine Regel im Paket, deren eigenes Kriterium erst später an der Reihe ist
 When jemand das Paket abnimmt
-Then gilt sie für alles, was dieses Paket baut, außer das Paket nimmt sie ausdrücklich aus.
+Then gilt sie für alles, was dieses Paket baut, außer das Paket nimmt sie ausdrücklich aus; was sie über ausgeschlossene Teile sagt, kommt mit diesen.
 ```

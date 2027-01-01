@@ -31,5 +31,5 @@
 
 <!-- Delete this comment.
 A changed rule: "## Renews" with "### <rule ID>" lines, and "## Check".
-stage: instead of criteria "## Steps" through all flows, also those built earlier; Needs names all packages of the stage.
+stage: instead of criteria "## Steps": play every real day from REQUIREMENTS.md through to its end, as each role, also with what was built earlier; Needs names all packages of the stage.
 While working: "## Open defects", "## Cause", "## Known flaws", "## Held because"; AGENTS.md says who writes them. "- Urgent: yes" puts a package first. -->

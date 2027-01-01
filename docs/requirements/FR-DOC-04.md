@@ -13,7 +13,9 @@ source: user, delegated
 ```gherkin
 Given geänderte Einzeldateien
 When das Skript läuft
-Then erneuert es Übersichten und eingesetzte Texte und nennt nicht Gesichertes, den nächsten Schritt, bereite, laufende und angehaltene Pakete, Ungeprüftes, notierte Mängel und Kriterien ohne Paket oder Test
+Then erneuert es Übersichten und eingesetzte Texte und nennt nicht Gesichertes, den nächsten Schritt, Pakete, die jemand bauen kann, getrennt davon, was ein Mensch klären muss, laufende und angehaltene Pakete, Ungeprüftes, notierte Mängel und Kriterien ohne Paket oder Test
+And stellt es jedem Fach in einem Stück zusammen, was es wissen muss, ohne Linkadressen und Verwaltung; von Regeln, die es nicht im Wortlaut braucht, nennt es den Titel, und der Wortlaut ist einzeln abrufbar
+And meldet es „gesichert“ nur, wenn jedes Dokument der Spezifikation gesichert ist, und beanstandet eines am falschen Ort, das sonst niemand läse
 And zeigt es Bauenden auf Wunsch nur ihr Paket oder nur die Pakete, samt Warnung vor einer veralteten Kopie
 And steht über allem Erzeugten, woher es stammt und dass man es nur dort ändert.
 ```

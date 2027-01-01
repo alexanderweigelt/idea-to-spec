@@ -21,7 +21,8 @@ And sind zwei Dinge nur getrennt, wenn jedes für sich nützt und man sie nicht 
 ```gherkin
 Given ein Paket, das als bereit gilt
 When jemand es nur mit dem baut, was davor fertig ist
-Then lässt es sich bauen und jedes Kriterium prüfen, auch was Geräte, Testdaten und Zugänge angeht, außer es ist als nicht prüfbar vermerkt.
+Then lässt es sich bauen und jedes Kriterium prüfen, auch was Geräte, Testdaten und Zugänge angeht, außer es ist als nicht prüfbar vermerkt
+And hat der Skill das erste Paket vom leeren Rechner an durchgespielt: Start, erste Daten, jede Rolle meldet sich an, jede Ansicht; auch ein Notbehelf („bis dahin ...“) hält sich an Rechte und Regeln.
 ```
 ### AC-PACK-07 – Offene Fragen werden Klärungspakete
 ```gherkin

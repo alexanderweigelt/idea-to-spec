@@ -67,7 +67,7 @@ test('the example is clean, stable and starts with the trial', () => {
   const p = project(), r = p.run();
   assert.equal(r.code, 0, r.out);
   assert.doesNotMatch(r.out, /TO FIX|TO JUDGE|OUT OF DATE|undefined/);
-  assert.match(r.out, /NEXT\n- Free to start: Kommen die Anmelde-Mails wirklich an\? \(WP-MAIL-01\)\./);
+  assert.match(r.out, /NEXT\n- To clarify with whoever stands under "Who", nothing to build: Kommen die Anmelde-Mails wirklich an\? \(WP-MAIL-01\)\./);
   const before = p.read(p.pkg('WP-LOAN-01'));
   p.run(); assert.equal(p.read(p.pkg('WP-LOAN-01')), before);
   assert.equal(p.git('status', '--porcelain'), '');
@@ -234,7 +234,7 @@ test('what is unchecked stays visible and stops a release until checked or accep
   const finishAll = () => { const p = built(); p.finish('WP-LOAN-02'); p.finish('WP-STAGE-01'); return p; };
   const p = finishAll(); let r = p.run();
   assert.match(block(r.out, 'UNCHECKED'), /AC-LOAN-06\), built in .*to be checked by .*WP-PHONE-01/);
-  assert.match(r.out, /Free to start: Liste mit Vorlesefunktion/);
+  assert.match(r.out, /To clarify.*: Liste mit Vorlesefunktion/);
   r = p.run('--release'); assert.equal(r.code, 1); assert.match(r.out, /AC-LOAN-06\) is built but unchecked/);
   p.finish('WP-PHONE-01', '\n- Outcome: passed');
   r = p.run('--release'); assert.equal(r.code, 0, r.out);

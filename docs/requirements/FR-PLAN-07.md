@@ -19,13 +19,14 @@ Then kommen sie zum selben Ja oder Nein.
 ```gherkin
 Given ein wichtiges Kriterium
 When der Skill es festhält
-Then hat er gefragt, wie es bestehen könnte, obwohl der Nutzen ausbleibt oder Schweres geschieht, und es geändert, bis kein solcher Weg mehr bleibt; harmlose Lücken dürfen bleiben.
+Then hat er gefragt, wie es bestehen könnte, obwohl der Nutzen ausbleibt oder Schweres geschieht, und es geändert, bis kein solcher Weg mehr bleibt; gesendet oder angezeigt gilt dabei nicht als gesehen; harmlose Lücken dürfen bleiben.
 ```
 ### AC-PLAN-27 – Der schwierige Alltagsfall gehört dazu
 ```gherkin
 Given ein wichtiges Kriterium
 When man seine Beispiele ansieht
 Then ist der schwierige Alltagsfall dabei, mit echtem Material und dessen Herkunft
+And zeigt, wo zwei Kriterien denselben Betrag, dieselbe Zeit oder denselben Zustand berühren, ein Beispiel beide zusammen, damit keines unbemerkt das andere ändert
 And zählt ein Test, der gerade das Schwierige durch eine Attrappe ersetzt, nicht als Nachweis.
 ```
 ### AC-PLAN-28 – Messwerte sind messbar
