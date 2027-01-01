@@ -227,6 +227,42 @@ test('a real day takes the place of the cases, and what it leaves open is named'
   gap(': cannot happen – das Beispiel bleibt kurz', ': wie am anderen Tag, AC-LOAN-02', /"Disturbed" for "Joins later"/);
 });
 
+test('the search comes first: no number for a criterion before the frame is asked and every harm has its story', () => {
+  const REQ = 'REQUIREMENTS.md', p = project({ empty: true });
+  const next = () => p.run('next', 'AC-BOOK');
+  assert.match(next().out, /"Country", "Money and date", "Wishes"/); assert.equal(p.run('next', 'OQ-BOOK').code, 0);
+  p.edit(REQ, /- Country: .*\n- Money and date: .*\n- Wishes: .*\n/, '- Country: Deutschland – user\n- Money and date: asked, nothing set\n- Wishes: asked – none\n');
+  assert.match(next().out, /for "Wrong money" a story.*for "No benefit" a story/);
+  p.edit(REQ, /- Wrong money: [\s\S]*?(?=\n## Stage)/, '- Wrong money, Law broken: cannot happen – es geht nur um freie Stunden\n- Lost or changed, Wrong people: wie üblich\n- No benefit: Die Halle ist am Telefon an eine Schule vergeben, im Plan steht sie frei – open\n');
+  assert.match(next().out, /for "Lost or changed" a story.*"Wrong people"/); assert.doesNotMatch(next().out, /for "(Wrong money|Law broken|No benefit)"/);
+  p.edit(REQ, '- Lost or changed, Wrong people: wie üblich\n', '- Lost or changed: Eine Buchung wird überschrieben, und der Trainer erfährt nichts davon – open\n- Wrong people: Ein früherer Trainer kommt mit seinem alten Zugang noch hinein – open\n');
+  assert.equal(next().out.trim(), 'AC-BOOK-01');
+});
+
+const unapproved = (p) => p.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
+
+test('once there are criteria, each story says what prevents it and how that was attacked', () => {
+  const REQ = 'REQUIREMENTS.md', T = 'Gegenstände reservieren', p = project(); unapproved(p); p.edit(LOAN, 'nächsten drei freien', 'nächsten fünf freien');
+  const line = (x) => p.edit(REQ, /^- Lost or changed: .*$/m, `- Lost or changed: Eine Reservierung ist weg, ohne dass es jemand merkt – ${x}`), gap = () => block(p.run().out, 'TO FIX') ?? '';
+  line('open'); assert.match(gap(), /"Lost or changed" what stops it, now/); assert.match(p.run('approve', T, '--by', 'project-lead').out, /cannot be approved yet[\s\S]*"Ends badly"/);
+  line('before: AC-LOAN-02'); assert.match(gap(), /tried: /);
+  line('before: so wird es gemacht, tried: zwei Geräte und lange offen'); assert.match(gap(), /the ID that prevents it/);
+  line('only after: AC-LOAN-02'); assert.match(gap(), /"Less than asked" at the promise/);
+  line('before: AC-LOAN-02, tried: zwei Geräte – später noch einmal, lange offen'); assert.doesNotMatch(p.run().out, /"Ends badly" lacks/);
+  assert.match(p.run('read', 'days').out, /Eine Reservierung ist weg/);
+});
+
+test('what comes later is told too, a deleted or empty day is noticed', () => {
+  const REQ = 'REQUIREMENTS.md', T = 'Gegenstände reservieren', p = project(); unapproved(p);
+  const later = (x) => p.edit(REQ, /(### Needed for the goal\n\n)[\s\S]*?(?=\n### Ideas)/, `$1- ${x}\n  - Severe: nothing found\n`);
+  p.edit(REQ, /\n## Later\n/, '\n### Spenden\n\nWer etwas abgibt, bekommt einen Beleg.\n\n## Later\n');
+  later('Beleg für Spenden'); assert.match(block(p.run().out, 'TO FIX'), /does not name its topic/);
+  later('Beleg schreiben (Spenden)'); assert.match(block(p.run().out, 'TO FIX'), /Nothing says how "Spenden" goes today/);
+  assert.match(p.run('approve', T, '--by', 'project-lead').out, /cannot be approved yet[\s\S]*"Spenden"/);
+  p.edit(REQ, '\n## Ends badly\n', '\n## Real days\n\n### Vom Karton zum Beleg\n\n- Topics: Spenden\n- Source: user ("der Karton stand vor der Tür")\n\nToday: Jemand stellt einen Karton ab, der Kassierer schreibt den Beleg.\n\n- Went wrong: Der Beleg kam nie an – later: Beleg schreiben\n\n## Ends badly\n');
+  assert.doesNotMatch(p.run().out, /Nothing says how|real day/, 'no steps, roles or disturbances for what comes later');
+});
+
 test('somebody uninvolved sees how it goes today, and the planner\'s day only when they ask for it', () => {
   const p = withDay(), review = p.run('read', 'review').out, text = (o) => (/file whole.*: (\S+) \(/.test(o) ? fs.readFileSync(o.match(/: (\/\S+) \(/)[1], 'utf8') : o);
   assert.match(text(review), /Today: Man fährt/); assert.match(text(review), /zu spät zurück/); assert.doesNotMatch(text(review), /20:10/);

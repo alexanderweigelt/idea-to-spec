@@ -7,9 +7,11 @@ Today: {{how it goes now, or went the last time, from the first moment to the la
 
 - Went wrong: {{what they told}} – {{ID that prevents it; or "outside: who sees to it", "later: function", "open: question". Nothing known? "nothing they know of – outside: asked"}}
 
+<!-- Only later functions? Then the rest is left out until their stage. Delete this comment. -->
+
 #### Steps
 
-<!-- One whole run with the product, later functions too, on a full day and with real times. Each line: who, what they do, what they then know. It ends like "Went wrong". Delete this comment. -->
+<!-- One whole run with the product, later functions too, on a full day and with real times. Each line: who, what they do, what they then know. Somebody could act between doing and entering? Two steps. It ends like "Went wrong". Delete this comment. -->
 
 1. {{Mon 17:40}} {{Ben, trainer}}: {{...}} – {{ID}}
 
@@ -28,5 +30,5 @@ Today: {{how it goes now, or went the last time, from the first moment to the la
 - Comes back: {{returns after leaving or a long break; what do they find?}}
 - Two at once: {{two do it in the same moment}}
 - Interrupted or repeated: {{slow or lost connection, back, reload, pressed twice}}
-- Corrected later: {{something entered is changed or deleted; what had others already been told?}}
+- Corrected later: {{something entered, agreed, paid or handed over is changed or taken back, even long after; by whom, until when, and who has already acted on it?}}
 - Unusual day or amount: {{holiday, clock change, month end, nothing at all, very many}}

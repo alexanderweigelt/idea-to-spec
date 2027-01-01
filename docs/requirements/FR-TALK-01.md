@@ -15,6 +15,13 @@ Given nur ein Satz zur Idee
 When der Skill zum ersten Mal antwortet
 Then beschreibt er kurz, was die Person zuerst benutzen könnte und was später käme, und bittet darum, das letzte Mal zu erzählen; weitere Pflichtangaben verlangt er nicht.
 ```
+### AC-TALK-22 – Land, Geld, Termin und Wünsche sind erfragt
+```gherkin
+Given ein Vorhaben ohne freigegebenen Rahmen
+When der Skill das erste Kriterium schreiben will
+Then steht im Rahmen, in welchem Land es benutzt wird, welches Geld und welcher Termin gelten und was aus jedem geäußerten Wunsch wurde, jeweils mit den Worten der Projektleitung, der Vertragsstelle oder dem Vermerk, dass danach gefragt wurde
+And vermisst das Prüfskript eine fehlende Angabe; aus einem Vertrag steht statt des Preises nur die Stelle da.
+```
 ### AC-TALK-02 – Jede geschuldete Leistung ist auffindbar
 ```gherkin
 Given ein übergebener Vertrag

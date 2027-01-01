@@ -24,6 +24,13 @@ Mitglieder wissen vor dem Weg zum Laden, dass der gewünschte Gegenstand für si
 
 Server und Dienste kosten zusammen höchstens 10 € im Monat.
 
+## Ends badly
+
+- Wrong money, Law broken: cannot happen – der Leihladen nimmt kein Geld, und die Daten der Mitglieder regelt LEGAL.md
+- Lost or changed: Eine Reservierung ist weg, weil zwei im selben Moment das letzte Stück nehmen wollten – before: [Im selben Moment gewinnt nur einer (AC-LOAN-02)](docs/requirements/FR-LOAN-01.md#ac-loan-02--im-selben-moment-gewinnt-nur-einer), tried: zwei Geräte, die Seite stundenlang offen
+- Wrong people: Jemand liest auf dem ausgedruckten Zettel im Laden, wer was geliehen hat – outside: der Ladendienst nimmt ihn abends mit
+- No benefit: Die Leiter ist reserviert, steht aber beim Nachbarn, weil sie ohne Eintrag verliehen wurde – outside: der Ladendienst trägt jede Ausgabe sofort ein
+
 ## Stage
 
 ### Gegenstände reservieren
