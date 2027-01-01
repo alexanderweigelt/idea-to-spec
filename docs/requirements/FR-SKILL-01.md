@@ -22,7 +22,7 @@ source: user, delegated (4 KB, genaue Grenzen des Maßes)
 ```gherkin
 Given ein großes Projekt mit vielen Themen
 When ein Skill an einer Etappe oder Änderung arbeitet
-Then liest er die gemeinsame Grundlage und die betroffenen Themen, aber keine fertigen Pakete, keine fremden Themen und nichts zweimal, auch nicht das Prüfskript selbst oder die Regeln, die es in jedes Paket einsetzt
+Then liest er in der Fassung des Prüfskripts die gemeinsame Grundlage und die betroffenen Themen, von fremden Regeln zuerst nur die Titel, aber keine fertigen Pakete, keine fremden Themen und nichts zweimal, auch nicht das Prüfskript selbst oder die Regeln, die es in jedes Paket einsetzt
 And startet er einen weiteren Agenten nur, wo ein Unbeteiligter verlangt ist, und dann einen einzigen.
 ```
 ### AC-SKILL-02 – Kleines bleibt klein

@@ -34,5 +34,6 @@ And unterscheidet das Ergebnis „geht nicht“ von „ließ sich nicht einricht
 Given ein abgeschlossener Versuch
 When er gescheitert ist
 Then legt der Anforderungs-Skill der Projektleitung vor, welcher andere Weg, Umfang oder welches Ziel bleibt
+And liegen Material und Ergebnis im Projekt, auch was ein Mensch dafür übergeben hat, ohne Personendaten, und werden nie ein zweites Mal erbeten
 And steht das Ergebnis mit seinem Grund dort, wo die Entscheidung steht, damit niemand es wiederholt.
 ```

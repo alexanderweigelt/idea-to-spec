@@ -7,6 +7,8 @@
 
 {{One EARS sentence: "When <event>, the system must <reaction>." A limit of the promise stands right here.}}
 
+Less than asked: {{what they wanted and do not get, and why}}. Would take: {{what could save it; else delete the line}}
+
 ## Why
 
 {{One to three sentences, with a case from real use that shows it.}}
@@ -21,4 +23,4 @@ When {{one thing happens}}
 Then {{what somebody can see}}
 ```
 
-Assumption: {{only if two people would otherwise read it differently and harm follows; one line; else delete}}
+Assumption: {{what you added that limits or widens the words in "Source", or what two people would otherwise read differently with harm; one line; else delete}}

@@ -27,7 +27,7 @@ Then fragt er nicht danach.
 Given ein offener Punkt, der keine Frage wert ist
 When der Skill ihn behandelt
 Then hält er ihn nur dann als markierte Annahme fest, wenn zwei Leute ihn sonst mit schädlicher Folge verschieden auslegen würden, und überlässt alles andere dem, der baut
-And legt er Annahmen nur einmal gesammelt vor, bei der Freigabe.
+And legt er Annahmen nur einmal gesammelt vor, bei der Freigabe; das Ja zu dieser Seite gilt auch für sie.
 ```
 ### AC-TALK-08 – Wichtiges kommt ungefragt und sofort
 ```gherkin

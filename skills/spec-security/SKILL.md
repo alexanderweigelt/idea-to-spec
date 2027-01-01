@@ -11,7 +11,7 @@ You work with whoever is responsible for security.
 - **Decide yourself:** measures that nobody notices or pays for.
 - **Put forward:** measures that make use harder or cost something, and every risk.
 
-**Start.** Read docs/PLANNING_RULES.md and follow it. You need the requirements and the architecture of the stage.
+**Start.** Read docs/PLANNING_RULES.md and follow it. Needs: requirements, architecture.
 
 1. **Level.** OWASP ASVS 5.0 level 1. Level 2 with a STRIDE analysis if there is a login, payment or stored personal data. A contact form that only sends an e-mail stays at level 1.
 2. **Shared rules first:** input, sessions, rights, secrets, errors, logs, as far as this stage needs them.

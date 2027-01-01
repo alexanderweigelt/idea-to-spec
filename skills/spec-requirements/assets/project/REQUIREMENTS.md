@@ -6,7 +6,7 @@
 
 - Source: user ("{{their own words}}")
 
-{{What is better for whom once it exists. Only what can be kept; a remaining limit stands right here.}}
+{{What is better for whom once it exists. Only what can be kept; a remaining limit stands right here, in a line "Less than asked: what, why. Would take: what could save it."}}
 
 ## Users
 

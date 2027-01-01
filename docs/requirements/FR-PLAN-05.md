@@ -6,7 +6,7 @@ Bevor das Ziel feststeht, muss der Skill den echten Gebrauch aller Kernfunktione
 - **Schlecht:** „Termine landen im Kalender“ klingt leicht. Viele Handys holen neue Termine aber erst nach Stunden, die Absage kommt zu spät.
 - **Gut:** Der Skill merkt das vorher und plant zusätzlich eine Nachricht. Beim Thema „Hallenplan“ steht außerdem in Worten: „Geht früher: Verlässt ein Trainer den Verein, werden seine künftigen Buchungen frei.“
 ## Rationale
-Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte. Zweimal wurde übersehen, dass jemand früher geht: Die Frage nannte drei Fälle zugleich, beantwortet wurde einer, und ein vergessener Fall sah genauso aus wie ein bedachter. Je Anforderung beantwortet wären es bei 200 Anforderungen 1.400 Antworten, meist bloße Verweise. Der Fall betrifft ohnehin das ganze Thema: Wer geht, hinterlässt Buchungen, Schlüssel und offene Rechnungen zugleich.
+Frühere Pläne waren stimmig, aber nicht umsetzbar. Ein einfaches Wort wie „erkennt“ verdeckte ein ganzes Handwerk, und Risiken standen in Listen, ohne etwas zu ändern. Ein Fund ist, was eine Funktion kosten oder Fertiges umwerfen könnte. Zweimal wurde übersehen, dass jemand früher geht: Die Frage nannte drei Fälle zugleich, beantwortet wurde einer, und ein vergessener Fall sah genauso aus wie ein bedachter. In einer anderen Probe wurde ein Wunsch in derselben Nachricht verkleinert, in der nach dem Rettenden gefragt wurde; die Antwort hätte ihn gerettet, geändert wurde nichts. Je Anforderung beantwortet wären es bei 200 Anforderungen 1.400 Antworten, meist bloße Verweise. Der Fall betrifft ohnehin das ganze Thema: Wer geht, hinterlässt Buchungen, Schlüssel und offene Rechnungen zugleich.
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-16 – Der echte Gebrauch wird durchgespielt
@@ -23,6 +23,7 @@ And prüft er, ob es dafür eigene Produkte gibt und ob sich Grenzen gegenseitig
 Given ein Fund
 When der Rahmen der Etappe steht
 Then ist er mit seiner Folge festgehalten: fertiges Produkt, anderer Weg, kleinerer Umfang, früher Versuch oder geänderte Zusage
+And verschwindet keine Notiz über Schwieriges unbemerkt: Beim Sichern nennt das Prüfskript jede, die ohne Entsprechung wegfällt
 And steht eine kleinere Schwierigkeit, die keinen Umbau verlangt, wenigstens als Kriterium in der Anforderung.
 ```
 ### AC-PLAN-18 – Kein unhaltbares Versprechen
@@ -32,6 +33,16 @@ When man jede gegen die Funde hält
 Then ist sie haltbar formuliert, und eine verbleibende Grenze steht direkt bei ihr, nicht nur im Gespräch
 And verspricht sie nichts, was an einer offenen Frage, einem Versuch oder einer ungelösten schweren Schwierigkeit hängt, oder sie nennt diese Bedingung
 And hat die Projektleitung einer geänderten Zusage zugestimmt.
+```
+
+### AC-PLAN-42 – Erst retten, dann verkleinern
+
+```gherkin
+Given ein Wunsch, den das Vorhaben so nicht halten kann
+When der Skill ihn kleiner zusagt
+Then hat er vorher gesucht, was ihn retten könnte, zuerst bei dem, was die Menschen schon tun, messen oder besitzen, und es der Projektleitung genannt
+And steht bei der Zusage, was sie nicht bekommt, warum und was es dafür bräuchte; fehlt das Rettende, beanstandet es das Prüfskript, und die Freigabe zeigt es
+And prüft er nach jeder Antwort, ob die Grenze noch nötig ist.
 ```
 ### AC-PLAN-19 – Früheres Scheitern zuerst verstehen
 ```gherkin

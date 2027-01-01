@@ -21,6 +21,10 @@
 
 {{Under the real conditions the person named, with the hard everyday case. An agent has prepared everything it can and checked every step, set-up included, against the provider's current instructions. The person gets the steps in a message of their own.}}
 
+## Material
+
+{{Each file handed over or coming out, with its place: docs/assets/<name>. Or: none.}}
+
 ## Passed when
 
 {{A clear limit, set before anybody tries.}}
