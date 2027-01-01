@@ -1,6 +1,6 @@
 ---
 name: test-prompts
-description: Test the prompts in lib/ against REQUIREMENTS.md – static check (free) and automatic scenario runs with a simulated user and a hard cost limit. Use when lib/ or a scenario changed, or when asked to test a prompt.
+description: Test the superseded prompts in lib/ against their old criteria in tests/fixtures/requirements – static check (free) and automatic scenario runs with a simulated user and a hard cost limit. Use when lib/ or a scenario changed, or when asked to test a prompt.
 ---
 
 # Test the prompts
@@ -50,7 +50,7 @@ Comparing runs across providers and models happens only locally, through a codin
 - The API access requires `pip install -r tests/requirements.txt` and an API key in the environment (`ANTHROPIC_API_KEY`).
 - Unchanged prompt + scenario + models + number of runs → the script reuses the last complete result (`--force` to rerun); a single run never stands in for `--runs 3`.
 - A new trap or project is a new folder in `tests/scenarios/` with `scenario.json` (prompt, INPUT, ACs for the judge in `judge_acs` and/or own criteria in `criteria` as `{id: text}`; optional, changed only on the human's word: `max_seconds_per_run` and `max_rounds` instead of the defaults in `config.json`, `closing_message` – a fixed request appended to the persona's answer in the last round, after which the AI's summary ends the dialog regularly – and `script_gate: false` when only the judge's criteria decide), `persona.md` (what the simulated user wants and knows – never the trap) and `expected.md` (traps, expected finding, warning words – seen only by the judge after the run). No code change.
-- Findings are fixed in REQUIREMENTS.md, never directly in lib/ (AGENTS.md).
+- lib/ is no longer maintained (AGENTS.md). Findings are reported, not fixed there; a passed run says nothing about the skills in `skills/spec-*`.
 
 ## Scenarios
 

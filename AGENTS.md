@@ -8,7 +8,7 @@ Instructions for anyone – human or AI agent – working on this repository.
 |---|---|
 | Decide whether a change is right | [REQUIREMENTS.md](REQUIREMENTS.md) – the single benchmark of this project |
 | Look up or write one requirement | `docs/requirements/<ID>.md`, [template](docs/REQUIREMENT_TEMPLATE.md) |
-| Change a skill, its templates or the check script | `skills/spec-*/`, then `node --test tests/test_skills.mjs` |
+| Change a skill, its templates or the check script | `skills/spec-*/`, then `node --test tests/*.mjs` |
 | Look at the old prompts, superseded and kept for reference | [lib/](lib/README.md) |
 | Test the old prompts (static check, scenario runs with cost limit) | [skills/test-prompts/SKILL.md](skills/test-prompts/SKILL.md) |
 

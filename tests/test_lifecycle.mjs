@@ -296,7 +296,10 @@ test('after a change the page shows only what differs, and "yes, but" needs no s
   const second = file('2.md', again); clean(p, 'approve', T, '--by', 'project-lead', '--message', first, '--message', second);
   const q = withDay(); q.edit('REQUIREMENTS.md', /(### Gegenstände reservieren\n[\s\S]*?)- Approved.*\n/, '$1');
   const page = file('3.md', q.run('ask', T).out); q.edit('REQUIREMENTS.md', 'Verlängern, Mahnen, Bezahlen', 'Verlängern, Mahnen, Bezahlen, Verkaufen');
-  const r = clean(q, 'approve', T, '--by', 'project-lead', '--message', page, '--said', 'Ja, aber verkauft wird nichts'); assert.match(r.out, /Verkaufen/, 'prints what differs from the page');
+  const answer = ['approve', T, '--by', 'project-lead', '--message', page, '--said', 'Ja, aber verkauft wird nichts'], r = q.run(...answer); assert.match(r.out, /Verkaufen/, 'prints what differs from the page');
+  assert.notEqual(r.code, 0, 'nothing is recorded before somebody has looked at it'); assert.doesNotMatch(q.read('REQUIREMENTS.md'), /### Gegenstände reservieren\n+- Topics[^#]*- Approved/);
+  const sign = r.out.match(/--asked ([a-z]{6})/)[1]; q.edit('REQUIREMENTS.md', 'Bezahlen, Verkaufen', 'Bezahlen, Verkaufen, Verleihen'); assert.notEqual(q.run(...answer, '--asked', sign).code, 0, 'something else has changed since');
+  q.edit('REQUIREMENTS.md', ', Verleihen', ''); clean(q, ...answer, '--asked', sign);
 });
 
 test('small additions are marked and only counted, a later danger says why it cannot happen yet', () => {
@@ -446,7 +449,7 @@ test('a promise cannot be weakened unseen: not by a footnote, not by its ID alon
   assert.match(send(`${full}\n${'Das klappt allerdings nicht immer, weil manches anders kommt. '.repeat(14)}`, 'AC-LOAN-02').out, /in no document/);
   assert.match(block(clean(p).out, 'NOT AGREED'), /FR-LOAN-01/); assert.equal(send(full, 'AC-LOAN-02').code, 0); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
   // Their own words will do for a requirement, and stand beside it from then on. Never for the goal.
-  p.edit(LOAN, 'meistens einer', 'nur einer'); clean(p, 'approve', 'AC-LOAN-02', '--by', 'project-lead', '--said', 'Nein, nur einer.');
+  p.commit(); p.edit(LOAN, 'meistens einer', 'nur einer'); clean(p, 'approve', 'AC-LOAN-02', '--by', 'project-lead', '--said', 'Nein, nur einer.');
   assert.match(p.read(LOAN), /Source: user \("Ich will.*", then "Nein, nur einer\."\)/); assert.doesNotMatch(clean(p).out, /NOT AGREED/);
   p.edit(REQ, 'Mitglieder wissen vor', 'Mitglieder wissen meist vor'); assert.match(p.run('approve', 'frame', T, '--by', 'project-lead', '--said', 'ja').out, /--said is for/);
 });

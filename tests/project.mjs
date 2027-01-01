@@ -10,9 +10,13 @@ export const repo = fileURLToPath(new URL('..', import.meta.url));
 export const skills = path.join(repo, 'skills');
 export const setup = path.join(skills, 'spec-requirements/scripts/setup.mjs');
 
+// Nothing stays behind in the temporary folder.
+const made = [];
+process.on('exit', () => made.forEach((d) => { fs.rmSync(d, { recursive: true, force: true }); fs.rmSync(`${d}.md`, { force: true }); }));
+
 // A throwaway copy of the example project "Leihladen" in its own Git repository.
 export function project({ empty = false } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-')); made.push(dir);
   if (!empty) fs.cpSync(path.join(repo, 'tests/example'), dir, { recursive: true });
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_COMMITTER_DATE: `${1.8e9 + clock++} +0000` } });
   let clock = 0;

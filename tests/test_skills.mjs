@@ -49,7 +49,9 @@ test('setup adds everything and never overwrites what belongs to the project', (
   assert.match(p.read('docs/WHAT_WEIGHS.md'), /# What weighs[\s\S]*Severe/);
   assert.match(p.read('scripts/spec-check.mjs'), /createHash/);
   p.write('scripts/spec-check.mjs', '// something else\n');
-  assert.match(execFileSync('node', [setup, p.dir], { encoding: 'utf8' }), /NOT OURS/);
+  fs.rmSync(path.join(p.dir, 'docs/templates'), { recursive: true });
+  const other = spawnSync('node', [setup, p.dir], { encoding: 'utf8' }); assert.match(other.stderr, /NOT OURS: scripts\/spec-check\.mjs/); assert.notEqual(other.status, 0);
+  assert.ok(!fs.existsSync(path.join(p.dir, 'docs/templates')), 'nothing is added next to a foreign script');
   assert.equal(p.read('scripts/spec-check.mjs'), '// something else\n');
   assert.ok(fs.existsSync(path.join(p.dir, 'docs/packages')));
 });

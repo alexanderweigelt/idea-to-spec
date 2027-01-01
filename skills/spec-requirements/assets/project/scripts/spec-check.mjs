@@ -17,6 +17,7 @@
 //                                                  ... --since <file>: only what differs from the page sent before
 //                                                  approve ... --by project-lead needs it as sent: --message <file>, and again for each --since page,
 //                                                  or, if they asked for the change themselves: --said "<their words>"
+//                                                  page and words together ("yes, but ..."): it first shows what differs from the page
 //   node scripts/spec-check.mjs approve <ID>... --assumptions --by <role>              also the assumptions there, if they were shown;
 //                                                  those on the page sent with --message are agreed to with it
 //   node scripts/spec-check.mjs same <ID>... --by <role>                      other words, same meaning
@@ -86,7 +87,8 @@ const LONG_PRINT = 20000; // characters; agents cut longer output of a command, 
 const LONG_CATALOG = 40; // above this many requirements every topic gets its own page
 const MANY_WORDS = 1000; // rules that every package of a topic repeats; above this somebody should look, nothing stops
 // What "save" commits. Code and trials stay with whoever writes them.
-const SPEC_FILES = [...Object.keys(RULE_DOCS), 'README.md', 'CLAUDE.md', ':(glob)**/AGENTS.md', ':(glob)docs/**/*.md', 'docs/assets', 'scripts/spec-check.mjs'];
+const SPEC_FILES = [...Object.keys(RULE_DOCS), 'README.md', 'CLAUDE.md', ':(glob)**/AGENTS.md', REQ, DEC, PKG, 'docs/topics', 'docs/templates', ...Object.keys(RULE_DOCS).map((f) => `docs/${f}`), 'docs/PLANNING_RULES.md', 'docs/WHAT_WEIGHS.md', 'docs/assets', 'scripts/spec-check.mjs'];
+const NOT_SPEC = [':/', ...SPEC_FILES.map((f) => (f.startsWith(':(glob)') ? `:(exclude,glob)${f.slice(7)}` : `:(exclude)${f}`))];
 
 // ---------------------------------------------------------------- small helpers
 
@@ -230,7 +232,7 @@ function parseFile(file, text, note = () => {}) {
     const status = text.match(/^---\n[\s\S]*?^status:\s*["']?(.*?)["']?\s*$[\s\S]*?^---/m)?.[1] ?? '';
     const d = { ...base(h, t[1], t[2]), body: section(heads, 'Decision Outcome')?.body ?? '', owner: 'architecture', status, rule: true };
     d.active = status === 'accepted';
-    if (!/^(proposed|accepted|rejected|deprecated|superseded by ADR-)/.test(status)) note(file, 1, 'The decision has no valid status.', 'Put "status: accepted" or "status: superseded by ADR-..." between two --- lines at the top.');
+    if (!new RegExp(`^(proposed|accepted|rejected|deprecated|superseded by (ADR-[A-Z][A-Z0-9]*-\\d{2,}|\\[.*\\]\\(.*\\)))$`).test(status)) note(file, 1, 'The decision has no valid status.', 'Put "status: accepted" or "status: superseded by ADR-..." between two --- lines at the top.');
     out.push(d);
   } else if (RULE_DOCS[file]) {
     const { kind, owner } = RULE_DOCS[file], values = tokens(text);
@@ -380,6 +382,9 @@ function needsAll(m, p, seen = new Set()) {
   return seen;
 }
 
+// A failed trial that does not say what failed has proved nothing.
+const failedIn = (p, id) => p.failed.includes(id) || p.outcome === 'failed' && !p.failed.length;
+
 function history(m) {
   const done = [...m.pkgs.values()].filter((p) => p.done);
   // What came before a package: what it needed and what it replaced, over any number of steps.
@@ -393,7 +398,7 @@ function history(m) {
   for (const p of done) {
     for (const [list, state] of [[p.criteria.filter((e) => e.id.startsWith('AC-')), null], [p.removes, 'removed']]) for (const e of list) {
       if (!m.records.has(e.id)) m.records.set(e.id, []);
-      m.records.get(e.id).push({ ...e, pkg: p, state: state ?? (p.failed.includes(e.id) ? 'failed' : p.unchecked.includes(e.id) ? 'unchecked' : 'checked') });
+      m.records.get(e.id).push({ ...e, pkg: p, state: state ?? (failedIn(p, e.id) ? 'failed' : p.unchecked.includes(e.id) ? 'unchecked' : 'checked') });
     }
   }
   const newest = (list) => list.filter((r) => !list.some((o) => o !== r && deep.get(o.pkg.id).has(r.pkg.id)));
@@ -437,14 +442,16 @@ function history(m) {
       if (judgedSame(r)) continue;
       miss(r.id, p, { why: now.length ? 'changed rule' : 'new rule', s: r, old: now[0]?.wording });
     }
-    for (const e of p.rules) if (!m.all.has(e.id) && !(m.records.get(e.id) ?? []).some((r) => r.state === 'removed')) miss(e.id, p, { why: 'dropped rule', s: { id: e.id, title: e.title, file: p.file }, old: e.wording });
+    // A replaced decision stays in its file. Where the new one does not apply, the old one is still built in.
+    const replaced = (r) => r?.kind === 'ADR' && /^(superseded|deprecated|rejected)/.test(r.status) && !ids(r.status).some((n) => { const s = m.all.get(n); return s?.active && appliesTo(s, scopeOf(m, p)); });
+    for (const e of p.rules) if ((!m.all.has(e.id) || replaced(m.all.get(e.id))) && !(m.records.get(e.id) ?? []).some((r) => r.state === 'removed')) miss(e.id, p, { why: 'dropped rule', s: { id: e.id, title: e.title, file: p.file, body: '' }, old: e.wording });
   }
   // A rule nobody could check stays unchecked until a clarifying package that waited for its builder has checked it.
   for (const p of done.filter((x) => m.lives(x) || x.renews.length)) for (const id of p.unchecked) {
     const r = m.all.get(id);
     if (!r?.active || done.some((w) => w.renews.some((e) => e.id === id && e.parts.includes(p.id)))) continue;
     const checks = newest(done.filter((q) => q.type === 'clarify' && q.criteria.some((e) => e.id === id) && deep.get(q.id).has(p.id)).map((pkg) => ({ pkg })));
-    if (checks.some((c) => c.pkg.failed.includes(id))) miss(id, p, { why: 'failed', s: r, old: null });
+    if (checks.some((c) => failedIn(c.pkg, id))) miss(id, p, { why: 'failed', s: r, old: null });
     else if (!checks.length && !riskTaken(r)) m.unchecked.push({ s: r, pkg: p, words: lineWith(p.words('Unchecked'), id), by: open.filter((q) => q.type === 'clarify' && q.criteria.some((e) => e.id === id)) });
   }
   // Noted at the acceptance because it does little harm. A later package that builds the same criterion or rule anew takes it over.
@@ -645,8 +652,9 @@ function renderCatalog(m) {
       m.files.set(page, [`# ${t.name}`, '', '<!-- Generated by scripts/spec-check.mjs from REQUIREMENTS.md and docs/requirements. Change it there, not here. -->', '', t.purpose, '', ...table(page), ...next(page), ''].join('\n'));
       inner = [`[All ${own.length} requirements](${page})`, ...next('REQUIREMENTS.md')];
     }
-    const head = lines.slice(h.line, h.end).join('\n').split('<!-- catalog -->')[0].trimEnd();
-    lines.splice(h.line, h.end - h.line, ...head.split('\n'), ...(inner.length ? ['', '<!-- catalog -->', '<!-- Generated by scripts/spec-check.mjs from docs/requirements. Change it there, not here. -->', ...inner, '<!-- /catalog -->'] : []), '');
+    const whole = lines.slice(h.line, h.end).join('\n'), head = whole.split('<!-- catalog -->')[0].trimEnd();
+    const tail = whole.includes('<!-- catalog -->') ? whole.split('<!-- /catalog -->').slice(1).join('').trim() : ''; // what people wrote below it
+    lines.splice(h.line, h.end - h.line, ...head.split('\n'), ...(inner.length ? ['', '<!-- catalog -->', '<!-- Generated by scripts/spec-check.mjs from docs/requirements. Change it there, not here. -->', ...inner, '<!-- /catalog -->'] : []), ...(tail ? ['', ...tail.split('\n')] : []), '');
   }
   m.files.set('REQUIREMENTS.md', lines.join('\n').trimEnd() + '\n');
 }
@@ -889,6 +897,7 @@ function checkPackage(m, p, fix, look, name) {
     if (p.words('Not foreseen')) f('it is done, but "Not foreseen" still names something severe.', 'The planning settles it first (spec-requirements). Until then the package is held.');
     if (p.words('Open defects')) f('it is done but still lists defects.', 'Delete defects that are fixed. Otherwise it is not done.');
     if (p.type === 'clarify' && !OUTCOMES.includes(p.outcome)) f('it is done without an outcome.', 'Add "- Outcome: passed", "failed" or "answered". Could it not be set up? Then it is held, not done.');
+    if (p.outcome === 'failed' && !p.criteria.length && p.needs.some((n) => ['build', 'stage'].includes(m.pkgs.get(n)?.type))) f('what is built failed here, but no criterion says so.', 'Set it held and describe it under "## Not foreseen" (docs/WHAT_WEIGHS.md), so that the planning settles it. Or list the criterion under "## Criteria" and "## Failed".');
     if (p.outcome === 'failed' && p.criteria.length && !p.failed.length) f('it failed, but "Failed" names no criterion.', 'Add "## Failed" with "- <ID> – what was seen". The others count as passed.');
     return;
   }
@@ -901,14 +910,14 @@ function checkPackage(m, p, fix, look, name) {
   if (p.type === 'remove') {
     if (!p.removes.length) f('it does not say what it removes.', 'Add "### <ID>" lines under "## Removes".');
     if (!p.words('What stays')) f('it does not say what stays.', 'Fill "## What stays".');
-    if (!/^(keep|transfer|export|delete|none)\b.*\bproject-lead\b/ims.test(p.words('Data'))) f('it does not say what happens to existing data.', 'Start "## Data" with keep, transfer, export, delete or none, explain it, and end with "Decided by: project-lead".');
+    if (!/^(keep|transfer|export|delete|none)\b[\s\S]*\bDecided by: project-lead\b/im.test(p.words('Data'))) f('it does not say what happens to existing data.', 'Start "## Data" with keep, transfer, export, delete or none, explain it, and end with "Decided by: project-lead".');
   }
   if (p.type === 'clarify' && !p.words('Passed when') && !p.criteria.length) f('it does not say when the question is answered.', 'Fill "## Passed when".');
   if (p.type === 'clarify' && !p.words('Who')) f('it does not say who can do it and what they need.', 'Fill "## Who".');
   for (const e of p.criteria) if (m.all.get(e.id)?.kind !== 'AC' && !(p.type === 'clarify' && m.all.get(e.id)?.rule)) f(`it promises ${e.title || 'a criterion'} (${e.id}), which no longer exists.`, 'Struck on purpose? Take the entry out. A typo? Correct the ID.');
   for (const e of p.renews) if (!m.all.get(e.id)?.rule) f(`it renews ${e.id}, which is not a rule.`, 'Correct the ID.');
   for (const e of p.removes) {
-    if (m.all.has(e.id)) f(`it removes ${name(m.all.get(e.id))}, which is still specified.`, 'Take it out of its document first, or out of this package.');
+    if (m.all.has(e.id) && m.all.get(e.id).active !== false) f(`it removes ${name(m.all.get(e.id))}, which is still specified.`, 'Take it out of its document first, or out of this package.');
     else if (!e.seal) f(`it removes ${e.id}, which was never built.`, 'Take the entry out.');
   }
   for (const l of p.words('Exceptions').split('\n').filter((x) => x.trim())) if (!/ [–—-] \S/.test(l.replace(/\[[^\]]*\]\([^)]*\)/g, 'x'))) f('an exception has no reason.', 'Write "- <ID> – reason".');
@@ -920,6 +929,8 @@ function checkPackage(m, p, fix, look, name) {
   const words = stripComments(p.text.replace(/^## (Criteria|Renews|Removes|Rules|Referred to)\n[\s\S]*?(?=^## |(?![\s\S]))/gm, '')).split(/\s+/).length;
   if (words > 500) look(p, `${name(p)}: ${words} words besides the inserted wording.`, 'Does it say how to build? Leave that to the builder.', { pkg: p.id });
 }
+
+const decoded = (link) => { try { return decodeURI(link); } catch { return link; } };
 
 function checkWords(m, look) {
   const names = [...new Set((git('log', '--all', '--format=%an', '-n', '2000') ?? '').split('\n'))].filter((n) => /\S \S/.test(n) && !/bot|claude|codex|copilot|github|agent|test|root|user/i.test(n));
@@ -937,7 +948,7 @@ function checkWords(m, look) {
       if (!fence && (clean.match(/(?<![#\w])[0-9a-f]{7,40}\b/g) ?? []).some((h) => /\d/.test(h) && /[a-f]/.test(h))) say('fix', i + 1, 'This looks like a commit hash.', 'Delete it. Git keeps the history.');
       if (/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(clean) && !/example\.(org|com|net)|beispiel/.test(clean)) say('look', i + 1, 'There is an e-mail address here.', 'Does it belong to a person? Then replace it by a role.');
       for (const n of names) if (new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'u').test(clean)) say('fix', i + 1, `"${n}" is the name of somebody who works on this project.`, 'Replace it by a role.');
-      for (const x of clean.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) if (!/^(mailto:|\/)/.test(x[1]) && !m.files.has(path.posix.join(path.posix.dirname(file), x[1])) && !fs.existsSync(path.join(root, path.dirname(file), decodeURI(x[1])))) say('fix', i + 1, `The link to ${x[1]} leads nowhere.`, 'Correct or delete it.');
+      for (const x of clean.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) if (!/^(mailto:|\/)/.test(x[1]) && !m.files.has(path.posix.join(path.posix.dirname(file), x[1])) && !fs.existsSync(path.join(root, path.dirname(file), decoded(x[1])))) say('fix', i + 1, `The link to ${x[1]} leads nowhere.`, 'Correct or delete it.');
       if (!p || !/^- (From|Replaces|Built in)/.test(l)) for (const id of ids(clean)) if (!m.all.has(id) && !(m.records.get(id)?.length) && !(p && [...p.criteria, ...p.renews, ...p.removes].some((e) => e.id === id))) say('fix', i + 1, `${id} does not exist.`, 'Correct the ID or delete the mention.');
     });
     if ((file.startsWith(REQ) || file.startsWith(DEC)) && stripComments(text).split(/\s+/).length > 400) say('look', 1, `${path.basename(file)} is longer than about one screen.`, 'Shorten it or split it into two statements.');
@@ -988,12 +999,15 @@ function gate(m, p) {
   const why = [], waits = [];
   for (const n of p.needs) {
     const q = m.pkgs.get(n);
-    if (!q) continue;
+    if (!q) { why.push(`needs ${n}, which does not exist`); continue; }
     if (!q.done) waits.push(`${q.title} (${q.id})`);
     else if (q.outcome === 'failed' && !(q.failed.length && q.failed.every((id) => !m.open.some((o) => o.s.id === id)))) why.push(`${q.title} (${q.id}) failed, spec-requirements has to find another way first and correct "Needs"`);
   }
   if (waits.length) why.unshift(`waits for ${waits.join(', ')}`);
-  if (!['build', 'remove'].includes(p.type)) return why;
+  if (!['build', 'remove'].includes(p.type)) {
+    const own = m.findings.filter((f) => f.level === 'fix' && f.pkg === p.id).length;
+    return own ? [...why, `${own} finding${own > 1 ? 's' : ''} to fix in this package`] : why;
+  }
   const mine = (t) => t === null || p.topics.includes(t);
   const ask = [m.frame, ...m.stages.filter((s) => s.topics.some((t) => p.topics.includes(t))), ...new Set(p.criteria.map((e) => m.all.get(e.id)?.parent).filter(Boolean)),
     ...m.rules.filter((r) => appliesTo(r, scopeOf(m, p)) && !p.exceptions.includes(r.id))].filter((s) => !agreed(s));
@@ -1063,7 +1077,9 @@ function agreedWording(s) {
   return agreedBefore.get(key);
 }
 function findAgreed(s, want) {
-  for (const h of (git('log', '--format=%H', '-n', '100', '--', s.file) ?? '').split('\n').filter(Boolean)) {
+  // First the commit that recorded the approval, however old it is, then those around it.
+  const log = (...only) => (git('log', '--format=%H', ...only, '--', s.file) ?? '').split('\n').filter(Boolean);
+  for (const h of new Set([...(want ? log(`-S(seal ${want})`) : []), ...log('-n', '100')])) {
     const text = git('show', `${h}:${s.file}`) ?? '', top = s.ask === undefined ? null : frameAndStages(outline(text));
     const old = (top ? [top.frame, ...top.stages] : parseFile(s.file, text)).find((x) => x.id === s.id);
     if (old?.agree === want) return old;
@@ -1094,19 +1110,22 @@ function workSteps(m, others) {
   return out;
 }
 
+// Waits for an answer from outside the project, not for a trial the planning depends on.
+const outside = (m, v) => /^waiting/.test(v ?? '') && !ids(v).some((i) => m.pkgs.has(i));
+
 function nextSteps(m, others) {
   const out = [], live = inOrder(m).filter((p) => !p.done);
   if (!m.files.has('REQUIREMENTS.md') || (!m.stages.length && !m.requirements.length)) return ['Plan the first stage with spec-requirements.'];
   for (const st of m.stages) {
-    const s = SUBJECTS.find((x) => !/^(done|not needed)/.test(st.subjects[x] ?? 'open'));
+    const left = SUBJECTS.filter((x) => !/^(done|not needed)/.test(st.subjects[x] ?? 'open')), s = left.find((x) => !outside(m, st.subjects[x]));
+    for (const x of left.filter((y) => outside(m, st.subjects[y]))) out.push(`Stage "${st.title}": ${x} is ${st.subjects[x]}. That holds nobody up, go on.`);
     if (!s) continue;
     const v = st.subjects[s] ?? 'open', wait = ids(v).map((i) => m.pkgs.get(i)).find(Boolean);
     if (/^waiting/.test(v) && wait && !wait.done) out.push(`Stage "${st.title}": first try out ${wait.title} (${wait.id}). Planning goes on with its result.`);
     else if (/^waiting/.test(v) && wait) out.push(`Stage "${st.title}": ${wait.title} (${wait.id}) is ${wait.outcome}. Continue with ${SKILL[s]}.`);
-    else if (/^waiting/.test(v)) out.push(`Stage "${st.title}": ${s} is ${v}.`);
     else out.push(`Stage "${st.title}": ${s}, with ${SKILL[s]}${v !== 'open' ? ` (${v})` : ''}.`);
   }
-  const planning = m.stages.filter((st) => SUBJECTS.some((x) => !/^(done|not needed)/.test(st.subjects[x] ?? 'open'))).flatMap((s) => s.topics);
+  const planning = m.stages.filter((st) => SUBJECTS.some((x) => !/^(done|not needed)/.test(st.subjects[x] ?? 'open') && !outside(m, st.subjects[x]))).flatMap((s) => s.topics);
   const busy = (t) => t !== null && planning.includes(t);
   const ask = [m.frame, ...m.stages, ...m.requirements, ...m.rules.filter((r) => r.active)].filter((s) => !agreed(s) && !planning.length);
   const lead = ask.filter((s) => !ownRule(s)), own = ask.filter(ownRule), named = (list) => list.map((s) => `${s.title} (${s.id})`).slice(0, 8).join(', ') + (list.length > 8 ? ` and ${list.length - 8} more` : '');
@@ -1168,10 +1187,14 @@ function releaseGate(m, stageName) {
   const stage = stageName && m.stages.find((s) => s.title === stageName);
   if (stageName && !stage) return [`There is no stage "${stageName}".`];
   const mine = (t) => !stage || t === null || t === undefined || stage.topics.includes(t);
+  if (!m.requirements.length) return ['There is no specification here. Run this in the main folder of the project.'];
   const bad = m.unchecked.map((u) => `${u.s.title} (${u.s.id}) is built but unchecked. Check it, or let the project lead accept the risk.`);
   for (const o of m.open) if (mine(o.topic) || o.why === 'failed') bad.push(`${o.s.title} (${o.s.id}): ${STATE_WORDS[o.why]}.`);
-  for (const p of m.pkgs.values()) if (!p.done && (!p.topics.length ? !stage || needsAll(m, p).size && [...needsAll(m, p)].some((n) => m.pkgs.get(n)?.topics.some(mine)) : p.topics.some(mine))) bad.push(`The package ${p.title} (${p.id}) is not done.`);
-  for (const s of [...m.requirements.filter((r) => mine(r.topic)), ...m.rules.filter((r) => r.active)]) if (!agreed(s)) bad.push(`${s.title} (${s.id}) is not approved as it stands.`);
+  for (const p of m.pkgs.values()) if (!p.done && (!p.topics.length ? !stage || !needsAll(m, p).size || [...needsAll(m, p)].some((n) => m.pkgs.get(n)?.topics.some(mine)) : p.topics.some(mine))) bad.push(`The package ${p.title} (${p.id}) is not done.`);
+  // What the check finds wrong with something finished, such as a severe find nobody settled.
+  for (const x of m.findings) if (x.level === 'fix' && m.pkgs.get(x.pkg)?.done && (!stage || !m.pkgs.get(x.pkg).topics.length || m.pkgs.get(x.pkg).topics.some(mine))) bad.push(x.what);
+  const scope = stage && [...stage.topics, ...m.requirements.filter((r) => stage.topics.includes(r.topic)).flatMap((r) => [r.id, ...r.criteria.map((c) => c.id)])];
+  for (const s of [m.frame, ...m.requirements.filter((r) => mine(r.topic)), ...m.rules.filter((r) => r.active && (!stage || r.applies.includes('planning') || appliesTo(r, scope)))]) if (!agreed(s)) bad.push(`${s.title} (${s.id}) is not approved as it stands.`);
   return bad;
 }
 
@@ -1207,7 +1230,8 @@ function marked(old, now, onlyChanged) {
 const before = (s) => (s.meta.Approved && !agreed(s) ? agreedWording(s) : null);
 function changesIn(s) {
   const old = before(s);
-  if (!old) return [...lines(steps(unmarked(s.body))), ...(s.criteria ?? []).map((c) => c.title)]; // what nobody said stands under "Assumed"
+  // What nobody said stands under "Assumed". Changed, but the earlier wording is lost: then all of it, not only titles.
+  if (!old) return [...lines(steps(unmarked(s.body))), ...(s.criteria ?? []).map((c) => (s.meta.Approved ? `${c.title}: ${oneLine(steps(unmarked(c.body)))}` : c.title))];
   const own = (x) => x.criteria ?? [], text = (c) => (c ? `${c.title}: ${oneLine(steps(c.body))}` : '');
   return [...marked(steps(dropLines(old.body, isLine('Added'))), steps(dropLines(s.body, isLine('Added'))), true), ...own(s).flatMap((c) => marked(text(own(old).find((o) => o.id === c.id)), text(c), true)), ...own(old).filter((o) => !own(s).some((c) => c.id === o.id)).map((o) => `{{No longer}}: ${text(o)}`)];
 }
@@ -1246,15 +1270,17 @@ function approvalPage(m, targets) {
     put('Written as the goal', whole(m.frame));
     const old = before(m.frame), rest = (f) => spoken(unmarked(f.body.replace(f.ask, '')));
     if (old) put('Changed for everybody', marked(rest(old), rest(m.frame), true));
+    else if (!agreed(m.frame)) put('For whom, and what is fixed', lines(rest(m.frame)).filter((l) => !/^[|\s:-]+$/.test(l)).map((l) => l.replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' – ')));
   }
   for (const s of stages) if (!s.meta.Approved || before(s)) put(`This part: ${s.title}`, whole(s));
   put('Fixed for the whole project', rules.filter((r) => r.kind === 'CON' && !r.meta.Approved && roleIn(r.meta.Source) !== 'delegated').map((r) => `${oneLine(spoken(unmarked(r.body)))}${tell(r)}`));
-  for (const s of [...new Set([...single, ...own.filter(before), ...rules.filter((r) => r.kind === 'CON' && before(r))])]) put(`${before(s) ? 'Changed' : 'New'}: ${s.title}${tell(s)}`, changesIn(s));
+  const late = (r) => before(r) || !fresh && !agreed(r);
+  for (const s of [...new Set([...single, ...own.filter(late), ...rules.filter((r) => r.kind === 'CON' && late(r))])]) put(`${before(s) ? 'Changed' : 'New'}: ${s.title}${tell(s)}`, changesIn(s));
   const seen = onPage(m, targets);
   put('Less than you asked for, and what it would take', seen.filter((s) => fresh || !agreed(s)).flatMap((s) => withWord(wholeText(s), LESS).map((l) => spoken(l).replace('Would take:', '{{Would take}}:'))));
   if (stages.length && fresh) {
     put('Comes later, could do severe harm, not solved yet', (m.later ?? []).flatMap((l) => { const found = l.severe.filter((x) => !NOTHING.test(x)).map((x) => x.replace(NOT_YET, '')); return found.length ? [oneLine(spoken(`${inShort(l.what)}: ${found.join(' ')}`))] : []; }));
-    put('Still open', [...m.questions.filter((q) => ['REQUIREMENTS.md', 'LEGAL.md'].includes(q.file)).map((q) => oneLine(spoken(q.text.replace(/ ?\(blocks:[^)]*\)/, '').replace('Recommendation:', '{{Recommendation}}:')))), ...[...m.pkgs.values()].filter((p) => p.type === 'clarify' && !p.done).map((p) => oneLine(spoken(p.words('Question') || p.title)))]);
+    put('Still open', [...m.questions.filter((q) => q.blocks.length || ['REQUIREMENTS.md', 'LEGAL.md'].includes(q.file)).map((q) => oneLine(spoken(q.text.replace(/ ?\(blocks:[^)]*\)/, '').replace('Recommendation:', '{{Recommendation}}:')))), ...[...m.pkgs.values()].filter((p) => p.type === 'clarify' && !p.done).map((p) => oneLine(spoken(p.words('Question') || p.title)))]);
     put('Decided for you', [...own.filter((r) => !r.meta.Approved && !['user', 'given'].includes(roleIn(r.meta.Source)?.replace(/,$/, ''))).map((r) => r.title), ...rules.map((r) => (r.kind === 'CON' && roleIn(r.meta.Source) === 'delegated' && !r.meta.Approved ? r.title : r.meta['People notice'])).filter(Boolean).map((x) => oneLine(spoken(x)))]);
     put('Risks', rules.filter(isRisk).map((r) => `${r.title}: ${oneLine(spoken(unmarked(r.body)))}`));
   }
@@ -1327,7 +1353,7 @@ function lifeBehind(m, p) {
   const dir = path.join(root, 'docs/assets'), real = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => !f.startsWith('.')) : [];
   const traps = m.rules.filter((r) => r.active && appliesTo(r, scopeOf(m, p)) && !p.exceptions.includes(r.id)).flatMap((r) => withWord(r.body, 'Trap').map((l) => `- ${text(l)} (${r.id})`));
   put('Real material', real.map((f) => `- docs/assets/${f}`).join('\n') || 'None in docs/assets. Make up hard cases, not tidy ones.');
-  put('Known already, do not report it again', [...(m.later ?? []).flatMap((l) => l.severe.filter((x) => !NOTHING.test(x)).map((x) => `- ${text(l.what)}: ${text(x)}`)), ...m.questions.map((q) => `- Open question: ${text(q.text)}`), ...m.rules.filter((r) => r.active && /-RISK-/.test(r.id)).map((r) => `- Accepted risk: ${r.title} (${r.id})`)].join('\n'));
+  put('Known already, do not report it again', [...(m.later ?? []).flatMap((l) => l.severe.filter((x) => !NOTHING.test(x)).map((x) => `- ${text(l.what)}: ${text(x)}`)), ...m.questions.map((q) => `- Open question: ${text(q.text)}`), ...m.rules.filter((r) => r.active && isRisk(r) && riskTaken(r)).map((r) => `- Accepted risk: ${r.title} (${r.id})`)].join('\n'));
   put('Traps others ran into', traps.join('\n'));
   console.log(`# The life behind ${p.title} (${p.id})\nNow put the questions under "What no criterion says" in docs/WHAT_WEIGHS.md to each thing the package deals with, also to what these people arrange among themselves. Accepting? Open the package only afterwards: its criteria show what was thought of already.\n\n${out.join('\n\n')}\n`);
 }
@@ -1340,6 +1366,8 @@ function readFor(m, args) {
   if (!args.length) stop(`Say for which subject: ${Object.keys(READERS).join(', ')}.`);
   const running = m.stages.filter((s) => !s.meta.Approved || Object.values(s.subjects).some((v) => /^(open|waiting)/.test(v)));
   const topics = !what || found.length ? found.filter((x) => typeof x === 'string') : [...new Set((running.length ? running : m.stages).flatMap((s) => s.topics))];
+  const other = found.find((x) => x.kind === 'WP' || x.kind === 'OQ');
+  if (other) stop(`${other.id} stands in ${other.file}${other.kind === 'OQ' ? `, line ${other.line}` : ''}. Open it there.`);
   const wanted = found.filter((x) => typeof x !== 'string').map((s) => s.parent ?? s);
   const own = m.requirements.filter((r) => topics.includes(r.topic) || wanted.includes(r)), scope = [...topics, ...own.flatMap((r) => [r.id, ...r.criteria.map((c) => c.id)])];
   const rules = m.rules.filter((r) => r.active && (wanted.includes(r) || what && (r.applies.includes('planning') || appliesTo(r, scope)))), full = rules.filter((r) => wanted.includes(r) || what?.rules.includes(r.kind)), brief = rules.filter((r) => !full.includes(r));
@@ -1350,7 +1378,7 @@ function readFor(m, args) {
   const rule = (r) => `### ${r.id} – ${r.title} (for ${text(r.meta['Applies to'] ?? '').replace(/\n/g, ' ')})${from(r)}\n${text(r.body)}`;
   if (what) {
     put('What weighs', text(fs.existsSync(path.join(root, 'docs/WHAT_WEIGHS.md')) ? fs.readFileSync(path.join(root, 'docs/WHAT_WEIGHS.md'), 'utf8').replace(/^# .*$/m, '') : ''));
-    put('Goal', `${from(m.frame).trim()}\n${text(m.frame.ask)}`); put('Users', text(section(m.heads, 'Users')?.full)); put('Asked', text(section(m.heads, 'Constraints')?.body));
+    put('Goal', `${what.sources && m.frame.source ? `Source: ${text(m.frame.source)}` : ''}\n${text(m.frame.ask)}`); put('Users', text(section(m.heads, 'Users')?.full)); put('Asked', text(section(m.heads, 'Constraints')?.body));
     for (const s of m.stages.filter((x) => x.topics.some((t) => topics.includes(t)))) put(`Stage: ${s.title}`, text(s.body));
     put('Later', text(section(m.heads, 'Later')?.full));
     put('Topics', m.topics.map((t) => `- ${t.name}: ${text(t.purpose)}${what.cases && t.cases && topics.includes(t.name) && !m.days.some((d) => d.topics.includes(t.name)) ? `\n${text(t.cases).replace(/^- /gm, '  - ')}` : ''}`).join('\n'));
@@ -1371,7 +1399,7 @@ function readFor(m, args) {
 
 function record(command, args) {
   const opt = (name) => { const i = args.indexOf(name); if (i < 0) return null; const [, v] = args.splice(i, 2); return v; };
-  const by = opt('--by'), why = opt('--why'), messages = [], words = opt('--said'), shown = args.indexOf('--assumptions') >= 0 && Boolean(args.splice(args.indexOf('--assumptions'), 1));
+  const by = opt('--by'), why = opt('--why'), messages = [], words = opt('--said'), asked = opt('--asked'), shown = args.indexOf('--assumptions') >= 0 && Boolean(args.splice(args.indexOf('--assumptions'), 1));
   while (args.includes('--message')) messages.push(opt('--message'));
   if (!args.length) stop('Say which: an ID, "frame" or the title of a stage.');
   const allowed = { approve: APPROVERS, same: JUDGES, 'no-rebuild': JUDGES, risk: ['project-lead'] }[command];
@@ -1394,8 +1422,9 @@ function record(command, args) {
       left.push(s); return false;
     }).filter((s) => {
       // Nobody showed the project lead each technical rule, so a stage title does not claim it.
-      if (command !== 'approve' || by === 'delegated' || !ownRule(s) || args.includes(s.id) || agreed(s)) return true;
-      if (/somebody else/.test(st.subjects[SUBJECT_OF[s.owner]] ?? '')) { theirs.push(s); return false; }
+      if (command !== 'approve' || args.includes(s.id) || agreed(s)) return true;
+      if (s.rule && !isRisk(s) && by !== s.owner && /somebody else/.test(st.subjects[SUBJECT_OF[s.owner]] ?? '')) { theirs.push(s); return false; }
+      if (by === 'delegated' || !ownRule(s)) return true;
       decided.add(s.id); return true;
     }));
     else if (m.all.has(a) && m.all.get(a).kind !== 'WP') targets.push(command === 'approve' && m.all.get(a).kind === 'AC' ? m.all.get(a).parent : m.all.get(a));
@@ -1412,15 +1441,26 @@ function record(command, args) {
     if (silent?.length) stop(`${t.title} cannot be approved yet. Under "Later" in REQUIREMENTS.md these do not say what could do severe harm there ("- Severe: ..." or "nothing found"):\n${silent.join('\n')}`);
   }
   // A retelling can be softer than the document, and nobody would notice. So the message carries the wording itself.
-  const named = (t) => t.ask !== undefined || before(t) || args.includes(t.id) || t.criteria?.some((c) => args.includes(c.id));
+  const old = targets.some((t) => m.stages.includes(t) && agreed(t)); // such a stage no longer speaks for what came later
+  const named = (t) => t.ask !== undefined || t.meta.Approved || old || args.includes(t.id) || t.criteria?.some((c) => args.includes(c.id));
   const toShow = command === 'approve' && by === 'project-lead' ? [...new Set(targets)].filter((t) => !agreed(t) && t.owner === 'project-lead' && named(t)) : [];
   if (words && command === 'approve' && (!toShow.length || toShow.some((t) => t.ask !== undefined && !messages.length || roleIn(t.meta.Source) === 'given'))) stop('--said is for a requirement or constraint the project lead wants changed in these words. Goal and stage need the page "ask" prints as well: --message <file>. A contract needs the page alone.');
+  // One approval seals the whole requirement, so their words for one criterion must not carry another along.
+  if (words && !messages.length) for (const t of toShow.filter((x) => x.criteria && !args.includes(x.id))) {
+    const was = before(t), same = (a, b) => a && toAgree(a.body) === toAgree(b.body);
+    const more = [...(same(was, t) ? [] : ['the statement']), ...t.criteria.filter((c) => !args.includes(c.id) && !same(was?.criteria.find((o) => o.id === c.id), c)).map((c) => `${c.title} (${c.id})`), ...(was?.criteria ?? []).filter((o) => !t.criteria.some((c) => c.id === o.id)).map((o) => `${o.title} (${o.id}), which is gone`)];
+    if (t.meta.Approved && !was) stop(`The wording of ${t.title} (${t.id}) agreed to before is not in Git here, so nobody can see whether more than that differs. Did their words ask for all of it? Then name ${t.id}. If not, show it: ask ${t.id}.`);
+    if (more.length) stop(`In ${t.title} (${t.id}) more differs from what was agreed: ${more.join(', ')}. Did their words ask for that as well? Then name ${t.id}. If not, show it: ask ${t.id}.`);
+  }
   if (toShow.length && (!words || messages.length)) {
     const sent = (messages.length ? messages : [null]).map(readMessage), page = approvalPage(m, askedFor(m, args));
     const differs = words || sent.length > 1 ? sincePage(page, words ? sent : sent.slice(0, -1)) : null;
     const wrong = words ? null : unlike(differs ?? page, sent.at(-1));
     if (wrong) stop(wrong);
-    if (words && differs.length) console.log(`They saw the page and answered: "${words}". Only this differs from it:\n${differs[0].items.map((i) => `- ${i.replace(/[{}]{2}/g, '')}`).join('\n')}\nIs each of these exactly what they asked for? If not, show it: ask ... --since <file>.`);
+    if (words && differs.length) {
+      const items = differs[0].items.map((i) => `- ${i.replace(/[{}]{2}/g, '')}`).join('\n'), sign = seal(items);
+      if (asked !== sign) stop(`NOT RECORDED YET. They saw the page and answered: "${words}". This differs from it:\n${items}\nIs each of these exactly what they asked for? Then repeat the command with --asked ${sign}. If not, show it: ask ... --since <file>.`);
+    }
     onPage(m, askedFor(m, args)).filter((s) => s.id !== 'frame' && !m.stages.includes(s)).forEach((s) => agreeAssumptions(files, s));
     m = build(files);
   }
@@ -1484,15 +1524,16 @@ function gitRun(...args) {
   return { ok: r.status === 0, out: r.stdout ?? '', why: oneLine(r.stderr || r.stdout || r.error?.message || '') };
 }
 const changedFiles = () => (git('status', '--porcelain', '--untracked-files=all', '--', ...SPEC_FILES) ?? '').split('\n').filter(Boolean);
-const mainBranch = () => git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')?.trim().replace(/^origin\//, '') ?? ['main', 'master'].find((b) => git('rev-parse', '--verify', '-q', `refs/heads/${b}`));
+const mainBranch = () => git('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')?.trim().replace(/^origin\//, '') ?? ['main', 'master', 'develop', 'trunk'].find((b) => git('rev-parse', '--verify', '-q', `refs/heads/${b}`));
 
 // Packages under work on this branch that the main branch still calls ready.
 function buildingHere(m) {
   const here = git('symbolic-ref', '--short', '-q', 'HEAD')?.trim(), main = mainBranch();
   if (!main || !here || here === main) return [];
   const ref = git('rev-parse', '--verify', '-q', `refs/remotes/origin/${main}`) ? `origin/${main}` : main;
-  return (git('diff', '--name-only', ref, 'HEAD', '--', PKG) ?? '').split('\n').filter((f) => f && f !== PACKAGE_LIST).map((f) => {
-    const [now, then] = ['HEAD', ref].map((r) => parsePackage(f, git('show', `${r}:${f}`) ?? ''));
+  // Against the files as they are here: a status not committed yet counts as well.
+  return (git('diff', '--name-only', ref, '--', PKG) ?? '').split('\n').filter((f) => f && f !== PACKAGE_LIST).map((f) => {
+    const now = m.pkgs.get(path.basename(f, '.md')), then = parsePackage(f, git('show', `${ref}:${f}`) ?? '');
     return now && now.type !== 'clarify' && then?.status === 'ready' && now.status !== 'ready' ? m.pkgs.get(now.id) : null;
   }).filter(Boolean);
 }
@@ -1508,12 +1549,13 @@ function save(message, m, places, linked) {
   if (!message) stop('Say in a few words what changed: save "Refunds count".');
   if (git('rev-parse', '--git-dir') === null && !gitRun('init').ok) stop('NOT SAVED: Git is not installed. Tell the person that there is no backup.');
   const building = buildingHere(m);
-  if (building.length) stop(`NOT SAVED: this is the branch of ${building.map((p) => `${p.title} (${p.id})`).join(', ')}. On ${mainBranch()} everybody would go on reading the old plan. Take the change there: git stash, git switch ${mainBranch()}, git stash pop, then save again.`);
+  if (building.length) stop(`NOT SAVED: this is the branch of ${building.map((p) => `${p.title} (${p.id})`).join(', ')}. On ${mainBranch()} everybody would go on reading the old plan. Take the change there, and only it: git stash push -u -- ${changedFiles().map((l) => l.slice(3)).filter((f) => !building.some((p) => p.file === f) && f !== PACKAGE_LIST).join(' ') || '<its files>'}, git switch ${mainBranch()}, git stash pop, then save again.`);
   // A warning alone was passed over. So each note needs its new place, and both are shown side by side.
   const lost = droppedNotes(m), now = (places ?? '').split(';').map((x) => x.trim()).filter(Boolean);
   if (lost.length && (now.length !== lost.length || now.some((x) => !m.all.has(x) && !/^gone: \S+ \S+/.test(x)))) stop(`NOT SAVED: this takes out what was noted as difficult or severe:\n${lost.map((l) => `- ${l}`).join('\n')}\nSay in this order where each stands now: save "..." --now "<ID that holds it, or gone: why it can no longer happen>; ..."`);
   lost.forEach((l, i) => console.log(`Noted: ${l}\n  Now: ${m.all.has(now[i]) ? `${now[i]} – ${oneLine(spoken(wholeText(m.all.get(now[i])))).slice(0, 300)}` : now[i]}\n  Does that really cover it?`));
-  const remote = git('remote')?.split('\n')[0].trim(), here = git('symbolic-ref', '--short', '-q', 'HEAD')?.trim();
+  const here = git('symbolic-ref', '--short', '-q', 'HEAD')?.trim(), remotes = (git('remote') ?? '').split('\n').filter(Boolean);
+  const remote = [git('config', `branch.${here}.remote`)?.trim(), 'origin'].find((r) => remotes.includes(r)) ?? remotes[0];
   if (remote && changedFiles().length && git('rev-parse', '--verify', '-q', 'HEAD') && (!here || here === mainBranch())) {
     // Others work on the main branch, so the plan gets its own until it is complete.
     let name = 'spec/plan';
@@ -1527,9 +1569,13 @@ function save(message, m, places, linked) {
     const paths = SPEC_FILES.filter((f) => git('status', '--porcelain', '--untracked-files=all', '--', f)?.trim());
     const added = gitRun('add', '-A', '--', ...paths), done = added.ok ? gitRun('commit', '-m', message, '--', ...paths) : added;
     if (!done.ok) stop(`NOT SAVED: ${done.why}`);
+    console.log(`In this save: ${files.map((l) => l.slice(3)).slice(0, 20).join(', ')}${files.length > 20 ? ` and ${files.length - 20} more` : ''}`);
   }
   if (!remote) return console.log(`Saved in this folder${files.length ? '' : ' already'}. There is no remote, so there is no second copy.`);
-  const pushed = gitRun('push', '-u', remote, 'HEAD');
+  // Commits of somebody's other work go out only when they say so.
+  const foreign = (git('log', '--format=%h %s', 'HEAD', '--not', '--remotes', '--', ...NOT_SPEC) ?? '').split('\n').filter(Boolean);
+  if (foreign.length) stop(`Saved here, but NOT PUSHED: this branch also holds other work that is not on ${remote} yet:\n${foreign.slice(0, 5).map((l) => `- ${l}`).join('\n')}${foreign.length > 5 ? `\n- and ${foreign.length - 5} more` : ''}\nAsk the person whether it may go there. If so: git push -u ${remote} HEAD`);
+  const pushed = gitRun('push', ...(git('rev-parse', '--abbrev-ref', '-q', '@{upstream}') ? [] : ['-u']), remote, 'HEAD');
   if (!pushed.ok) stop(`Saved here, but NOT PUSHED: ${pushed.why}`);
   console.log(`Saved and pushed on branch ${git('symbolic-ref', '--short', 'HEAD')?.trim()}.`);
 }
@@ -1548,6 +1594,7 @@ function main(args) {
   for (const [file, text] of files) {
     const p = path.join(root, file), now = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
     if (now?.replace(/\r\n/g, '\n') === text) continue;
+    if (now !== null && (file === PACKAGE_LIST || file.startsWith('docs/topics/')) && !now.includes('<!-- Generated by scripts/spec-check.mjs')) { m.note(file, 1, 'This page is not from this script, so it was left as it is.', 'The overview belongs here. Move your page to another name.', { level: 'look' }); continue; }
     if (readOnly) { stale.push(file); continue; }
     if (now !== null && !file.startsWith(PKG)) written.push(file);
     fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -1599,11 +1646,11 @@ function main(args) {
     if (p.status === 'rejected' && p.round < 3) console.log('To fix it, best in the session that built it: take in the main branch, set building. Under "## Cause" write why each defect could happen; fix the cause with its other ordinary or severe ways. Then a test for each, try it, hand it over again.');
     if (p.status === 'review' && (p.round > 1 || p.round && cameBack(p))) console.log('To accept it, best in the session that sent it back: run the tests and look only at the defects, their cause, what was touched and what reads differently. No new search.');
     if (unknown) console.log(unknown);
-    process.exitCode = own.length || (p.status === 'ready' && g.length) ? 1 : 0;
+    process.exitCode = own.length || (p.status === 'ready' && (g.length || s)) ? 1 : 0;
     return;
   }
   report(m, stale);
-  process.exitCode = m.findings.some((f) => f.level === 'fix') ? 1 : 0;
+  process.exitCode = stale.length || m.findings.some((f) => f.level === 'fix') ? 1 : 0;
 }
 
 main(process.argv.slice(2));

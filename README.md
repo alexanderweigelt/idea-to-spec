@@ -11,7 +11,7 @@ Geplant wird in Etappen: immer nur der kleinste Teil, den jemand sinnvoll nutzen
 | Schritt | Skill | Wofür |
 |---|---|---|
 | 1 | [spec-requirements](skills/spec-requirements/SKILL.md) | führt vom Vertrag oder der groben Idee zu Anforderungen, legt die Projektstruktur an, findet versteckte Schwierigkeiten und lässt Riskantes sofort erproben |
-| 2 | Recht (folgt) | nur bei personenbezogenen Daten, fremden Inhalten oder Diensten Dritter |
+| 2 | Recht (folgt) | nur bei personenbezogenen Daten, fremden Inhalten, Diensten Dritter oder Gesetzen der Branche |
 | 3 | [spec-design](skills/spec-design/SKILL.md) | nur mit Benutzeroberfläche: Gestaltung und Barrierefreiheit |
 | 4 | [spec-architecture](skills/spec-architecture/SKILL.md) | entscheidet Aufbau, Technik und Betrieb |
 | 5 | [spec-security](skills/spec-security/SKILL.md) | prüft alle Fächer auf Sicherheitsfolgen |
@@ -27,18 +27,18 @@ Lass deshalb vor dem echten Einsatz jemanden, der diese Arbeit täglich tut, mit
 
 ## Stand
 
-Die Skills sind in dieser Fassung noch nicht erprobt. Bis der Satz vollständig ist, liegen die abgelösten Prompts in [lib/](lib/README.md). Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).
+Die Skills wurden bisher nur in Probeläufen mit erfundenen Vorhaben erprobt, noch nicht mit echten Kunden. Bis der Satz vollständig ist, liegen die abgelösten Prompts in [lib/](lib/README.md). Was die Skills leisten müssen, steht in [REQUIREMENTS.md](REQUIREMENTS.md).
 
 ## Installieren
 
 Du brauchst Git, Node 20 oder neuer und einen Agenten mit Dateizugriff, der Skills nach dem SKILL.md-Standard liest. Im Hauptordner deines Projekts:
 
 ```sh
-git clone --depth 1 https://github.com/alexanderweigelt/idea-to-spec /tmp/idea-to-spec
+git clone --depth 1 https://github.com/alexanderweigelt/idea-to-spec /tmp/idea-to-spec &&
 mkdir -p .claude/skills && cp -R /tmp/idea-to-spec/skills/spec-* .claude/skills/
 ```
 
-`.claude/skills` gilt für Claude Code; für andere Agenten nimm deren Skill-Ordner. Danach genügt ein Satz: „Nutze spec-requirements. Ich möchte …“. Der Agent führt dich im selben Gespräch durch alle Schritte und hält nur an, wenn er etwas von dir braucht. Du kannst jederzeit aufhören und später sagen: „Mach mit der Spezifikation weiter“. Betreut jemand anderes ein Fach, sag es am Anfang; dann startet diese Person ihren Skill selbst. Mit „Entscheide selbst für das ganze Vorhaben“ arbeitet der Agent ohne Rückfragen und meldet nur, was Machbarkeit oder Umfang gefährdet.
+`.claude/skills` gilt für Claude Code; für andere Agenten nimm deren Skill-Ordner. Danach genügt ein Satz: „Nutze spec-requirements. Ich möchte …“. Der Agent führt dich im selben Gespräch durch alle Schritte und hält nur an, wenn er etwas von dir braucht. Du kannst jederzeit aufhören und später sagen: „Mach mit der Spezifikation weiter“. Betreut jemand anderes ein Fach, sag es am Anfang; dann startet diese Person ihren Skill selbst. Mit „Entscheide selbst für das ganze Vorhaben“ arbeitet der Agent ohne Rückfragen und meldet nur, was Machbarkeit oder Umfang gefährdet. Ein Risiko nimmst immer du selbst an.
 
 ## IDs lesen
 

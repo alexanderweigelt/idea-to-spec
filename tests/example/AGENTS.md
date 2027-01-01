@@ -10,7 +10,7 @@
 | Know what comes next | `git fetch`, then `node scripts/spec-check.mjs work` |
 | Change what applies | docs/PLANNING_RULES.md and the skill of that subject |
 
-"Check" below means `node scripts/spec-check.mjs <package ID>`: it refreshes the package and names only what is wrong with it. Never edit inserted wording or a finished package. After a merge conflict there, take either side and check.
+"Check" below means `node scripts/spec-check.mjs <package ID>`: it refreshes the package and names only what is wrong with it. Never edit inserted wording or a finished package. After a merge conflict there, keep the headings, status and own words of both sides, then check; only inserted wording may come from either.
 
 ## Build
 

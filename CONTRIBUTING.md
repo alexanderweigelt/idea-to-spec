@@ -12,7 +12,7 @@ Danke für Ihr Interesse. Die oberste Grundlage ist [REQUIREMENTS.md](REQUIREMEN
 
 - Wie getestet wird, beschreibt [skills/test-prompts/SKILL.md](skills/test-prompts/SKILL.md). Die Schritte sind einfache Shell-Befehle und funktionieren mit jedem Agenten oder von Hand. Die lokale Einrichtung und den Vergleich mehrerer Läufe erklärt [tests/README.md](tests/README.md); die CI ist nur das finale Quality Gate.
 - Stufe 1 ist eine statische Prüfung ohne KI und ohne Kosten (`python tests/static_check.py`). Sie muss bestehen, bevor ein kostenpflichtiger Lauf startet.
-- Stufe 2 sind automatische Szenario-Läufe mit simuliertem Nutzer und harter Kostengrenze. Vor jedem kostenpflichtigen Lauf wird die Kostenschätzung gezeigt und auf Zustimmung gewartet.
+- Stufe 2 sind automatische Szenario-Läufe mit simuliertem Nutzer und harter Kostengrenze. Vor jedem kostenpflichtigen Lauf von Hand wird die Kostenschätzung gezeigt und auf Zustimmung gewartet. Ausnahme: Wer einen Branch `release/<version>` hochlädt, startet in der CI einen kostenpflichtigen Lauf ohne weitere Rückfrage.
 
 ## Branch-Modell (Gitflow)
 
