@@ -261,7 +261,7 @@ test('small additions are marked and only counted, a later danger says why it ca
 
 test('nothing to build is free because of a trial: the script asks whether that must be', () => {
   const p = project(); assert.match(block(p.run().out, 'NEXT'), /Nothing can be built yet, every package waits for Kommen die Anmelde-Mails/);
-  p.edit(p.pkg('WP-MEMBER-01'), /^- Needs: .*\n/m, ''); assert.doesNotMatch(p.run().out, /Nothing can be built yet/);
+  p.edit(p.pkg('WP-MEMBER-01'), /^- Needs: .*\n/m, ''); assert.doesNotMatch(p.run().out, /Nothing can be built yet/); assert.match(p.read(LISTED), /\*\*Next to build:\*\* .*WP-MEMBER-01.*To clarify with a person:.*WP-MAIL-01/);
 });
 
 test('a stage title claims no agreement to what the subjects decided, and they change it themselves', () => {

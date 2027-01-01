@@ -652,7 +652,10 @@ function inOrder(m) {
   return out;
 }
 
-const upNext = (m, f) => { const p = inOrder(m).find((x) => !x.done); return [p ? `**Next:** ${link(p, f)}` : 'Every package is done.', '']; };
+const upNext = (m, f) => {
+  const live = inOrder(m).filter((x) => !x.done), p = live[0], build = p?.type === 'clarify' && live.find((x) => x.type !== 'clarify' && x.needs.every((n) => m.pkgs.get(n)?.done));
+  return [!p ? 'Every package is done.' : build ? `**Next to build:** ${link(build, f)}. **To clarify with a person:** ${link(p, f)}` : `**Next:** ${link(p, f)}`, ''];
+};
 
 function renderPackageList(m) {
   if (!m.pkgs.size) return;
