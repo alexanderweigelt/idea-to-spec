@@ -29,7 +29,7 @@ Given ein Gespräch, das nach einer Antwort abbricht
 When jemand später in einem neuen „Mach weiter“ sagt
 Then steht alles Beantwortete schon in den Dateien, und es geht beim nächsten offenen Schritt weiter, ohne Wiederholung
 And ist es vor jeder Nachricht ohne Rückfrage in Git auf diesem Rechner gesichert, getrennt vom Hauptstand, bis der Plan vollständig ist
-And lädt der Skill es mit gewöhnlichem Git dorthin, wo das Projekt liegt, und sieht schon vor dem Sichern an, was mitgeht; fremde Arbeit, auch aus älteren Ständen, geht nur mit, wenn der Mensch zustimmt
+And lädt der Skill es mit gewöhnlichem Git dorthin, wo das Projekt liegt, und nimmt fremde Arbeit nur mit, wenn der Mensch zustimmt: Sonst lässt er fremde offene Änderungen beim Sichern aus und lädt nichts hoch, solange ein fremder älterer Stand mitginge
 And weist der Skill darauf hin, wenn die Dateien veraltet sind.
 ```
 ### AC-TALK-16 – Entschiedenes sehen und ändern

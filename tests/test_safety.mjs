@@ -177,14 +177,15 @@ test('a finished package is not held against what has other names by now', () =>
 test('a removal is released only after its data is decided and somebody has tried what is left', () => {
   const p = all(), W = 'WP-GONE-01', body = (data) => `# ${W} – Hinweis entfällt\n\n- Kind: remove\n- Status: ready\n- Round: 0\n\n## Goal\n\nWeg.\n\n## Not part of this package\n\nNothing is left out.\n\n## What stays\n\nRest.\n\n## Data\n\n${data}\n\n## Check\n\nÖffnen.\n\n## Removes\n\n### UI-STATE-01\n`;
   p.write('DESIGN.md', p.read('DESIGN.md').replace(/### UI-STATE-01[\s\S]*?(?=\n###|\n## )/, '')); p.write(p.pkg(W), body('delete old records. Decided by: project-lead (pending confirmation)')); p.finish(W);
-  assert.match(p.run('--release').out, /what happens to existing data/); p.edit(p.pkg(W), 'project-lead (pending confirmation)', 'project-lead ("weg damit")'); assert.equal(p.run('--release').code, 0, p.run('--release').out);
-  p.edit(p.pkg('WP-REAL-01'), /- Needs: .*/, `- Needs: ${W}`); assert.equal(p.run('--release').code, 0, 'a trial of what is left counts as well');
+  assert.match(p.run('--release').out, /what happens to existing data/); p.edit(p.pkg(W), 'project-lead (pending confirmation)', 'project-lead ("weg damit")'); p.run(); assert.equal(p.run('--release').code, 0, p.run('--release').out);
+  p.edit(p.pkg('WP-REAL-01'), /- Needs: .*/, `- Needs: ${W}`); p.accept(); assert.equal(p.run('--release').code, 0, 'a trial of what is left counts as well');
 });
 
 // What a release must not pass with. Each alone, from a state in which it passes.
 const holds = (cases) => {
   const p = all(), W = (id) => p.pkg(id), under = (id, head, text) => p.write(W(id), `${p.read(W(id)).trimEnd()}\n\n## ${head}\n\n${text}\n`);
-  each(p, cases(p, W, under), (name) => { const r = p.run('--release'); assert.equal(r.code, 1, `${name}\n${r.out}`); assert.match(r.out, /DO NOT RELEASE\n- \S/, name); });
+  // As if it had been accepted that way, so that the seal of its results is not what stops it.
+  each(p, cases(p, W, under), (name) => { p.accept(); const r = p.run('--release'); assert.equal(r.code, 1, `${name}\n${r.out}`); assert.match(r.out, /DO NOT RELEASE\n- \S/, name); });
   const r = p.run('--release'); assert.equal(r.code, 0, 'and it passes as it was'); assert.match(r.out, /read only those, not the product.*a person decides\.\nTried by: Ladendienst, in .*WP-REAL-01.*\nRoles without a trial of their own: Mitglied\. .*\nRules no package has checked: .*CON-COST-01/);
 };
 test('a release passes only while everything is shown to be checked, part 1', () => holds((p, W, under) => ({
@@ -398,7 +399,7 @@ test('a file in another encoding is refused before anything is written', () => {
 test('where a link of their own leads belongs to the wording, and nothing bends it', () => {
   const p = project(), to = (x) => `[Beleg zu AC-LOAN-03](../assets/${x}.md)`; for (const x of ['A', 'B']) p.write(`docs/assets/${x}.md`, `Gebühr ${x}`);
   p.edit(LOAN, 'einen Öffnungstag wählt', `einen Öffnungstag wählt (${to('A')})`); p.run(); assert.ok(p.read(LOAN).includes(to('A')));
-  const a = p.ask('FR-LOAN-01'); assert.match(a.page, /<assets\/A\.md>/); p.edit(LOAN, to('A'), to('B')); assert.notEqual(p.once('approve', 'FR-LOAN-01', '--by', 'project-lead', '--page', a.code).code, 0);
+  const a = p.ask('FR-LOAN-01'); assert.match(a.page, /<docs\/assets\/A\.md>/); p.edit(LOAN, to('A'), to('B')); assert.notEqual(p.once('approve', 'FR-LOAN-01', '--by', 'project-lead', '--page', a.code).code, 0);
   assert.equal(p.run('approve', 'FR-LOAN-01', '--by', 'project-lead').code, 0); p.run(); assert.doesNotMatch(block(p.run().out, 'NOT AGREED'), /FR-LOAN-01/); p.edit(LOAN, to('B'), to('A')); assert.match(block(p.run().out, 'NOT AGREED'), /FR-LOAN-01/);
 });
 
@@ -421,9 +422,79 @@ test('what was staged stays staged when a hook refuses, and what is saved meanwh
   p.edit('docs/requirements/FR-LOAN-02.md', '## Why\n', '## Why\n\nWie FR-LOAN-01.\n'); const r = spawnSync('node', ['--import', pre, 'scripts/spec-check.mjs'], { cwd: p.dir, encoding: 'utf8' }); assert.match(r.stderr, /Somebody saved docs\/requirements\/FR-LOAN-01\.md while this ran/); assert.ok(p.read(LOAN).includes(S));
 });
 
-test('a release names a later package nobody tried with the rest, a field that stands there twice, and lets a reason run on', () => {
+test('a release holds a field that stands there twice and lets a reason run on', () => {
   const p = all();
-  const good = p.read(p.pkg('WP-STAGE-01')); p.edit(p.pkg('WP-STAGE-01'), /, \[Der Ladendienst sieht.*WP-LOAN-02.*/, ''); assert.match(p.run('--release').out, /Not tried together with the rest: /); p.write(p.pkg('WP-STAGE-01'), good);
   p.edit('SECURITY.md', /(- Approved: .*\n)/, '$1$1'); assert.match(p.run('--release').out, /"Approved" stands there twice/); p.git('checkout', '-q', '--', '.');
-  p.write(p.pkg('WP-STAGE-01'), `${p.read(p.pkg('WP-STAGE-01')).trimEnd()}\n\n## Known flaws\n\n- AC-LOAN-05 – Zeile bricht um,\n  siehe auch FR-LOAN-02\n`); assert.equal(p.run('--release').code, 0, 'a reason may run on'); p.git('checkout', '-q', '--', '.');
+  p.write(p.pkg('WP-STAGE-01'), `${p.read(p.pkg('WP-STAGE-01')).trimEnd()}\n\n## Known flaws\n\n- AC-LOAN-05 – Zeile bricht um,\n  siehe auch FR-LOAN-02\n`); p.accept(); assert.equal(p.run('--release').code, 0, 'a reason may run on'); p.git('checkout', '-q', '--', '.');
+});
+
+// Each neighbour of a case is played through too, so that not only the reported one is caught.
+test('a link of their own is never rewritten, and every other address is another wording', () => {
+  const p = project(), own = ['[AC-LOAN-03](https://example.org/a#AC-LOAN-03--device-result)', '[AC-LOAN-03](../assets/a.md#ac-loan-03--ergebnis)', '[AC-LOAN-03](FR-LOAN-02.md)', '[AC-LOAN-03](FR-LOAN-01.md#ac-loan-03--alt)', '[Alt (AC-LOAN-03)](https://example.org/FR-LOAN-01.md#ac-loan-03--alt)', '[Messung (AC-LOAN-03)](mailto:a@example.org)', '[so](#why)', '[Seite](/impressum)'];
+  p.edit(LOAN, '## Why\n', `## Why\n\n${own.join('\n\n')}\n`); p.run(); p.run(); for (const x of own) assert.ok(p.read(LOAN).includes(x), x);
+  p.edit('docs/requirements/FR-LOAN-02.md', '## Why\n', '## Why\n\nSiehe AC-LOAN-03.\n'); p.run(); p.edit(LOAN, /### AC-LOAN-03 – .*/, '### AC-LOAN-03 – Anders'); p.run(); assert.match(p.read('docs/requirements/FR-LOAN-02.md'), /Siehe \[.*\(AC-LOAN-03\)\]\(FR-LOAN-01\.md#ac-loan-03--anders\)/, 'one the script made follows');
+  // In brackets, and where an ID is only part of an address.
+  const B = 'docs/requirements/FR-LOAN-02.md', raw = ['<https://e.org/#AC-LOAN-03>', '<a href="alt.html#AC-LOAN-03">x</a>', '[^1]: Umfrage im Mai.']; p.edit(B, '## Why\n', `## Why\n\nSo ist es (AC-LOAN-03).\n\n${raw.join('\n\n')}\n`); p.run(); p.edit(LOAN, '– Anders', '– Nochmal'); const r = p.run();
+  assert.match(p.read(B), /So ist es \(\[AC-LOAN-03\]\(FR-LOAN-01\.md#ac-loan-03--nochmal\)\)/); for (const x of raw) assert.ok(p.read(B).includes(x), x); assert.doesNotMatch(r.out, /stands apart/);
+  const q = project(), to = (x) => `And gilt [die Liste](${x}).\n\`\`\``, codes = new Map();
+  for (const x of ['../assets/a.md', '../../assets/a.md', 'assets/a.md', 'a.md', '/assets/a.md', 'https://example.org/a.md']) {
+    const f = q.read(LOAN); q.edit(LOAN, '```\n', '```\n'); q.write(LOAN, f.replace(/\n```(?=\n|$)/, `\n${to(x)}`)); const a = q.ask('FR-LOAN-01'); assert.ok(a.code, a.out); assert.ok(!codes.has(a.code), `${x} looks like ${codes.get(a.code)}`); codes.set(a.code, x); q.write(LOAN, f);
+  }
+  // In a package the link starts from there and leads to the same file.
+  q.edit(LOAN, '### AC-LOAN-02', '[Liste](../assets/a.md) und [Seite](/impressum)\n\n### AC-LOAN-02'); q.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); q.write(q.pkg('WP-X-01'), q.read(q.pkg('WP-LOAN-01')).replaceAll('WP-LOAN-01', 'WP-X-01')); q.run();
+  const s = q.read(q.pkg('WP-X-01')) + q.read(q.pkg('WP-LOAN-01')); assert.match(s, /\[Liste\]\(\.\.\/assets\/a\.md\) und \[Seite\]\(\/impressum\)/); assert.doesNotMatch(s, /~\//); assert.doesNotMatch(q.run().out, /~\/docs/);
+  q.edit(LOAN, 'einen Öffnungstag wählt', 'einen Samstag wählt'); q.edit(LOAN, '## Why\n', '## Why\n\nSiehe [Liste][1].\n\n[1]: ../assets/a.md\n'); assert.match(q.run().out, /stands apart from the text it belongs to/); assert.notEqual(q.ask('FR-LOAN-01').status, 0);
+});
+
+test('what stands where nobody reads it is neither shown nor agreed to', () => {
+  const A = 'Assumption: Das Mitglied zahlt das Porto.', p = project(); p.edit(LOAN, 'einen Öffnungstag wählt', 'einen Samstag wählt'); p.run(); p.commit(); const was = p.read(LOAN);
+  for (const [name, t] of Object.entries({
+    'a criterion under Why': was.replace('## Why\n', `## Why\n\n### AC-LOAN-99 – Fall\n\n${A}\n`), 'a criterion under Statement': was.replace('## Statement\n', `## Statement\n\n### AC-LOAN-99 – Fall\n\n${A}\n`),
+    'a heading below a criterion': was.replace('### AC-LOAN-02', `#### Dazu\n\n${A}\n\n### AC-LOAN-02`), 'a second section': `${was}\n## Statement\n\n${A}\n`, 'a section of its own': `${was}\n## Notes\n\n${A}\n`,
+  })) {
+    assert.notEqual(t, was, name); p.write(LOAN, t); const r = p.ask('FR-LOAN-01'); assert.notEqual(r.status, 0, name); assert.match(r.out, /Nothing can be approved there/, name);
+    for (const more of [['--page', 'abcdef'], []]) assert.notEqual(p.once('approve', 'FR-LOAN-01', '--by', 'project-lead', ...more).code, 0, name); assert.ok(p.read(LOAN).includes(A), name);
+  }
+  // What the page shows is agreed to, also with a value filled in or a remark behind it.
+  p.write(LOAN, was); p.edit('DESIGN.md', 'mit weißer Schrift', 'mit gelber Schrift.\n\nAssumption: Auch im Druck. <!-- fragen -->\n'); p.run('approve', 'UI-COLOR-01', '--by', 'project-lead'); assert.match(p.read('DESIGN.md'), /Assumption \(agreed\): Auch im Druck/); p.git('checkout', '-q', '--', '.');
+  p.write(LOAN, was.replace('## Statement\n', `## Statement\n\n<!--\n${A}\n-->\n`)); p.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); assert.match(p.read(LOAN), /Approved: project-lead/); assert.ok(p.read(LOAN).includes(A), 'a draft in a comment');
+  // Read, but no promise: it stays a note that nobody agreed to.
+  p.write(LOAN, was.replace('## Why\n', `## Why\n\n${A}\n`)); p.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); assert.ok(p.read(LOAN).includes(A));
+});
+
+test('everything built is tried in one go', () => {
+  const p = all(), S = p.pkg('WP-STAGE-01'), was = p.read(S), held = () => { p.accept(); const r = p.run('--release'); return r.code ? r.out.match(/together with the rest: (.*?)\. That/)?.[1] ?? r.out : ''; };
+  const second = (needs) => { p.write(p.pkg('WP-STAGE-02'), was.replaceAll('WP-STAGE-01', 'WP-STAGE-02').replace(/- Needs: .*/, `- Needs: ${needs}`).replace(/- Results: .*\n/, '')); p.run(); };
+  p.write(S, was.replace(/- Needs: .*/, '- Needs: WP-MEMBER-01, WP-LOAN-01')); assert.match(held(), /WP-LOAN-02/, 'one is missing');
+  second('WP-LOAN-02'); assert.match(held(), /WP-LOAN-02/, 'two trials side by side are not one'); second('WP-STAGE-01, WP-LOAN-02'); assert.equal(held(), '', 'one that goes on from the other is');
+  p.write(S, was); fs.rmSync(path.join(p.dir, p.pkg('WP-STAGE-02'))); p.run();
+  p.write(p.pkg('WP-KIOSK-01'), '# WP-KIOSK-01 – Anzeige\n\n- Kind: build\n- Status: ready\n- Round: 0\n- Needs: WP-LOAN-02\n\n## Goal\n\nAnzeige.\n\n## Not part of this package\n\nNothing is left out.\n\n## Criteria\n\n### AC-LOAN-05\n'); p.finish('WP-KIOSK-01');
+  assert.match(held(), /WP-KIOSK-01/, 'a later one'); p.stage('WP-STAGE-02', 'WP-STAGE-01, WP-KIOSK-01'); assert.equal(held(), '');
+});
+
+test('what a finished package found out stays as it was accepted', () => {
+  const p = all(), W = (id) => p.pkg(id), list = (id, head, l) => p.write(W(id), `${p.read(W(id)).trimEnd()}\n\n## ${head}\n\n${l}\n`), R = W('WP-REAL-01'), S = W('WP-STAGE-01');
+  // A mishap stands there when it is accepted.
+  list('WP-STAGE-01', 'Failed', '- AC-LOAN-05 – doppelt gebucht'); list('WP-LOAN-01', 'Unchecked', '- AC-LOAN-02 – missing: zweites Gerät'); list('WP-LOAN-02', 'Known flaws', '- AC-LOAN-05 – Zeile bricht um'); list('WP-LOAN-02', 'Exceptions', '- UI-TYPE-01 – kommt später'); p.accept();
+  const held = () => { const r = p.run('--release'); assert.equal(r.code, 1); return r.out; }, CHANGED = /what it found out was changed after it was finished/; assert.doesNotMatch(held(), CHANGED);
+  each(p, {
+    'a failure vanishes': () => p.edit(S, /- .*AC-LOAN-05.*doppelt gebucht\n/, ''), 'an unchecked one vanishes': () => p.edit(W('WP-LOAN-01'), /- .*AC-LOAN-02.*zweites Gerät\n/, ''), 'a flaw vanishes': () => p.edit(W('WP-LOAN-02'), /- .*Zeile bricht um\n/, ''), 'an exception vanishes': () => p.edit(W('WP-LOAN-02'), /- .*kommt später\n/, ''),
+    'another outcome': () => p.edit(R, 'Outcome: passed', 'Outcome: answered'), 'somebody else tried': () => p.edit(R, 'Tried by: Ladendienst', 'Tried by: Mitglied'), 'nobody is named any more': () => p.edit(R, /- Tried by: .*\n/, ''), 'it needs less': () => p.edit(S, /- Needs: .*/, '- Needs: WP-LOAN-01'),
+  }, (name) => { assert.match(held(), CHANGED, name); p.run(); p.run(); assert.match(held(), CHANGED, `${name}, and another run does not seal it`); });
+  p.edit(S, /- Results: .*/, '- Results: open'); p.set('WP-LOAN-02', 'done', 'review'); p.run(); assert.match(held(), /it is done, but not what it needs: WP-LOAN-02/, 'tried before it was there'); p.git('checkout', '-q', '--', '.');
+  // Mark and line gone together.
+  p.edit(S, /- Results: .*\n/, ''); p.edit(S, /- .*AC-LOAN-05.*doppelt gebucht\n/, ''); p.run(); assert.match(held(), /"- Results: \.\.\." is gone/); p.git('checkout', '-q', '--', '.');
+  // A reason may be completed, and accepted anew it counts anew.
+  p.edit(W('WP-LOAN-01'), 'zweites Gerät', 'zweites Gerät; checked in WP-LOAN-02'); p.run(); assert.doesNotMatch(held(), CHANGED);
+  p.set('WP-STAGE-01', 'done', 'review'); p.run(); assert.match(p.read(S), /- Results: open/); p.edit(S, /- .*AC-LOAN-05.*doppelt gebucht\n/, ''); p.set('WP-STAGE-01', 'review', 'done'); p.run(); assert.match(p.read(S), /- Results: as accepted \(seal \w{6}\)/); assert.doesNotMatch(held(), /CHANGED|doppelt/);
+});
+
+test('a trial counts only with a role that stands under Users', () => {
+  for (const who of ['nobody', '', 'Ladendienst und andere', 'Erika']) {
+    const p = built(); p.finish('WP-LOAN-02'); p.finish('WP-PHONE-01', '\n- Outcome: passed'); p.finish('WP-STAGE-01'); p.edit(p.pkg('WP-REAL-01'), /- Tried by: .*/, `- Tried by: ${who}`); p.finish('WP-REAL-01', '\n- Outcome: passed');
+    assert.equal(p.run('--release').code, 1, who); assert.doesNotMatch(p.read(p.pkg('WP-REAL-01')), /as accepted/, who); p.edit(p.pkg('WP-REAL-01'), /- Tried by:.*/, '- Tried by: Ladendienst'); p.run(); assert.equal(p.run('--release').code, 0, who);
+  }
+  // Later the role may be called otherwise, but roles nobody can read stop a new trial.
+  const p = all(); p.write(REQ, p.read(REQ).replaceAll('Ladendienst', 'Team')); p.run(); assert.doesNotMatch(p.run('--release').out, /"Tried by"/);
+  const q = project(); q.write(REQ, q.read(REQ).replace(/^- \*\*(.*?)\*\*/gm, '- $1')); assert.match(q.run('WP-REAL-01').out, /a role that stands under "Users" as/);
 });

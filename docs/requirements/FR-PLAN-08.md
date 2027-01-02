@@ -45,7 +45,7 @@ And stellt das Prüfskript diese Seite aus den Dokumenten zusammen; der Skill se
 And ist an Ort und Stelle gekennzeichnet, was niemand gesagt hat: als Annahme, wenn ein Irrtum schadet oder kostet, sonst als Zusatz
 And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, noch nicht angenommene Risiken, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
-And gilt ihr Ja nur für diesen Wortlaut: Was nicht darauf steht, ist nicht freigegeben, und hat sich seitdem etwas davon geändert, trägt das Prüfskript nichts ein
+And gilt ihr Ja nur für diesen Wortlaut: Was nicht darauf steht, ist nicht freigegeben; findet das Prüfskript in einem der Dokumente etwas an einer Stelle, die niemand liest, gibt es weder Seite noch Freigabe; und hat sich seitdem etwas davon geändert, trägt das Prüfskript nichts ein
 And ändert ein „Ja, aber“ zuerst das Dokument; danach bekommt sie eine neue vollständige Seite, und die Anrede sagt, was daran anders ist
 And erscheint nicht noch einmal, was sie früher schon freigegeben hat und was gleich geblieben ist.
 ```

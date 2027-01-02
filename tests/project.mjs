@@ -42,6 +42,10 @@ export function project({ empty = false, from = null } = {}) {
     commit: (m = 'x') => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', m); },
     pkg: (id) => `docs/packages/${id}.md`,
     set: (id, from, to) => p.edit(`docs/packages/${id}.md`, `Status: ${from}`, `Status: ${to}`),
+    // Whatever was changed in finished packages counts as accepted that way.
+    accept: () => { for (const f of fs.readdirSync(path.join(dir, 'docs/packages'), { withFileTypes: true })) if (f.isFile() && /^- Results: /m.test(p.read(`docs/packages/${f.name}`))) p.edit(`docs/packages/${f.name}`, /- Results: .*/, '- Results: open'); p.run(); },
+    // A later package goes out after somebody has tried it with the rest.
+    stage: (id, needs) => { p.write(p.pkg(id), fs.readFileSync(path.join(repo, 'tests/example', p.pkg('WP-STAGE-01')), 'utf8').replaceAll('WP-STAGE-01', id).replace(/- Needs: .*/, `- Needs: ${needs}`)); p.finish(id); },
     finish: (id, more = '') => { p.run(); p.edit(p.pkg(id), 'Status: ready', `Status: done${more}`); p.run(); p.commit(`${id} done`); },
   };
   if (!from) p.commit('start');

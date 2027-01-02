@@ -39,7 +39,7 @@ When das Skript es bemerkt
 Then zeigt es die Stelle und wer urteilen muss, und stuft selbst nichts als gleichbedeutend, erledigt oder unwichtig ein
 And behauptet es nur, was in einem festen Feld steht; kann es ein Feld nicht lesen, sagt es das und nimmt nichts an
 And heißt etwas nur dann „zugestimmt“, wenn jemand genau diesem Wortlaut zugestimmt hat; eine Technikregel, die niemand einzeln gesehen hat, gilt als vom Fach entschieden, nicht als von der Projektleitung zugestimmt; an einer neuen Annahme steht überall, dass sie noch niemand bestätigt hat
-And gehört zum Wortlaut auch, wohin ein Verweis zeigt; ändert sich nur ein Titel oder der Inhalt der verlinkten Datei, bemerkt es das nicht, darauf achtet der Skill.
+And gehört zum Wortlaut auch die volle Adresse eines Verweises, und einen Verweis, den das Skript nicht selbst gesetzt hat, schreibt es nie um; ändert sich nur ein Titel oder der Inhalt der verlinkten Datei, bemerkt es das nicht, darauf achtet der Skill.
 ```
 ### AC-DOC-17 – Eigenes geht nie verloren
 ```gherkin

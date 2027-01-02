@@ -37,7 +37,7 @@ Write for somebody who was not there.
 - Each answer has one place and says what applies today, what it measures against there or as an ID, never "as usual". No history, no people's names. Write bare IDs, the script links them. New numbers: `spec-check.mjs next AC-GROUP`.
 - What they hand over or a trial yields: into docs/assets, without personal data.
 - Text in the user's language; headings, fields and Given/When/Then in English.
-- Plan on a branch of its own. Before every message look at what would go along, older commits too: somebody else's work only if the person agrees, else `--without <file>`. Then `spec-check.mjs save "<what changed>"`, push. Decisions only through `approve`, `same`, `no-rebuild`, `risk`; `same` and `no-rebuild` never by the author.
+- Plan on a branch of its own. Before every message `spec-check.mjs save "<what changed>"`; somebody else's changes only if the person agrees, else `--without <file>`. Before a push look at its commits: others' only if agreed. Decisions only through `approve`, `same`, `no-rebuild`, `risk`; `same` and `no-rebuild` never by the author.
 
 ## Change
 

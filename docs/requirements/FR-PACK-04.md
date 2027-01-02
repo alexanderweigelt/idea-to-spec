@@ -14,7 +14,8 @@ source: user, delegated
 Given ein Paket, bei dem nur solche Kriterien oder Regeln offen sind
 When es abgenommen wird
 Then wird es ohne Meldung des Prüfskripts fertig, und jedes Ungeprüfte steht mit dem, was fehlt, im Paket und in der Übersicht
-And ordnet es die Planung, nicht der Abnehmende, einem Klärungspaket für diese Person oder dieses Gerät zu; das Prüfskript nennt es, bis das geschehen ist.
+And ordnet es die Planung, nicht der Abnehmende, einem Klärungspaket für diese Person oder dieses Gerät zu; das Prüfskript nennt es, bis das geschehen ist
+And bleibt am fertigen Paket stehen, was die Abnahme ergab: Ändert später jemand die Felder für Ausgang, Versuchenden oder Voraussetzungen, den eingesetzten Wortlaut oder welche Kriterien und Regeln als ungeprüft, gescheitert, Ausnahme oder mit bekanntem Mangel dastehen, meldet es das Prüfskript, bis es zurückgenommen oder das Paket neu abgenommen ist; die Begründungen dahinter darf man ergänzen.
 ```
 ### AC-PACK-26 – Ein Betroffener versucht es vor dem Ernstfall
 ```gherkin
@@ -36,7 +37,8 @@ And steht die Annahme sichtbar an derselben Stelle, und kein Agent trifft sie se
 Given der ganze Stand, der hinaus soll
 When eine Veröffentlichung startet, auch eine automatische
 Then lässt das Prüfskript sie nur zu, wenn für jedes Kriterium und jede Regel, nach der gebaut wurde, das letzte Ergebnis „geprüft“ lautet, mit dem heutigen Wortlaut, oder die Projektleitung das Risiko angenommen hat
-And muss alles freigegeben, jedes Paket fertig, jeder gescheiterte Versuch beantwortet, jedes Risiko angenommen, der Versuch des Betroffenen bestanden und mehrere Baupakete auch zusammen ausprobiert sein; ein einzelnes, das danach dazukam, nennt es nur
+And muss alles freigegeben, jedes Paket fertig, jeder gescheiterte Versuch beantwortet, jedes Risiko angenommen, und der Versuch des Betroffenen bestanden sein
+And müssen mehrere Baupakete in einem einzigen Gesamtversuch zusammen ausprobiert sein; nach einem späteren Baupaket ist ein neuer nötig, der auf dem früheren aufbauen darf, und ein Versuch gilt erst, wenn alles fertig ist, was er voraussetzt
 And nennt es jede Regel, die kein Paket geprüft hat, etwa eine reine Planungsregel; ob sie eingehalten ist, beurteilt ein Mensch
 And hält alles, was es nicht lesen oder nicht vergleichen kann, die Veröffentlichung auf; es nennt jede Stelle
 And gilt das immer für alles zusammen, eine einzelne Etappe geht nicht für sich hinaus

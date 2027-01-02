@@ -43,7 +43,7 @@ test('a package lives its whole life: rejected, fixed, partly unchecked, done, c
   assert.equal(p.run('--release').code, 1);
   pack(p, 'WP-LOAN-03', { needs: 'WP-LOAN-01', body: '## Criteria\n\n### AC-LOAN-02\n\n### AC-LOAN-03' });
   assert.match(clean(p).out, /Free to start: Paket WP-LOAN-03/); p.commit();
-  p.finish('WP-LOAN-03'); clean(p, '--release');
+  p.finish('WP-LOAN-03'); p.stage('WP-STAGE-02', 'WP-STAGE-01, WP-LOAN-03'); clean(p, '--release');
   assert.equal(p.read(p.pkg('WP-LOAN-01')), before, 'the finished package stays as accepted');
 });
 
@@ -129,7 +129,7 @@ test('a failed check is repaired by a new package and stops nobody afterwards', 
   assert.match(p.run('WP-STAGE-01').out, /failed/);
   pack(p, 'WP-LOAN-03', { needs: 'WP-LOAN-02', body: '## Criteria\n\n### AC-LOAN-06' });
   assert.match(clean(p, 'WP-LOAN-03').out, /Free to start/); p.finish('WP-LOAN-03');
-  clean(p, 'WP-STAGE-01'); p.finish('WP-STAGE-01'); p.finish('WP-REAL-01', '\n- Outcome: passed'); clean(p, '--release');
+  p.edit(p.pkg('WP-STAGE-01'), '- Needs: ', '- Needs: WP-LOAN-03, '); clean(p, 'WP-STAGE-01'); p.finish('WP-STAGE-01'); p.finish('WP-REAL-01', '\n- Outcome: passed'); clean(p, '--release');
   // WP-LOAN-02 still holds AC-LOAN-05, WP-LOAN-01 everything of its own: a new rule reaches exactly the living ones.
   p.edit(LIST, 'am Freitag', 'am Freitagabend'); p.run('approve', 'FR-LOAN-03', '--by', 'project-lead');
   pack(p, 'WP-LOAN-04', { needs: 'WP-MEMBER-01', body: '## Criteria\n\n### AC-LOAN-05' }); p.finish('WP-LOAN-04');
@@ -377,7 +377,7 @@ test('a rule nobody could check does not stop the package, but the release until
   const q = start(); q.edit(q.pkg('WP-SERVER-01'), '## Criteria', '## Failed\n\n- ARC-PUBLISH-01 – die alte Version startet nicht\n\n## Criteria'); q.finish('WP-SERVER-01', '\n- Outcome: failed');
   assert.match(block(clean(q).out, 'OPEN'), /ARC-PUBLISH-01\): built, but fails, in .*WP-LOAN-02\)\. No package/); assert.equal(q.run('--release').code, 1);
   pack(q, 'WP-LOAN-03', { needs: 'WP-LOAN-02', body: '## Check\n\nGiven eine neue Version\nWhen man zurückkehrt\nThen läuft die alte.\n\n## Renews\n\n### ARC-PUBLISH-01' });
-  clean(q); q.finish('WP-LOAN-03'); assert.doesNotMatch(clean(q).out, /ARC-PUBLISH-01\): built, but fails/); clean(q, '--release');
+  clean(q); q.finish('WP-LOAN-03'); assert.doesNotMatch(clean(q).out, /ARC-PUBLISH-01\): built, but fails/); q.stage('WP-STAGE-02', 'WP-STAGE-01, WP-LOAN-03'); clean(q, '--release');
 
   const o = start(); o.run('risk', 'ARC-PUBLISH-01', '--by', 'project-lead', '--said', 'Notfalls spielt jemand die Sicherung von Hand ein.');
   assert.doesNotMatch(o.run('--release').out, /unchecked/);
@@ -393,7 +393,7 @@ test('a known flaw stops neither acceptance nor release and is seen until a late
   assert.match(clean(p, '--release').out, /Known flaws that go out with it:[\s\S]*AC-LOAN-05/);
   pack(p, 'WP-LOAN-03', { needs: w, body: '## Check\n\nGiven die Liste\nWhen etwas gespeichert ist\nThen steht der Stand einmal da.\n\n## Criteria\n\n### AC-LOAN-05\n\n## Renews\n\n### UI-STATE-01' });
   assert.match(block(clean(p).out, 'KNOWN FLAWS'), /AC-LOAN-05.*Package: .*WP-LOAN-03[\s\S]*UI-STATE-01.*Package: .*WP-LOAN-03/);
-  p.finish('WP-LOAN-03'); assert.doesNotMatch(clean(p).out, /KNOWN FLAWS|OPEN/); assert.doesNotMatch(clean(p, '--release').out, /Known flaws/);
+  p.finish('WP-LOAN-03'); assert.doesNotMatch(clean(p).out, /KNOWN FLAWS|OPEN/); p.stage('WP-STAGE-02', 'WP-STAGE-01, WP-LOAN-03'); assert.doesNotMatch(clean(p, '--release').out, /Known flaws/);
 });
 
 test('builders see only their work, and an outdated copy also there', () => {
@@ -446,7 +446,7 @@ test('what nobody said does not pass for their words, and what is severe later d
   // The next stage begins, the line is gone and nothing took its place.
   p.edit(REQ, /### Gegenstände reservieren\n[\s\S]*?(?=\n#### Subjects)/, `### ${T}\n\n- Topics: Ausleihe\n\nMitglieder verlängern.\n`);
   p.edit(REQ, /- Verlängern \(Ausleihe\)\n.*\n/, '- Mahnen (Ausleihe)\n');
-  p.write(NEW, p.read(LIST).replaceAll('FR-LOAN-03', 'FR-LOAN-09').replaceAll('AC-LOAN-05', 'AC-LOAN-19').replace(/- Source.*\n- Approved.*\n/, '- Source: user\n').replace(/(?<=\n)- (Approved|Same).*\n/g, ''));
+  p.write(NEW, p.read(LIST).replaceAll('FR-LOAN-03', 'FR-LOAN-09').replaceAll('AC-LOAN-05', 'AC-LOAN-19').replaceAll('AC-LOAN-06', 'AC-LOAN-29').replace(/- Source.*\n- Approved.*\n/, '- Source: user\n').replace(/(?<=\n)- (Approved|Same).*\n/g, ''));
   let r = p.run(); assert.match(block(r.out, 'GONE FROM'), /Wer schon reserviert hat/); assert.match(block(r.out, 'TO FIX'), /FR-LOAN-09\) claims to come from the user, but not in which words/);
   p.edit(NEW, '- Source: user\n', '- Source: delegated\n'); assert.doesNotMatch(p.run().out, /claims to come/);
   assert.match(p.run('approve', T, '--by', 'project-lead').out, /cannot be approved yet[\s\S]*Mahnen/);
