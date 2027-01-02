@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks and refreshes the specification without AI. Needs Node 18+, nothing to install.
+// Checks and refreshes the specification without AI. Needs Node 18.17+, nothing to install.
 //
 //   node scripts/spec-check.mjs                    refresh generated parts, show findings, open work, next step
 //   node scripts/spec-check.mjs WP-BOOK-01         only this package: may it start, what is wrong with it
@@ -114,10 +114,14 @@ const asOf = (ref, file) => git('show', `${ref}:./${file}`)?.replace(/\r\n/g, '\
 const branchHere = () => git('symbolic-ref', '-q', 'HEAD')?.trim().replace(/^refs\/heads\//, '');
 
 const LINKED = /\[([^\]]*)\]\(([^)]*)\)/g, OUTSIDE = /^(https?|mailto):/;
-// Wording without anything that may change while the meaning stays: links, comments, line breaks.
+// Made by the script: it leads to where this ID stands. Any other link is somebody's own, and where it leads is part of the wording.
+const madeLink = (id, to) => Boolean(id) && new RegExp(`(#${id}--|(^|(requirements|decisions|packages)/)${id}\\.md$)`, 'i').test(to);
+// The same file is named differently from each folder.
+const place = (to) => (OUTSIDE.test(to) ? to : to.replace(/^(\.{0,2}\/)*(docs\/)?/, ''));
+// Wording without anything that may change while the meaning stays: made links, comments, line breaks.
 function plain(text) {
   return oneLine(stripComments(text)
-    .replace(LINKED, (_, words, to) => (OUTSIDE.test(to) ? `${words} <${to}>` : ids(words)[0] ?? words))
+    .replace(LINKED, (_, words, to) => (madeLink(ids(words)[0], to) ? ids(words)[0] : `${words} <${place(to)}>`))
     .replace(new RegExp(`\\(?\\b(${ID_SOURCE})\\b\\)?`, 'g'), '$1'));
 }
 const isLine = (word) => new RegExp(`^\\s*(?:[-*]\\s+)?${word}:`);
@@ -133,7 +137,8 @@ const itemId = (l) => plain(l).match(ITEM)?.[1], others = (l) => ids(plain(l)).s
 const withoutTraps = (text) => (isTrap(text) ? dropLines(text, isLine('Trap')).replace(/\n{3,}/g, '\n\n').trim() : text);
 const isTrap = (text) => text.split('\n').some((l) => isLine('Trap').test(l));
 const listed = (text) => text.split('\n').map(itemId).filter(Boolean);
-const unlisted = (text) => text.split('\n').filter((l) => /^\S|^\s+([-*+]|\d+\.)\s/.test(l) && (!itemId(l) || others(l)));
+// A result may run on, but another criterion on the next line would be overlooked.
+const unlisted = (text, result) => text.split('\n').filter((l) => /^\S|^\s+([-*+]|\d+\.)\s/.test(l) && (!itemId(l) || others(l)) || result && /^\s/.test(l) && ids(plain(l)).some((i) => !i.startsWith('WP-') && !listed(text).includes(i)));
 const withWord = (text, word) => (text ?? '').split('\n').filter((l) => isLine(word).test(l)).map((l) => oneLine(l).replace(new RegExp(`^(?:- )?${word}: `), ''));
 const LESS = 'Less than asked';
 const hasOpenAssumption = (text) => (text ?? '').split('\n').some((l) => isLine('Assumption').test(l.replace(/^> ?/, '')));
@@ -153,11 +158,11 @@ function outline(text) {
   heads.forEach((h, k) => {
     h.own = [h.line + 1, heads[k + 1]?.line ?? lines.length];
     h.end = heads.slice(k + 1).find((x) => x.level <= h.level)?.line ?? lines.length;
-    // Elsewhere "- Status: ..." is a sentence like any other.
+    // Elsewhere "- Status: ..." is a sentence like any other, and so is a field that stands there twice.
     let i = h.own[0]; const fields = h.level === 1 ? META : h.level === 2 && h.title !== 'Goal' && !TITLED.test(h.title) ? [] : META.slice(0, META.indexOf('Kind'));
     h.meta = {}; h.metaLine = {};
     while (i < h.own[1] && !lines[i].trim()) i++;
-    for (let m; i < h.own[1] && (m = lines[i].match(/^- ([A-Z][A-Za-z ]+):\s*(.*)$/)) && fields.includes(m[1]); i++) {
+    for (let m; i < h.own[1] && (m = lines[i].match(/^- ([A-Z][A-Za-z ]+):\s*(.*)$/)) && fields.includes(m[1]) && !(m[1] in h.meta); i++) {
       h.meta[m[1]] = m[2].trim(); h.metaLine[m[1]] = i;
     }
     h.body = lines.slice(i, h.own[1]).join('\n').trim();
@@ -221,8 +226,10 @@ function loadFiles() {
     const p = path.join(root, dir);
     if (fs.existsSync(p)) fs.readdirSync(p).filter((f) => f.endsWith('.md')).sort().forEach((f) => add(`${dir}/${f}`));
   }
+  for (const [f, text] of files) asRead.set(f, text);
   return files;
 }
+const asRead = new Map();
 
 // A link that leads elsewhere would change or show what is not this project.
 function leadsOut(f) {
@@ -245,6 +252,7 @@ function parseFile(file, text, note = () => {}) {
     if (!t || !t[1].startsWith('FR-')) { note(file, 1, 'The first line does not name the requirement.', 'Start with "# FR-GROUP-01 – Title".'); return out; }
     for (const x of heads.slice(1)) if (x.level === 2 && !['Statement', 'Why', 'Acceptance criteria'].includes(x.title) || x.level > 3 || x.level === 3 && !inside(heads, section(heads, 'Acceptance criteria')).includes(x)) note(file, x.line + 1, `Nobody reads or agrees to what stands under "${x.title}".`, 'Write a promise under "## Statement" or as a criterion "### AC-GROUP-01 – Title" under "## Acceptance criteria".', x.title === 'Cases' ? { level: 'look' } : {}); // an earlier template had it
     for (const l of oddFields(h)) note(file, h.line + 1, `Nobody reads "${l.trim().slice(0, 60)}" above "## Statement".`, 'Correct the name of the field, or write it under "## Statement".');
+    for (const l of stripComments(section(heads, 'Acceptance criteria')?.body ?? '').split('\n').filter((x) => x.trim())) note(file, h.line + 1, `Nobody reads "${l.trim().slice(0, 60)}" above the first criterion.`, 'Write it under "## Statement" or below the criterion it belongs to.');
     const st = section(heads, 'Statement'), why = section(heads, 'Why');
     const fr = { ...base(h, t[1], t[2]), topic: h.meta.Topic, body: st?.full ?? '', why: why?.full ?? '', owner: 'project-lead' };
     fr.criteria = inside(heads, section(heads, 'Acceptance criteria')).filter((x) => x.level === 3).flatMap((x) => {
@@ -329,9 +337,9 @@ function frameAndStages(heads) {
   const stages = inside(heads, section(heads, 'Stage')).filter((h) => h.level === 3).map((h) => {
     const sub = inside(heads, h).find((x) => x.level === 4 && x.title === 'Subjects');
     const subjects = {};
-    for (const m of (sub?.body ?? '').matchAll(/^- (\w+):\s*(.*)$/gm)) subjects[m[1]] = m[2].trim();
+    for (const m of (sub?.body ?? '').matchAll(/^- (\w+):\s*(.*)$/gm)) subjects[m[1]] ??= m[2].trim();
     const body = sub ? h.full.replace(/^#### Subjects[\s\S]*?(?=^#### |(?![\s\S]))/m, '') : h.full;
-    const stray = stripComments(sub?.body ?? '').split('\n').filter((l) => l.trim() && !/^- \w+:/.test(l));
+    const stray = stripComments(sub?.body ?? '').split('\n').filter((l) => l.trim() && subjects[l.match(/^- (\w+):/)?.[1]] !== l.replace(/^- \w+:/, '').trim());
     return { body, stray, ask: h.body, id: h.title, title: h.title, file: 'REQUIREMENTS.md', line: h.line + 1, meta: h.meta, subjects, owner: 'project-lead',
       topics: (h.meta.Topics ?? '').split(',').map((s) => s.trim()).filter(Boolean), agree: seal(toAgree(body) + '\n' + (h.meta.Topics ?? '')) };
   });
@@ -394,7 +402,8 @@ function build(files) {
 const agreed = (s) => Boolean(s.meta.Approved) && [sealIn(s.meta.Approved), sealIn(s.meta['Same meaning'])].includes(s.agree);
 const judgedSame = (s) => sealIn(s.meta['Same meaning']) === s.build || sealIn(s.meta['No rebuild']) === s.build;
 // The same meaning fails the same way. Only "no-rebuild" with its reason answers what failed.
-const answered = (s) => sealIn(s.meta['No rebuild']) === s.build && !/– same meaning$/.test(s.meta['No rebuild']);
+// It names the packages in which that was seen by then. What fails later is not answered yet.
+const answered = (s, p) => sealIn(s.meta['No rebuild']) === s.build && ids(s.meta['No rebuild'].split(' – after ').slice(1).at(-1)).includes(p.id);
 // For more people than before it is another risk.
 const riskSeal = (s) => (s.rule ? seal(`${s.build}\n${s.applies.join(',')}`) : s.build);
 const riskTaken = (s) => sealIn(s.meta['Accepted risk']) === riskSeal(s);
@@ -426,7 +435,7 @@ function needsAll(m, p, seen = new Set()) {
 // A failed trial that does not say what failed has proved nothing.
 const failedIn = (p, id) => p.failed.includes(id) || p.outcome === 'failed' && !p.failed.length;
 // What a finished package says about a criterion or rule. Only a passed trial has checked something.
-const verdict = (p, id) => (failedIn(p, id) ? 'failed' : p.unchecked.includes(id) || p.type === 'clarify' && p.outcome !== 'passed' && !p.failed.length ? 'unchecked' : 'checked');
+const verdict = (p, id) => (failedIn(p, id) ? 'failed' : p.unchecked.includes(id) || p.type === 'clarify' && p.outcome !== 'passed' && !(p.outcome === 'failed' && p.failed.length) ? 'unchecked' : 'checked');
 
 function history(m) {
   const done = [...m.pkgs.values()].filter((p) => p.done);
@@ -492,8 +501,8 @@ function history(m) {
       if (judgedSame(r)) continue;
       miss(r.id, p, { why: now.length ? 'changed rule' : 'new rule', s: r, old: now[0]?.wording });
     }
-    // A replaced decision stays in its file. Where the new one does not apply, the old one is still built in.
-    const replaced = (r) => r?.kind === 'ADR' && /^(superseded|deprecated|rejected)/.test(r.status) && !ids(r.status).some((n) => { const s = m.all.get(n); return s?.active && appliesTo(s, scopeOf(m, p)); });
+    // A replaced or reopened decision stays in its file. Where the new one does not apply, the old one is still built in.
+    const replaced = (r) => r?.kind === 'ADR' && /^(superseded|deprecated|rejected|proposed)/.test(r.status) && !ids(r.status).some((n) => { const s = m.all.get(n); return s?.active && appliesTo(s, scopeOf(m, p)); });
     const takenOut = (id) => done.some((q) => q.removes.some((e) => e.id === id && [...e.builtIn, ...e.replaces].includes(p.id)));
     for (const e of p.rules) if ((!m.all.has(e.id) || replaced(m.all.get(e.id))) && !takenOut(e.id)) miss(e.id, p, { why: 'dropped rule', s: { id: e.id, title: e.title, file: p.file, body: '' }, old: e.wording });
   }
@@ -502,14 +511,14 @@ function history(m) {
   const tries = (q, id) => !holds(q, id) && (q.criteria.some((e) => e.id === id) || q.failed.includes(id) || q.unchecked.includes(id));
   m.words = (r, p) => newest(done.filter((q) => q === p ? !p.exceptions.includes(r.id) : q.renews.some((e) => e.id === r.id && e.parts.includes(p.id))
     || tries(q, r.id) && (deep.get(q.id).has(p.id) || bad(q, r.id) && !done.some((x) => holds(x, r.id) && deep.get(q.id).has(x.id))))
-    .map((q) => { const e = q.criteria.find((x) => x.id === r.id), state = verdict(q, r.id); return { pkg: q, state: state === 'failed' && e?.seal && e.seal !== r.build && answered(r) ? 'checked' : state }; }));
+    .map((q) => { const e = q.criteria.find((x) => x.id === r.id), state = verdict(q, r.id); return { pkg: q, state: state === 'failed' && e?.seal && e.seal !== r.build && answered(r, q) ? 'checked' : state }; }));
   for (const p of done.filter(m.lives)) for (const r of m.rules.filter((x) => x.active && (appliesTo(x, scopeOf(m, p)) || holds(p, x.id)))) for (const w of m.words(r, p)) {
     if (w.state === 'failed') miss(r.id, p, { why: 'failed', s: r, old: null });
     else if (w.state === 'unchecked' && !riskTaken(r) && !m.unchecked.some((u) => u.s === r && u.pkg === w.pkg)) m.unchecked.push({ s: r, pkg: w.pkg, words: lineWith(w.pkg.words('Unchecked'), r.id), by: open.filter((q) => q.type === 'clarify' && q.criteria.some((e) => e.id === r.id)) });
   }
   // A rule no living package carries, such as one for planning only: its last word counts as well.
   for (const r of m.rules.filter((x) => x.active && !riskTaken(x))) for (const w of newest(done.filter((q) => holds(q, r.id) || tries(q, r.id)).map((q) => ({ pkg: q, state: verdict(q, r.id) })))) {
-    if (w.state === 'failed' && !answered(r) && !perRule.has(r.id)) miss(r.id, w.pkg, { why: 'failed', s: r, old: null });
+    if (w.state === 'failed' && !answered(r, w.pkg) && !perRule.has(r.id)) miss(r.id, w.pkg, { why: 'failed', s: r, old: null });
     else if (w.state === 'unchecked' && !m.unchecked.some((u) => u.s === r)) m.unchecked.push({ s: r, pkg: w.pkg, words: lineWith(w.pkg.words('Unchecked'), r.id), by: open.filter((q) => q.type === 'clarify' && q.criteria.some((e) => e.id === r.id)) });
   }
   // Noted at the acceptance because it does little harm. A later package that builds the same criterion or rule anew takes it over.
@@ -554,7 +563,7 @@ function addWords(m, file, text) {
     return l.split(/(!?\[[^\]]*\]\([^)]*\)|`[^`]*`|https?:\/\/\S+|[^\s(]*\/[^\s)]*\.\w+)/).map((part, i) => {
       if (i % 2) {
         const x = part.match(/^\[([^\]]*)\]\(([^)]*)\)$/), s = x && m.all.get(ids(x[1])[0]);
-        return s && s.kind !== 'OQ' && /^#|\.md(#|$)/.test(x[2]) && !OUTSIDE.test(x[2]) && x[2] !== target(s, file) ? `[${x[1]}](${target(s, file)})` : part;
+        return s && s.kind !== 'OQ' && madeLink(s.id, x[2]) && x[2] !== target(s, file) ? `[${x[1]}](${target(s, file)})` : part;
       }
       return part.replace(new RegExp(`(\\()?\\b(${ID_SOURCE})\\b(\\))?`, 'g'), (all, a, id, b) => {
         const s = m.all.get(id);
@@ -682,8 +691,8 @@ function byHand(text, title) {
   const body = text.split('\n').slice(s.line + 1, s.end).join('\n'), made = body.match(/^<!-- Inserted by [^>]*\(seal ([a-z]{6})\) -->/);
   if (made && seal(oneLine(body.slice(made[0].length))) === made[1]) return [];
   const pieces = body.replace(/<!-- Inserted by [^>]*-->|<!--(?:(?!-->)[\s\S])*Delete this comment\.? -->/g, '').split(/<!-- entry ([a-z]{6}) -->/), own = [];
-  // Between the entries only new ones may stand: a heading with an ID and nothing else.
-  const extra = (t) => t.split('\n').filter((l) => l.trim() && !(/^### /.test(l) && TITLED.test(l.slice(4).trim())));
+  // Between the entries only new ones may stand: a heading with an ID, at most with its title.
+  const extra = (t) => t.split('\n').filter((l) => { const h = l.match(/^### (.*?)\s*$/)?.[1].match(TITLED); return l.trim() && !(h && (!h[2] || h[2] === titleOf(h[1]))); });
   for (let i = 0; i < pieces.length; i += 2) {
     const t = `\n${pieces[i]}`, at = pieces[i + 1] ? t.lastIndexOf('\n### ') : t.length, last = t.slice(Math.max(at, 0));
     if (!pieces[i + 1] || seal(oneLine(last)) === pieces[i + 1]) own.push(...extra(t.slice(0, Math.max(at, 0))));
@@ -692,11 +701,12 @@ function byHand(text, title) {
   return own;
 }
 const FILLED = ['Criteria', 'Renews', 'Removes', 'Rules', 'Referred to'];
-// Lists and overviews are made anew each time. They hold only lines of these shapes, so any other is somebody's own.
-const LINK = '\\[[^\\]]+\\]\\([^)]+\\)';
-const MORE = `${LINK}(, ${LINK})*`, STATE = '(not approved|to be built|partly built|built, partly unchecked|built)';
-const SHAPES = new RegExp(`^(<!-- Generated by .*-->|\\| Requirement \\| State \\||\\| Package \\| Kind \\| State \\| Waits for \\||\\|[-|]+\\||\\| ${LINK} \\| ${STATE} \\||\\| ${LINK} \\| \\w+ \\| \\w+(, \\w+)?(, round \\d)? \\| ((${LINK}|[A-Z0-9-]+)(, )?)* ?\\||\\*\\*(Next|Next to build):\\*\\* ${LINK}(\\. \\*\\*To clarify with a person:\\*\\* ${LINK})?|All of them and how far each is: ${LINK}|Every package is done\\.|There are no work packages yet\\.|\\[All \\d+ requirements\\]\\([^)]*\\)|In this order\\. The state on other branches is shown when you run the script\\.|What this topic is for stands in ${LINK}\\.|## (Specified differently from what is built|Built, but unchecked|Known flaws|Accepted risks)|### .* \\(${ID_SOURCE}\\)|(${LINK}: )?(${Object.values(STATE_WORDS).join('|')})\\. (Taken care of by ${MORE}|No package takes care of it yet)\\.|Built in: ${MORE}|- (was|now): .*|- ${LINK}, built in ${LINK}(, to be checked by ${MORE})?|- ${LINK}, in ${LINK}(, taken care of by ${MORE})?|- ${LINK}: project-lead – .*|Little harm, so they stopped nothing\\.)$`);
-const foreignLine = (text) => text.split('\n').find((l) => l.trim() && !SHAPES.test(l))?.trim().slice(0, 60);
+// Lists and overviews are made anew each time. Each line carries its own seal, so that one somebody wrote or changed shows, also after a merge.
+const MADE = '<!-- Generated by scripts/spec-check.mjs from the files it links. Change it there, not here. -->';
+const FIXED = [MADE, '# Work packages', '| Requirement | State |', '|---|---|', '| Package | Kind | State | Waits for |', '|---|---|---|---|', '## Specified differently from what is built', '## Built, but unchecked', '## Known flaws', '## Accepted risks'];
+const mark = (l) => (!l.trim() || FIXED.includes(l) ? l : l.replace(/( \|)?$/, (end) => ` <!-- ${seal(l)} -->${end}`));
+const marked = (lines) => lines.join('\n').split('\n').map(mark);
+const foreignLine = (text) => text.split('\n').find((l) => mark(l.replace(/ <!-- [a-z]{6} -->/, '')) !== l)?.trim().slice(0, 60);
 function listTrouble(text) {
   const marks = (text.match(/<!-- \/?catalog -->/g) ?? []).join(' ');
   if (marks && marks !== '<!-- catalog --> <!-- /catalog -->') return 'One of the two marks around the list is missing or doubled.';
@@ -706,7 +716,7 @@ function listTrouble(text) {
 const isPage = (f) => f === PACKAGE_LIST || f.startsWith('docs/topics/');
 function pageTrouble(f) {
   const p = path.join(root, f), text = isPage(f) && fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : '';
-  return !text ? null : text.includes('<!-- Generated by scripts/spec-check.mjs') ? foreignLine(text.replace(/^# .*\n/, '')) : text.trim().split('\n')[0].slice(0, 60);
+  return !text ? null : text.includes('<!-- Generated by scripts/spec-check.mjs') ? foreignLine(text) : text.trim().split('\n')[0].slice(0, 60);
 }
 function setSection(text, title, entries) {
   if (byHand(text, title).length) return text;
@@ -750,14 +760,14 @@ function renderCatalog(m) {
     const next = (from) => ['', m.pkgs.size ? `${upNext(m, from)[0]}\n\nAll of them and how far each is: [Work packages](${path.posix.relative(path.posix.dirname(from), PACKAGE_LIST)})` : 'There are no work packages yet.'];
     let inner = own.length ? [...table('REQUIREMENTS.md'), ...next('REQUIREMENTS.md')] : [];
     if (many && own.length) {
-      m.files.set(page, [`# ${t.name}`, '', '<!-- Generated by scripts/spec-check.mjs from REQUIREMENTS.md and docs/requirements. Change it there, not here. -->', '', `What this topic is for stands in [REQUIREMENTS.md](${rel(page, 'REQUIREMENTS.md')}).`, '', ...table(page), ...next(page), ''].join('\n'));
+      m.files.set(page, marked([`# ${t.name}`, '', MADE, '', `What this topic is for stands in [REQUIREMENTS.md](${rel(page, 'REQUIREMENTS.md')}).`, '', ...table(page), ...next(page), '']).join('\n'));
       inner = [`[All ${own.length} requirements](${page})`, ...next('REQUIREMENTS.md')];
     }
     const whole = lines.slice(h.line, h.end).join('\n');
     if (listTrouble(whole)) continue;
     const head = whole.split('<!-- catalog -->')[0].trimEnd();
     const tail = whole.includes('<!-- catalog -->') ? whole.split('<!-- /catalog -->').slice(1).join('').trim() : ''; // what people wrote below it
-    lines.splice(h.line, h.end - h.line, ...head.split('\n'), ...(inner.length ? ['', '<!-- catalog -->', '<!-- Generated by scripts/spec-check.mjs from docs/requirements. Change it there, not here. -->', ...inner, '<!-- /catalog -->'] : []), ...(tail ? ['', ...tail.split('\n')] : []), '');
+    lines.splice(h.line, h.end - h.line, ...head.split('\n'), ...(inner.length ? ['', '<!-- catalog -->', MADE, ...marked(inner), '<!-- /catalog -->'] : []), ...(tail ? ['', ...tail.split('\n')] : []), '');
   }
   m.files.set('REQUIREMENTS.md', lines.join('\n').trimEnd() + '\n');
 }
@@ -783,7 +793,7 @@ const upNext = (m, f) => {
 function renderPackageList(m) {
   if (!m.pkgs.size && !m.files.has(PACKAGE_LIST)) return;
   const f = PACKAGE_LIST;
-  const out = ['# Work packages', '', '<!-- Generated by scripts/spec-check.mjs from the packages in this folder. Change it there, not here. -->', '', 'In this order. The state on other branches is shown when you run the script.', '', ...upNext(m, f), '| Package | Kind | State | Waits for |', '|---|---|---|---|'];
+  const out = ['# Work packages', '', MADE, '', 'In this order. The state on other branches is shown when you run the script.', '', ...upNext(m, f), '| Package | Kind | State | Waits for |', '|---|---|---|---|'];
   for (const p of inOrder(m)) out.push(`| ${link(p, f)} | ${p.type} | ${p.status}${p.outcome ? `, ${p.outcome}` : ''}${p.round && !p.done ? `, round ${p.round}` : ''} | ${p.needs.filter((n) => !m.pkgs.get(n)?.done).map((n) => (m.pkgs.has(n) ? link(m.pkgs.get(n), f) : n)).join(', ')} |`);
   const changed = m.open.filter((o) => o.why !== 'new');
   if (changed.length) {
@@ -799,7 +809,7 @@ function renderPackageList(m) {
   if (m.flaws.length) out.push('', '## Known flaws', '', 'Little harm, so they stopped nothing.', '', ...m.flaws.map((x) => `- ${link(x.s, f)}, in ${link(x.pkg, f)}${x.by.length ? `, taken care of by ${x.by.map((p) => link(p, f)).join(', ')}` : ''}`));
   const risks = [...m.all.values()].filter((s) => s.meta?.['Accepted risk'] && riskTaken(s));
   if (risks.length) out.push('', '## Accepted risks', '', ...risks.map((s) => `- ${link(s, f)}: ${s.meta['Accepted risk'].replace(/ \(seal \w+\)/, '')}`));
-  m.files.set(f, out.join('\n') + '\n');
+  m.files.set(f, marked(out).join('\n') + '\n');
 }
 const moveOnce = (l) => l.replace(/^(was|now): (?:[-*] )?/, '$1: ');
 
@@ -828,16 +838,17 @@ function check(m) {
   const req = files.get('REQUIREMENTS.md');
   if (req === undefined) note('REQUIREMENTS.md', 1, 'The file is missing.', 'Start with the skill spec-requirements.');
   else for (const s of ['Goal', 'Users', 'Constraints', 'Stage', 'Topics', 'Later', 'Open questions']) if (!section(m.heads, s)) note('REQUIREMENTS.md', 1, `The section "${s}" is missing.`, `Add "## ${s}".`);
-  for (const f of files.keys()) { const own = pageTrouble(f); if (own) note(f, 1, `This overview is not refreshed, because "${own}" is not from this script.`, 'Move your text to another file. Nobody wrote it, such as after a merge? Delete the file, it is made anew.'); }
+  for (const f of files.keys()) { const own = pageTrouble(f); if (own) note(f, 1, `This overview is not refreshed, because "${own}" is not from this script.`, 'Move your text to another file. Nobody wrote there, such as after an update of this script? Delete the file, it is made anew.'); }
   for (const [f, text] of files) { // after a merge, for example: the second one would say something nobody reads
     const heads = isPage(f) ? [] : outline(text), seen = new Set();
     for (const h of heads) { const key = `${heads.filter((x) => x.line < h.line && x.end >= h.end && x.level < h.level).at(-1)?.line} ${h.level} ${h.title}`; if (seen.has(key)) note(f, h.line + 1, `"${h.title}" stands there twice, only the first is read.`, 'Put both together.', f.startsWith(PKG) ? { pkg: path.basename(f, '.md') } : {}); seen.add(key); }
     const own = f.startsWith(PKG) ? { pkg: path.basename(f, '.md') } : {};
+    for (const h of heads) { const k = h.body.match(/^- ([A-Z][A-Za-z ]+):/)?.[1]; if (k && k in h.meta) note(f, h.line + 1, `"${k}" stands there twice under "${h.title}", only the first is read.`, 'Which one is right? Delete the other.', own); }
     for (const h of f.startsWith(REQ) || f.startsWith(PKG) || RULE_DOCS[f] ? heads.slice(1).filter((x) => x.level === 1) : []) note(f, h.line + 1, `Nobody reads what stands under "# ${h.title}".`, 'Only the title of the file has one "#". Write "## ...".', own);
     if (heads.open) note(f, heads.open, 'A block that begins here with ``` or ~~~ never ends, so nobody reads what follows.', 'Close it.', own);
   }
   for (const d of [REQ, DEC, PKG]) for (const f of unread(d)) note(f, 1, 'Nobody reads this file here.', `Only files ending in .md directly in ${d} are read. Move it there, or out of the folder.`);
-  for (const h of m.topics) { const own = m.heads.find((x) => x.line === h.line - 1), trouble = listTrouble((req ?? '').split('\n').slice(own.line, own.end).join('\n')); if (trouble) note('REQUIREMENTS.md', h.line, `The list below "${h.name}" is not refreshed. ${trouble}`, 'One "<!-- catalog -->" above the list, one "<!-- /catalog -->" below it, your own text outside.', { topic: h.name }); }
+  for (const h of m.topics) { const own = m.heads.find((x) => x.line === h.line - 1), trouble = listTrouble((req ?? '').split('\n').slice(own.line, own.end).join('\n')); if (trouble) note('REQUIREMENTS.md', h.line, `The list below "${h.name}" is not refreshed. ${trouble}`, 'One "<!-- catalog -->" above the list, one "<!-- /catalog -->" below it, your own text outside. Nobody wrote there, such as after an update of this script? Delete all between the two marks.', { topic: h.name }); }
   for (const f of Object.keys(RULE_DOCS)) for (const d of ['docs', REQ, DEC]) if (fs.existsSync(path.join(root, d, f))) note(`${d}/${f}`, 1, 'Nobody reads this file here.', `Move it next to REQUIREMENTS.md: ${f}.`);
   for (const t of m.topics) {
     const own = m.requirements.filter((r) => r.topic === t.name), gap = own.length && lifeGap(m, t);
@@ -849,7 +860,7 @@ function check(m) {
   for (const [f, text] of files) if (!f.startsWith(PKG)) for (const [, w, to] of stripComments(text.replace(/<!-- catalog -->[\s\S]*?<!-- \/catalog -->/g, '')).matchAll(LINKED)) {
     const id = ids(w)[0], said = w.replace(new RegExp(` ?\\(?${id}\\)?$`), '').trim();
     // An earlier title is fine. Git knows those.
-    if (id && said && !OUTSIDE.test(to) && m.all.has(id) && said !== titleOf(id).replace(/[[\]]/g, '') && !git('log', '-1', '--format=%H', `-S${id} – ${said}`)?.trim()) note(f, text.slice(0, text.indexOf(`[${w}]`)).split('\n').length, `"${said.slice(0, 60)}" stands inside the link to ${id}, where a change of it is not noticed.`, `Write it beside the link and only ${id} for the link.`);
+    if (madeLink(id, to) && said && m.all.has(id) && said !== titleOf(id).replace(/[[\]]/g, '') && !git('log', '-1', '--format=%H', `-S${id} – ${said}`)?.trim()) note(f, text.slice(0, text.indexOf(`[${w}]`)).split('\n').length, `"${said.slice(0, 60)}" stands inside the link to ${id}, where a change of it is not noticed.`, `Write it beside the link and only ${id} for the link.`);
   }
   for (const t of m.topics) if (!t.purpose) note('REQUIREMENTS.md', t.line, `The topic "${t.name}" does not say what it is for.`, 'Add one or two sentences.', { topic: t.name });
   const planning = m.stages.some((s) => !s.meta.Approved && !/\{\{/.test(s.title)), level = planning ? 'fix' : 'look', at = section(m.heads, 'Later')?.line + 1;
@@ -1014,7 +1025,7 @@ function checkPackage(m, p, fix, look, name) {
   const names = p.heads.filter((h) => h.level <= 2).slice(1).map((h) => h.title);
   for (const h of new Set(names)) if (!SECTIONS.includes(h)) f(`nobody reads what stands under "${h}".`, `Use one of: ${SECTIONS.join(', ')}.`);
   if (!p.done) for (const list of FILLED) for (const l of byHand(p.text, list).slice(0, 1)) f(`"${list}" is not refreshed: at "${l.trim().slice(0, 60)}" something does not come from this script.`, 'Move what you wrote under "## Notes", a promise or rule into its document. Then leave of each entry only "### <ID>" and run the script again.');
-  for (const list of ['Unchecked', 'Failed', 'Exceptions', 'Known flaws']) for (const l of unlisted(p.words(list))) f(`"${l.trim().slice(0, 60)}" under "${list}" cannot be read.`, 'Write "- <ID> – reason", one ID in each line.');
+  for (const list of ['Unchecked', 'Failed', 'Exceptions', 'Known flaws']) for (const l of unlisted(p.words(list), ['Unchecked', 'Failed'].includes(list))) f(`"${l.trim().slice(0, 60)}" under "${list}" cannot be read.`, 'Write "- <ID> – reason", one ID in each line.');
   for (const n of p.needs) if (!m.pkgs.has(n)) f(`it needs ${n}, which does not exist.`, 'Correct "Needs".');
   for (const list of ['Criteria', 'Renews', 'Removes', 'Rules']) {
     const s = section(p.heads, list);
@@ -1161,7 +1172,7 @@ function gate(m, p) {
   const ask = [m.frame, ...m.stages.filter((s) => s.topics.some((t) => p.topics.includes(t))), ...new Set(p.criteria.map((e) => m.all.get(e.id)?.parent).filter(Boolean)),
     ...m.rules.filter((r) => appliesTo(r, scopeOf(m, p)) && !p.exceptions.includes(r.id))].filter((s) => !agreed(s));
   if (ask.length) why.push(`not approved: ${ask.slice(0, 4).map((s) => s.title).join(', ')}${ask.length > 4 ? ` and ${ask.length - 4} more` : ''}`);
-  for (const q of m.questions) if (q.blocks.some((b) => b === 'everything' || p.topics.includes(b))) why.push(`open question: ${q.title} (${q.id})`);
+  for (const q of m.questions) if (q.blocks.some((b) => b === 'everything' || b === p.id || p.topics.includes(b))) why.push(`open question: ${q.title} (${q.id})`);
   const bad = m.findings.filter((f) => f.level === 'fix' && (f.pkg ? f.pkg === p.id : mine(f.topic)));
   if (bad.length) why.push(`${bad.length} finding${bad.length > 1 ? 's' : ''} to fix in the specification`);
   return why;
@@ -1325,8 +1336,7 @@ function report(m, stale) {
   show('NO TEST NAMES THESE BUILT CRITERIA', tested(m).map(n));
   show('ASSUMPTIONS to agree to at the next approval', [...m.files].flatMap(([file, text]) => (file.startsWith(PKG) ? [] : text.split('\n').filter((l) => isLine('Assumption').test(l)).map((l) => `${file}: ${oneLine(l).replace(/^[-*] /, '').replace('Assumption: ', '')}`))));
   show('QUESTIONS', m.questions.map((q) => `${q.id} in ${q.file}, ${q.blocks.length ? `holds up ${q.blocks.join(', ')}` : 'holds nobody up'}: ${oneLine(q.text)}`));
-  const tried = new Set([...m.pkgs.values()].filter((p) => p.type === 'stage').flatMap((p) => [...needsAll(m, p)]));
-  const loose = [...m.pkgs.values()].filter((p) => p.type === 'build' && !tried.has(p.id));
+  const loose = apart(m);
   if (loose.length > 1) show('NOT YET TRIED TOGETHER', [`${loose.map(n).join(', ')}. A package of kind "stage" lets somebody try them as a whole.`]);
   show('PACKAGES', packageLines(m, others));
   if (stale.length) show('OUT OF DATE, run the script without --check', stale);
@@ -1334,20 +1344,35 @@ function report(m, stale) {
   show('NEXT', nextSteps(m, others));
 }
 
+// Packages no stage package has tried. A single one, such as a later change, holds nothing up but is named.
+function apart(m) {
+  const all = [...m.pkgs.values()], tried = new Set(all.filter((p) => p.type === 'stage').flatMap((p) => [...needsAll(m, p)]));
+  return all.filter((p) => p.type === 'build' && !tried.has(p.id));
+}
+
 // What goes out is judged on the latest state, so it is asked for where this branch comes from.
 function outOfDate() {
   const branch = branchHere(), [remote, ref] = ['remote', 'merge'].map((k) => branch && git('config', `branch.${branch}.${k}`)?.trim());
-  if (!remote || !ref) return null;
+  const nowhere = 'This copy follows no branch where the project lies, so nobody knows whether this is the latest state. Switch to the branch that goes out (git switch).';
+  if (!remote || !ref) return git('remote')?.trim() ? nowhere : null;
   const r = gitRun('ls-remote', remote, ref), there = r.out.split(/\s/)[0];
   if (!r.ok) return 'The place this copy comes from does not answer, so nobody knows whether this is the latest state. Try again when it does.';
-  return (there && git('merge-base', '--is-ancestor', there, 'HEAD') === null) || Number(git('rev-list', '--count', 'HEAD..@{upstream}') ?? 0) ? 'This copy is out of date. Get the latest state first (git pull), then check again.' : null;
+  if (!there) return nowhere;
+  return git('merge-base', '--is-ancestor', there, 'HEAD') === null || Number(git('rev-list', '--count', 'HEAD..@{upstream}') ?? 0) ? 'This copy is out of date. Get the latest state first (git pull), then check again.' : null;
 }
 
 // Everything the fixed fields leave open, for the whole project at once. What cannot be read counts as open.
+// What a person has to judge, because no field says it: rules no package carries, such as those for planning only, and a later package not tried with the rest, roles without a trial of their own.
+function forPeople(m) {
+  const done = [...m.pkgs.values()].filter((p) => p.done), tried = trials(m).map((p) => p.tried), n = (s) => `${s.title} (${s.id})`;
+  const rules = m.rules.filter((r) => r.active && !isRisk(r) && !done.some((p) => [...p.criteria, ...p.rules, ...p.renews].some((e) => e.id === r.id))), roles = rolesOf(m).filter((r) => !tried.includes(r)), loose = apart(m);
+  return [...(roles.length ? [`Roles without a trial of their own: ${roles.join(', ')}. Is that enough?`] : []), ...(rules.length ? [`Rules no package has checked: ${rules.map(n).join(', ')}. Are they kept?`] : []),
+    ...(loose.length && done.some((p) => p.type === 'build' && p !== loose[0]) ? [`Not tried together with the rest: ${loose.map(n).join(', ')}. Is that enough?`] : [])];
+}
 const trials = (m) => [...m.pkgs.values()].filter((p) => p.done && p.type === 'clarify' && p.tried && p.outcome === 'passed' && [...needsAll(m, p)].some((i) => ['build', 'remove'].includes(m.pkgs.get(i)?.type)));
 function releaseGate(m) {
   const n = (s) => `${s.title} (${s.id})`, bad = [], late = outOfDate(), rules = m.rules.filter((r) => r.active);
-  if (!m.requirements.length) return ['There is no specification here. Run this in the main folder of the project.'];
+  if (!m.requirements.length && !m.pkgs.size) return ['There is no specification here. Run this in the main folder of the project.'];
   if (late) bad.push(late);
   for (const s of m.stages.filter((x) => !isDraft(x))) for (const k of SUBJECTS) if (!/^(done|not needed)\b/.test(s.subjects[k] ?? 'open')) bad.push(`${k} is ${s.subjects[k] ?? 'open'} in "${s.title}".`);
   for (const s of [m.frame, ...m.stages.filter((x) => !isDraft(x)), ...m.requirements, ...rules]) if (!agreed(s)) bad.push(`${n(s)} is not approved as it stands.`);
@@ -1362,6 +1387,8 @@ function releaseGate(m) {
   for (const c of m.requirements.flatMap((r) => r.criteria)) if (!m.proven(c) && !m.open.some((o) => o.s === c) && !m.unchecked.some((u) => u.s === c)) bad.push(`${n(c)}: nothing shows that it was checked as it stands.`);
   for (const r of m.reworded) bad.push(`The statement of ${n(r)} has changed since it was built, its criteria have not. Somebody other than the author judges: same ${r.id} --by reviewer, or a criterion changes as well.`);
   for (const x of m.findings) if (x.level === 'fix') bad.push(`${x.file}:${x.line}: ${x.what}`);
+  const loose = apart(m);
+  if (loose.length > 1) bad.push(`Nobody has tried these together: ${loose.map(n).join(', ')}. That takes a package of kind "stage" (spec-packages).`);
   if (!trials(m).length) bad.push('Nobody who does this work has tried it with their own worst cases. That takes a clarifying package with "Tried by", after what it tries (spec-packages).');
   return [...new Set(bad)];
 }
@@ -1380,8 +1407,8 @@ const titleOf = (id) => titles.get(id) ?? id;
 const LABELS = [['\\*\\*Difficult:\\*\\*', 'Difficult'], ['\\*\\*Not included:\\*\\*', 'Not included'], [`${LESS}:`, LESS], ['Would take:', 'Would take'], ['Assumption:', 'Nobody said this, we assume it'], ['Assumption \\(agreed\\):', 'Assumed'], ['Added:', 'Added by us']];
 function spoken(text) {
   const t = stripComments(dropLines(text ?? '', isLine('Trap'))).replace(/^```.*\n?/gm, '').replace(/^#+ (.*)$/gm, '$1:')
-    .replace(LINKED, (_, w, to) => (OUTSIDE.test(to) ? `${w} <${to}>` : w))
-    .replace(new RegExp(` ?\\((${ID_SOURCE})\\)`, 'g'), (_, id, at, all) => (all.slice(0, at).endsWith(titleOf(id)) ? '' : ` (${titleOf(id)})`)).replace(ID, titleOf);
+    .replace(LINKED, (_, w, to) => (madeLink(ids(w)[0], to) ? w : `${w} <${place(to)}>`))
+    .replace(new RegExp(` ?\\((${ID_SOURCE})\\)`, 'g'), (_, id, at, all) => (all.slice(0, at).endsWith(titleOf(id)) ? '' : ` (${titleOf(id)})`)).replace(new RegExp(`<[^<>\\s]+>|${ID_SOURCE}`, 'g'), (x) => (x[0] === '<' ? x : titleOf(x)));
   return LABELS.reduce((x, [was, is]) => x.replace(new RegExp(was, 'g'), `{{${is}}}:`), t).replace(/\*\*/g, '').replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n').trim();
 }
 // Given, When and Then become words of their language in one sentence. Anything else keeps its line.
@@ -1404,7 +1431,7 @@ function waiting(m, args) {
   const out = { show: [], decided: [], theirs: [], left: [], stages: [] }, put = (list, s) => { if (!['show', 'decided', 'theirs', 'left'].some((k) => out[k].includes(s))) list.push(s); };
   const named = args.map((a) => (a === 'frame' ? m.frame : m.stages.find((s) => s.title === a) ?? (m.all.get(a)?.kind === 'AC' ? m.all.get(a).parent : ['WP', 'OQ'].includes(m.all.get(a)?.kind) ? null : m.all.get(a))) ?? stop(`"${a}" is no requirement, no rule, no stage title and not "frame".`));
   out.named = named;
-  for (const s of named) if (!m.stages.includes(s) && (!agreed(s) || assumes(s))) put(out.show, s);
+  for (const s of named) if (!m.stages.includes(s) && (!agreed(s) || assumes(s))) put(m.stages.some((st) => lookedAfter(st, s)) ? out.theirs : out.show, s);
   for (const st of named.filter((s) => m.stages.includes(s))) {
     out.stages.push(st);
     const own = m.requirements.filter((r) => st.topics.includes(r.topic)), scope = [...st.topics, ...own.flatMap((r) => [r.id, ...r.criteria.map((c) => c.id)])];
@@ -1477,7 +1504,7 @@ function ask(m, args) {
   if (!args.length) stop('Say which: an ID, "frame" or the title of a stage.');
   const what = waiting(m, args);
   tooEarly(m, what.show);
-  if (!what.show.length) return console.log('Nothing in it waits for the project lead.');
+  if (!what.show.length) return console.log(`Nothing in it waits for the project lead.${what.theirs.length ? ` Somebody else looks after: ${what.theirs.map((s) => `${s.title} (${s.id}), ${s.owner}`).join('; ')}` : ''}`);
   const page = approvalPage(m, what);
   printLong(`{{Greeting: what this is about}}\n\n${page}\n\n{{Do you agree? What comes after that}}`, 'page');
   console.error(`\nSend the page whole and unchanged, only {{...}} in their words. They agree: --page ${pageCode(page, what)}`);
@@ -1592,7 +1619,8 @@ function record(command, args) {
       if (t.rule) write(t.id, 'No rebuild', (s) => `${by} (seal ${s.build}) – same meaning`);
     } else if (command === 'no-rebuild') {
       if (!t.rule && !trial) stop(`${t.title} is a requirement. If the meaning is the same use "same", otherwise it needs a package.`);
-      write(t.id, 'No rebuild', (s) => `${by} (seal ${s.build}) – ${why}`);
+      const seen = [...m.pkgs.values()].filter((p) => p.done && p.failed.includes(t.id)).map((p) => p.id);
+      write(t.id, 'No rebuild', (s) => `${by} (seal ${s.build}) – ${why}${seen.length ? ` – after ${seen.join(', ')}` : ''}`);
     } else {
       if (t.kind !== 'AC' && !t.rule) stop('A risk is accepted at a criterion or a rule.');
       write(t.id, 'Accepted risk', (s) => `${by} (seal ${riskSeal(s)}) – ${[why, `"${words.replaceAll('"', "'")}"`].filter(Boolean).join(', ')}`);
@@ -1642,7 +1670,7 @@ function approve(m, files, args, { by, words, code, write, say }) {
 // Only inside the wording the page shows.
 function agreeAssumptions(files, t) {
   const text = files.get(t.file), all = text.split('\n'), heads = outline(text), h = heads.find((x) => x.line === t.line - 1), full = (name) => { const s = section(heads, name); return s && [s.line, s.end]; }, own = (x) => x && [x.line, x.own[1]];
-  const places = t.id === 'frame' ? [own(heads[0]), full('Goal'), full('Users'), own(section(heads, 'Constraints'))] : t.kind === 'FR' ? [full('Statement'), full('Acceptance criteria')] : t.kind === 'ADR' ? [own(section(heads, 'Decision Outcome'))] : t.rule ? [own(h)] : [[h.line, h.end]];
+  const places = t.id === 'frame' ? [own(heads[0]), full('Goal'), full('Users'), own(section(heads, 'Constraints'))] : t.kind === 'FR' ? [full('Statement'), ...heads.filter((x) => /^AC-/.test(x.title)).map(own)] : t.kind === 'ADR' ? [own(section(heads, 'Decision Outcome'))] : t.rule ? [own(h)] : [[h.line, h.end]];
   for (const [from, to] of places.filter(Boolean)) for (let i = from; i < to; i++) if (isLine('Assumption').test(all[i])) all[i] = all[i].replace('Assumption:', 'Assumption (agreed):');
   files.set(t.file, all.join('\n'));
 }
@@ -1708,9 +1736,9 @@ function save(message, left, m, linked) {
   if (git('rev-parse', '--git-dir') === null && !gitRun('init').ok) stop('NOT SAVED: Git is not installed. Tell the person that there is no backup.');
   const show = (title, list) => { if (list.length) console.log(`${title}\n${list.map((x) => `- ${x}`).join('\n')}`); }, files = changedFiles().filter((x) => !left.includes(x.file) && !x.file.endsWith('/')).map((x) => x.file), gone = droppedNotes(m);
   if (files.length) {
-    const paths = files.map((f) => `:(literal,top)${prefix()}${f}`), added = gitRun('add', '-A', '--', ...paths), done = added.ok ? gitRun('commit', '-m', message, '--', ...paths) : added;
-    // What was staged only for this must not look like somebody's own version the next time.
-    if (!done.ok) { gitRun(...(git('rev-parse', '--verify', '-q', 'HEAD') === null ? ['rm', '-rq', '--cached', '--ignore-unmatch'] : ['reset', '-q']), '--', ...paths); stop(`NOT SAVED: ${done.why}`); }
+    const staged = git('write-tree')?.trim(), paths = files.map((f) => `:(literal,top)${prefix()}${f}`), added = gitRun('add', '-A', '--', ...paths), done = added.ok ? gitRun('commit', '-m', message, '--', ...paths) : added;
+    // What was staged before stays staged, and nothing else.
+    if (!done.ok) { if (staged) gitRun('read-tree', staged); stop(`NOT SAVED: ${done.why}`); }
   }
   if (!files.length) console.log('Nothing has changed since the last time.');
   else show(`Saved on this computer, ${branchHere() ? `branch ${branchHere()}` : 'but on NO BRANCH: give it one now with git switch -c <name>, or Git loses it'}. In the commit:`, (git('show', '--name-status', '--no-renames', '--format=', 'HEAD') ?? '').trim().split('\n'));
@@ -1725,7 +1753,9 @@ function save(message, left, m, linked) {
 // ---------------------------------------------------------------- run
 
 function writeAll(files, readOnly) {
-  const stale = [], written = [];
+  const stale = [], written = [], onDisk = (f) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n') : undefined);
+  const moved = [...asRead].find(([f, text]) => onDisk(f) !== text);
+  if (moved) stop(`Somebody saved ${moved[0]} while this ran. Nothing was written. Run it again.`);
   for (const [file, text] of files) {
     const p = path.join(root, file), now = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null;
     if (now?.replace(/\r\n/g, '\n') === text || leadsOut(file) || pageTrouble(file)) continue;
@@ -1766,7 +1796,7 @@ function main(args) {
   if (args.includes('--release')) {
     const bad = releaseGate(m), n = (s) => `${s.title} (${s.id})`;
     if (bad.length) console.log(`DO NOT RELEASE\n${bad.map((b) => `- ${b}`).join('\n')}`);
-    else console.log(`Nothing is open in the fixed fields of this copy. The script read only those, not the product. Whether it is safe to release, a person decides.\nTried by: ${trials(m).map((p) => `${p.tried}, in ${n(p)}`).join('; ')}`);
+    else console.log([`Nothing is open in the fixed fields of this copy. The script read only those, not the product. Whether it is safe to release, a person decides.\nTried by: ${trials(m).map((p) => `${p.tried}, in ${n(p)}`).join('; ')}`, ...forPeople(m)].join('\n'));
     if (m.flaws.length) console.log(`Known flaws that go out with it:\n${m.flaws.map((x) => `- ${n(x.s)}: ${x.words}`).join('\n')}`);
     process.exitCode = bad.length ? 1 : 0;
     return;

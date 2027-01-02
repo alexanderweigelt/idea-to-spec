@@ -40,7 +40,7 @@ And ist danach jeder geänderte oder neue Satz an einem durchgerechneten Beispie
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
 Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments, das Ziel neben ihren eigenen Worten, sodass eine Abschwächung auffällt
-And steht alles, was sie damit freigibt, im vollen Wortlaut da: Ziel, Etappe, Vorgaben, Risiken und jede Anforderung mit ihren Kriterien, geordnet unter deren Titeln, ohne Kennungen und Formatwörter, neben ihren eigenen Worten
+And steht alles, was sie damit freigibt, im vollen Wortlaut da: Ziel, Etappe, Vorgaben, Risiken und jede Anforderung mit ihren Kriterien und dem Ziel jedes Verweises auf eigenes Material, geordnet unter deren Titeln, ohne Kennungen und Formatwörter, neben ihren eigenen Worten
 And stellt das Prüfskript diese Seite aus den Dokumenten zusammen; der Skill sendet sie unverändert, übersetzt nur die Beschriftungen und ergänzt Anrede und Schlussfrage
 And ist an Ort und Stelle gekennzeichnet, was niemand gesagt hat: als Annahme, wenn ein Irrtum schadet oder kostet, sonst als Zusatz
 And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, noch nicht angenommene Risiken, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da

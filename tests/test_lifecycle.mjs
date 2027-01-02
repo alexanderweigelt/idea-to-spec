@@ -418,7 +418,7 @@ test('whoever approves goal or stage was shown their very words, and a softer go
 
 test('three failed rounds end in a new way, and the entry page leads to what comes next', () => {
   const p = built(), w = 'WP-LOAN-02';
-  assert.match(p.read('REQUIREMENTS.md'), /\*\*Next:\*\* \[.*\]\(docs\/packages\/WP-[\s\S]*?\[Work packages\]\(docs\/packages\/README\.md\)\n<!-- \/catalog/); assert.match(p.read('docs/packages/README.md'), /\*\*Next:\*\* \[.*WP-PHONE-01|\*\*Next:\*\* \[.*WP-LOAN-02/);
+  assert.match(p.read('REQUIREMENTS.md'), /\*\*Next:\*\* \[.*\]\(docs\/packages\/WP-[\s\S]*?\[Work packages\]\(docs\/packages\/README\.md\) <!-- [a-z]{6} -->\n<!-- \/catalog/); assert.match(p.read('docs/packages/README.md'), /\*\*Next:\*\* \[.*WP-PHONE-01|\*\*Next:\*\* \[.*WP-LOAN-02/);
   p.edit(p.pkg(w), 'Status: ready\n- Round: 0', 'Status: rejected\n- Round: 3'); p.edit(p.pkg(w), '## Unchecked', '## Open defects\n\n- AC-LOAN-05 – zeigt fremde Namen\n\n## Unchecked');
   assert.match(p.run().out, /Something severe .*Set held.*never merge it/);
   p.edit(p.pkg(w), 'Status: rejected', 'Status: held'); p.edit(p.pkg(w), '## Unchecked', '## Held because\n\nDreimal fremde Namen, die Ursache ist unklar.\n\n## Unchecked');

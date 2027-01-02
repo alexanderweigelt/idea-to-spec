@@ -20,7 +20,8 @@ Then beginnt im selben Gespräch der nächste, bis die Pakete und die Regeln fü
 Given ein Fach, das laut Projekt jemand anderes betreut
 When es an der Reihe ist
 Then hält der Agent an und nennt den Satz, mit dem diese Person beginnt
-And bekommt sie nur Fragen aus ihrem Fach.
+And bekommt sie nur Fragen aus ihrem Fach
+And stimmt nur sie ihren Regeln zu, auch wenn eine einzelne geändert wird.
 ```
 ### AC-TALK-15 – Aufhören ohne Verlust
 ```gherkin
@@ -28,7 +29,7 @@ Given ein Gespräch, das nach einer Antwort abbricht
 When jemand später in einem neuen „Mach weiter“ sagt
 Then steht alles Beantwortete schon in den Dateien, und es geht beim nächsten offenen Schritt weiter, ohne Wiederholung
 And ist es vor jeder Nachricht ohne Rückfrage in Git auf diesem Rechner gesichert, getrennt vom Hauptstand, bis der Plan vollständig ist
-And lädt der Skill es mit gewöhnlichem Git dorthin, wo das Projekt liegt, nachdem er angesehen hat, was mitgeht; fremde Arbeit geht nur mit, wenn der Mensch zustimmt
+And lädt der Skill es mit gewöhnlichem Git dorthin, wo das Projekt liegt, und sieht schon vor dem Sichern an, was mitgeht; fremde Arbeit, auch aus älteren Ständen, geht nur mit, wenn der Mensch zustimmt
 And weist der Skill darauf hin, wenn die Dateien veraltet sind.
 ```
 ### AC-TALK-16 – Entschiedenes sehen und ändern

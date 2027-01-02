@@ -21,6 +21,7 @@ And ordnet es die Planung, nicht der Abnehmende, einem Klärungspaket für diese
 Given das früheste Paket, das für sich allein schon nützt
 When die Pakete geschnitten werden
 Then gibt es ein Klärungspaket, in dem jemand, der diese Arbeit heute tut, seinen ärgerlichsten Fall mit eigenem Material wiederholt, in einem großen Projekt je Hauptrolle einer
+And nennt das Prüfskript bei der Veröffentlichung jede Rolle ohne eigenen Versuch; ob das reicht, beurteilt ein Mensch, denn was eine Hauptrolle ist, steht in keinem Feld
 And geht vorher nichts davon in den echten Gebrauch.
 ```
 ### AC-PACK-14 – Jemand entscheidet
@@ -34,8 +35,9 @@ And steht die Annahme sichtbar an derselben Stelle, und kein Agent trifft sie se
 ```gherkin
 Given der ganze Stand, der hinaus soll
 When eine Veröffentlichung startet, auch eine automatische
-Then lässt das Prüfskript sie nur zu, wenn für jedes Kriterium und jede Regel das letzte Ergebnis „geprüft“ lautet, mit dem heutigen Wortlaut, oder die Projektleitung das Risiko angenommen hat
-And muss alles freigegeben, jedes Paket fertig, jeder gescheiterte Versuch beantwortet, jedes Risiko angenommen und der Versuch des Betroffenen bestanden sein
+Then lässt das Prüfskript sie nur zu, wenn für jedes Kriterium und jede Regel, nach der gebaut wurde, das letzte Ergebnis „geprüft“ lautet, mit dem heutigen Wortlaut, oder die Projektleitung das Risiko angenommen hat
+And muss alles freigegeben, jedes Paket fertig, jeder gescheiterte Versuch beantwortet, jedes Risiko angenommen, der Versuch des Betroffenen bestanden und mehrere Baupakete auch zusammen ausprobiert sein; ein einzelnes, das danach dazukam, nennt es nur
+And nennt es jede Regel, die kein Paket geprüft hat, etwa eine reine Planungsregel; ob sie eingehalten ist, beurteilt ein Mensch
 And hält alles, was es nicht lesen oder nicht vergleichen kann, die Veröffentlichung auf; es nennt jede Stelle
 And gilt das immer für alles zusammen, eine einzelne Etappe geht nicht für sich hinaus
 And sagt es dabei, dass es nur feste Felder gelesen hat; ob die Veröffentlichung sicher ist, entscheidet ein Mensch.

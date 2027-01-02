@@ -42,6 +42,8 @@ const sealOf = (t) => `sealed ${createHash('sha256').update(bare(t)).digest('hex
 const sealed = (t) => (/-->$/.test(t) ? t.replace(/ -->$/, ` ${sealOf(t)} -->`) : `${t.trimEnd()}\n// ${sealOf(t)}\n`);
 const untouched = (t) => t.match(MARK)?.[0].trim().replace(/^\/\/ /, '') === sealOf(t);
 
+const EMPTY = /^<!--(?:(?!-->)[\s\S])*-->\s*<!--(?:(?!-->)[\s\S])*-->$/; // somebody took out what stood between the marks
+
 const files = fs.readdirSync(source, { recursive: true }).map(String).filter((f) => fs.statSync(path.join(source, f)).isFile()).sort();
 const away = [...files, ...['requirements', 'decisions', 'packages'].map((d) => path.join('docs', d))].filter(leadsOut);
 if (away.length) {
@@ -56,13 +58,13 @@ for (const file of files) {
   if (old === null) { next = marked ? fresh.replace(marked, sealed) : file === SCRIPT ? sealed(fresh) : fresh; word = 'added'; }
   else if (marked || file === SCRIPT) {
     const part = marked ? old.match(marked)[0] : old, now = marked ? fresh.match(marked)[0] : fresh;
-    if (bare(part) !== bare(now)) { if (untouched(part)) { next = marked ? old.replace(marked, () => sealed(now)) : sealed(now); word = 'renewed'; } else kept.push(`${file}. The newer version: ${newer}`); }
+    if (bare(part) !== bare(now)) { if (untouched(part) || EMPTY.test(part)) { next = marked ? old.replace(marked, () => sealed(now)) : sealed(now); word = 'renewed'; } else kept.push(`${file}. The newer version: ${newer}`); }
   } else if (old !== fresh && file.includes('templates')) word = `kept, the newer version to compare with is ${newer}:`;
   if (next !== old) { fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, next); }
   console.log(`${word} ${file}`);
 }
 for (const dir of ['requirements', 'decisions', 'packages']) fs.mkdirSync(path.join(folder, 'docs', dir), { recursive: true });
 if (kept.length) {
-  console.error(`NOT RENEWED, because nobody can tell whether somebody changed it here:\n- ${kept.join('\n- ')}\nCompare both. Nobody changed it on purpose? Delete it, in the two shared files only the marked part with its marks, and run this again. Otherwise move what they wrote to another place first.`);
+  console.error(`NOT RENEWED, because nobody can tell whether somebody changed it here:\n- ${kept.join('\n- ')}\nCompare both. Nobody changed it on purpose? Delete the file, in the two shared files only what stands between the two marks, and run this again. Otherwise move what they wrote to another place first.`);
   process.exitCode = 1;
 }

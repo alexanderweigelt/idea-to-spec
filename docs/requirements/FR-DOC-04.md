@@ -38,7 +38,8 @@ Given ein geänderter Satz oder ein Dokument mit auffällig viel Text
 When das Skript es bemerkt
 Then zeigt es die Stelle und wer urteilen muss, und stuft selbst nichts als gleichbedeutend, erledigt oder unwichtig ein
 And behauptet es nur, was in einem festen Feld steht; kann es ein Feld nicht lesen, sagt es das und nimmt nichts an
-And heißt etwas nur dann „zugestimmt“, wenn jemand genau diesem Wortlaut zugestimmt hat; eine Technikregel, die niemand einzeln gesehen hat, gilt als vom Fach entschieden, nicht als von der Projektleitung zugestimmt; an einer neuen Annahme steht überall, dass sie noch niemand bestätigt hat.
+And heißt etwas nur dann „zugestimmt“, wenn jemand genau diesem Wortlaut zugestimmt hat; eine Technikregel, die niemand einzeln gesehen hat, gilt als vom Fach entschieden, nicht als von der Projektleitung zugestimmt; an einer neuen Annahme steht überall, dass sie noch niemand bestätigt hat
+And gehört zum Wortlaut auch, wohin ein Verweis zeigt; ändert sich nur ein Titel oder der Inhalt der verlinkten Datei, bemerkt es das nicht, darauf achtet der Skill.
 ```
 ### AC-DOC-17 – Eigenes geht nie verloren
 ```gherkin
@@ -47,5 +48,7 @@ When das Skript oder das Einrichten läuft
 Then bleibt die ganze Stelle stehen, wie sie ist, und das Skript nennt sie und wohin der Text gehört
 And ersetzt es nur, was erkennbar unverändert von ihm stammt; ist das nicht zu erkennen, fragt es nach, statt zu ersetzen
 And liest und schreibt es nie durch eine Verknüpfung in einen Ordner außerhalb des Projekts
-And hält eine vorgemerkte Fassung, die von der Datei abweicht, das Sichern auf, und ein abgelehnter Befehl ändert an den Dokumenten nichts.
+And hält eine vorgemerkte Fassung, die von der Datei abweicht, das Sichern auf, und ein abgelehntes Sichern lässt Vorgemerktes vorgemerkt
+And ändert ein abgelehnter Befehl an den Dokumenten nichts, was jemand geschrieben hat; Erzeugtes darf er auffrischen
+And schreibt es nichts, wenn jemand währenddessen eine der Dateien gespeichert hat.
 ```

@@ -33,7 +33,7 @@
 - Applies to: {{the first criterion people use for real}}
 - Source: {{...}}
 
-- Publish: `node scripts/spec-check.mjs --release && {{command}}`
+- Publish: `node scripts/spec-check.mjs --release && {{command}}`, on the branch that goes out, never from a tag
 - Return to the previous version: `{{command}}`, data: {{what happens to it}}
 
 ## Risks and Technical Debts

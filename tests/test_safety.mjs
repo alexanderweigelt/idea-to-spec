@@ -116,7 +116,7 @@ test('the uninvolved reader sees whose words the goal comes from, and automation
 // ------------------------------------------------------------------ whole kinds of errors, not single cases
 
 // Each change alone, then back to the start.
-const each = (p, cases, verify) => { p.run(); p.commit('before'); const start = p.git('rev-parse', 'HEAD').trim(); for (const [name, change] of Object.entries(cases)) { change(p); verify(name); p.git('reset', '-q', '--hard', start); p.git('clean', '-fdqx'); for (const k of ['branch.main.remote', 'branch.main.merge']) try { p.git('config', '--unset', k); } catch { /* not set */ } } };
+const each = (p, cases, verify) => { p.run(); p.commit('before'); const start = p.git('rev-parse', 'HEAD').trim(); for (const [name, change] of Object.entries(cases)) { change(p); verify(name); p.git('reset', '-q', '--hard', start); p.git('clean', '-fdqx'); for (const k of ['branch.main.remote', 'branch.main.merge']) try { p.git('config', '--unset', k); } catch { /* not set */ } if (p.git('remote')) p.git('remote', 'remove', 'origin'); } };
 const line = (t, i, insert) => { const l = t.split('\n'); if (insert === undefined) l.splice(i, 1); else l.splice(i, 0, insert); return l.join('\n'); };
 
 test('a sentence written anywhere into a file with generated parts is never lost', () => {
@@ -158,6 +158,8 @@ test('setup renews what nobody has changed, leaves the rest as it is and says so
   for (const [f, change] of [[S, () => fs.appendFileSync(path.join(p.dir, S), '// unsere eigene Prüfung\n')], [S, () => p.write(S, old)], [R, () => p.edit(R, '## Talk', '## Old talk')]]) {
     const was = p.read(f); change(); const mine = p.read(f); r = again(); assert.equal(r.status, 1); assert.match(r.stderr, new RegExp(`NOT RENEWED[\\s\\S]*${path.basename(f)}\\. The newer version: \\S+`)); assert.equal(p.read(f), mine); p.write(f, was);
   }
+  // What the message says works: the part emptied between its marks is filled again, their own text below stays.
+  const good = p.read(R); p.write(R, `${good.replace(/(<!-- planning-rules.*-->)[\s\S]*(<!-- \/planning-rules.*-->)/, '$1\n$2').replace(/ sealed [0-9a-f]{12}/, '')}Eigenes.\n`); r = again(); assert.equal(r.status, 0, r.stderr); assert.equal(p.read(R), `${good}Eigenes.\n`); p.write(R, good);
   p.edit(R, '<!-- /planning-rules', 'x\n<!-- /planning-rules'); p.write(R, `${p.read(R).replace(/<!-- planning-rules[\s\S]*<!-- \/planning-rules.*-->/, '')}Eigenes.\n`); assert.equal(again().status, 1, 'without its marks it is not ours');
 });
 
@@ -169,7 +171,7 @@ test('a command with a word it does not know or without what it needs changes no
 });
 
 test('a finished package is not held against what has other names by now', () => {
-  const p = all(); p.write(REQ, p.read(REQ).replaceAll('Ladendienst', 'Thekendienst')); p.run(); p.run('approve', 'frame', T, '--by', 'project-lead'); const r = p.run('--release'); assert.doesNotMatch(r.out, /WP-REAL-01\)? .*Tried by|no user/i); assert.equal(r.code, 0, r.out);
+  const p = all(); p.write(REQ, p.read(REQ).replace(/(<!-- catalog -->)[\s\S]*?(<!-- \/catalog -->)/g, '$1\n$2').replaceAll('Ladendienst', 'Thekendienst')); p.run(); p.run('approve', 'frame', T, '--by', 'project-lead'); const r = p.run('--release'); assert.doesNotMatch(r.out, /WP-REAL-01\)? .*Tried by|no user/i); assert.equal(r.code, 0, r.out);
 });
 
 test('a removal is released only after its data is decided and somebody has tried what is left', () => {
@@ -183,7 +185,7 @@ test('a removal is released only after its data is decided and somebody has trie
 const holds = (cases) => {
   const p = all(), W = (id) => p.pkg(id), under = (id, head, text) => p.write(W(id), `${p.read(W(id)).trimEnd()}\n\n## ${head}\n\n${text}\n`);
   each(p, cases(p, W, under), (name) => { const r = p.run('--release'); assert.equal(r.code, 1, `${name}\n${r.out}`); assert.match(r.out, /DO NOT RELEASE\n- \S/, name); });
-  const r = p.run('--release'); assert.equal(r.code, 0, 'and it passes as it was'); assert.match(r.out, /read only those, not the product.*a person decides\.\nTried by: Ladendienst, in .*WP-REAL-01/);
+  const r = p.run('--release'); assert.equal(r.code, 0, 'and it passes as it was'); assert.match(r.out, /read only those, not the product.*a person decides\.\nTried by: Ladendienst, in .*WP-REAL-01.*\nRoles without a trial of their own: Mitglied\. .*\nRules no package has checked: .*CON-COST-01/);
 };
 test('a release passes only while everything is shown to be checked, part 1', () => holds((p, W, under) => ({
     'nothing recorded for a rule': () => under('WP-LOAN-01', 'Unchecked', '- SEC-ACCESS-01 – missing: Zugang'),
@@ -240,9 +242,20 @@ test('a release passes only while everything is shown to be checked, part 3', ()
     'a limit inside a link': () => p.edit(LOAN, '## Why', 'Siehe [höchstens zweimal im Jahr (AC-LOAN-03)](#x).\n\n## Why'),
     'a subject opened again': () => p.edit(REQ, '- Security: done', '- Security: open'),
     'a trial that only answered': () => p.edit(W('WP-PHONE-01'), 'Outcome: passed', 'Outcome: answered'),
+})));
+
+test('a release passes only while everything is shown to be checked, part 4', () => holds((p, W, under) => ({
+    'nobody tried the packages together': () => p.edit(W('WP-STAGE-01'), /- Needs: .*\n/, ''),
+    'a built decision is open again': () => p.edit('docs/decisions/ADR-STORE-01.md', 'status: accepted', 'status: proposed'),
+    'two results after a merge': () => p.edit(W('WP-REAL-01'), '- Outcome: passed', '- Outcome: failed\n- Outcome: passed'),
+    'a subject twice after a merge': () => p.edit(REQ, '- Legal: done', '- Legal: waiting – Anwalt\n- Legal: done'),
+    'a second one on the line below': () => { p.run('risk', 'AC-LOAN-06', '--by', 'project-lead', '--said', 'Damit lebe ich'); under('WP-STAGE-01', 'Unchecked', '- AC-LOAN-06 – missing: iPhone\n  AC-LOAN-05 ebenfalls nicht geprüft.'); },
+    'a commit on no branch': () => { p.git('remote', 'add', 'origin', p.dir); p.git('checkout', '-q', '--detach'); },
     'a criterion changed': () => p.edit(LOAN, 'genau einer', 'meistens einer'),
     'the statement says something else than what was built': () => { p.edit(LOAN, 'einen Öffnungstag wählt', 'bis zu zwei Öffnungstage wählt'); p.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); },
     'a rule for planning failed in its trial': () => { p.edit('SECURITY.md', '## Open questions', '### SEC-PLAN-01 – Regel\n\n- Applies to: planning\n- Source: delegated\n\nRegeltext.\n\n## Open questions'); p.run('approve', 'SEC-PLAN-01', '--by', 'delegated'); clarify(p, 'WP-PLAN-01', '\n## Criteria\n\n### SEC-PLAN-01\n\n## Failed\n\n- SEC-PLAN-01 – Lücke gesehen\n'); p.finish('WP-PLAN-01', '\n- Outcome: failed'); },
+    'an older judgement does not answer a later failure': () => { p.edit('SECURITY.md', '## Open questions', '### SEC-PLAN-01 – Regel\n\n- Applies to: planning\n- Source: delegated\n\nRegeltext.\n\n## Open questions'); p.run('approve', 'SEC-PLAN-01', '--by', 'delegated'); p.run('no-rebuild', 'SEC-PLAN-01', '--by', 'reviewer', '--why', 'passt'); assert.equal(p.run('--release').code, 0); clarify(p, 'WP-PLAN-01', '\n## Criteria\n\n### SEC-PLAN-01\n\n## Failed\n\n- SEC-PLAN-01 – Lücke gesehen\n'); p.finish('WP-PLAN-01', '\n- Outcome: failed'); assert.equal(p.run('--release').code, 1); p.run('no-rebuild', 'SEC-PLAN-01', '--by', 'reviewer', '--why', 'Lücke – after all – geschlossen'); assert.equal(p.run('--release').code, 0, p.run('--release').out); clarify(p, 'WP-PLAN-02', '\n## Criteria\n\n### SEC-PLAN-01\n\n## Failed\n\n- SEC-PLAN-01 – noch eine\n'); p.finish('WP-PLAN-02', '\n- Outcome: failed'); },
+    'an answer that saw another rule fail has checked nothing': () => { under('WP-LOAN-01', 'Unchecked', '- SEC-ACCESS-01 – missing: Zugang'); clarify(p, 'WP-ACC-01', '\n## Criteria\n\n### SEC-ACCESS-01\n\n### UI-TYPE-01\n\n## Failed\n\n- UI-TYPE-01 – zu klein\n', 'WP-LOAN-01'); p.finish('WP-ACC-01', '\n- Outcome: answered'); p.run('risk', 'UI-TYPE-01', '--by', 'project-lead', '--said', 'Ja'); assert.match(p.run('--release').out, /SEC-ACCESS-01\) is built but unchecked/); },
     'an accepted risk reaches more people': () => { p.edit('SECURITY.md', '## Open questions', '### SEC-RISK-01 – Link\n\n- Applies to: planning\n- Source: delegated\n\nEin weitergegebener Link meldet an.\n\n## Open questions'); p.run('approve', 'SEC-RISK-01', '--by', 'project-lead'); p.run('risk', 'SEC-RISK-01', '--by', 'project-lead', '--said', 'Ja'); assert.equal(p.run('--release').code, 0); p.edit('SECURITY.md', /(### SEC-RISK-01[^\n]*\n\n)- Applies to: .*/, '$1- Applies to: planning, Mitglieder'); p.run('approve', 'SEC-RISK-01', '--by', 'project-lead'); p.run('no-rebuild', 'SEC-RISK-01', '--by', 'reviewer', '--why', 'nur hingenommen'); },
     'a promise stands there twice': () => fs.appendFileSync(path.join(p.dir, LOAN), '\n## Statement\n\nDas System muss Kopien nach 24 Stunden löschen.\n'),
     'a rule checked only by a trial that did not pass': () => { under('WP-LOAN-01', 'Unchecked', '- SEC-ACCESS-01 – missing: Zugang'); clarify(p, 'WP-ACC-01', '\n## Criteria\n\n### SEC-ACCESS-01\n', 'WP-LOAN-01'); p.finish('WP-ACC-01', '\n- Outcome: answered'); },
@@ -359,7 +372,7 @@ test('links and rows of their own stay, a renamed title does not count as their 
   p.edit(LOAN, '## Why\n', `## Why\n\n${own}\n`); p.run(); assert.ok(p.read(LOAN).includes(own), p.read(LOAN)); p.git('checkout', '-q', '--', '.');
   p.edit(LOAN, '## Why\n', '## Why\n\nErgänzt FR-LOAN-03.\n'); p.run(); p.commit(); p.edit('docs/requirements/FR-LOAN-03.md', '– Liste für den Ladendienst', '– Packliste'); assert.equal(p.run().code, 0, p.run().out);
   p.edit(LOAN, '## Why', 'Siehe [diese Liste](https://example.org/2026).\n\n## Why'); assert.match(p.ask('FR-LOAN-01').page, /example\.org\/2026/); p.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); p.edit(LOAN, '/2026', '/2099'); assert.match(block(p.run().out, 'NOT AGREED'), /FR-LOAN-01/); p.git('checkout', '-q', '--', '.'); p.run();
-  const f = 'docs/packages/README.md', was = p.read(f); for (const [from, to] of [[/(\n\| \[.*?) \|/, '$1 wartet auf Frau Meier |'], [/(\*\*Next:\*\* .*)/, '$1 Achtung: Mailkonto erst Anfang Juni da.'], [/ready \|/, 'ready, Frau Meier fragen |']]) { if (!from.test(was)) continue; p.write(f, was.replace(from, to)); const mine = p.read(f), r = p.run(); assert.equal(p.read(f), mine); assert.match(r.out, /This overview is not refreshed/); } p.write(f, was);
+  const f = 'docs/packages/README.md', was = p.read(f); for (const [from, to] of [[/(\n\| \[.*?) \|/, '$1 wartet auf Frau Meier |'], [/(\*\*Next:\*\* .*)/, '$1 Achtung: Mailkonto erst Anfang Juni da.'], [/\| ready \|/, '| ready, Frau Meier fragen |'], ['| [Anmelden', '| [Erst nach Rücksprache anmelden'], [/$/, '\n- now: Ab 500 Euro zwei Unterschriften.\n']]) { p.write(f, was.replace(from, to)); const mine = p.read(f), r = p.run(); assert.equal(p.read(f), mine); assert.match(r.out, /This overview is not refreshed/); } p.write(f, was);
 });
 
 test('their words keep the contract beside them', () => {
@@ -373,10 +386,44 @@ test('what people write at an inserted entry stays, the other entries are refres
   for (const [from, to] of [[/(### AC-LOAN-05[^\n]*\n)/, `$1\n> ${L}\n`], [/(<!-- entry [a-z]{6} -->\n)/, `$1\n${L}\n`], [/(## Criteria\n)/, `$1${L}\n`], ['Then ', `${L} Then `]]) {
     p.write(w, was.replace(from, to)); const r = p.run(); assert.equal(p.read(w).split(L).length, 2, String(from)); assert.match(r.out, /"Criteria" is not refreshed.*[\s\S]*Notes/); assert.notEqual(r.code, 0);
   }
+  p.write(w, was); p.edit(w, '\n## Rules\n', `\n### AC-LOAN-04 – ${L}\n\n## Rules\n`); assert.match(p.run().out, /"Criteria" is not refreshed/); assert.ok(p.read(w).includes(L));
   p.write(w, was); p.edit(w, '## Criteria\n', '## Criteria\n\n### AC-LOAN-04\n'); p.run(); assert.match(p.read(w), /### AC-LOAN-04 – [\s\S]*?<!-- wording/, 'a new bare heading is filled in');
 });
 
 test('a file in another encoding is refused before anything is written', () => {
   const p = project(), f = path.join(p.dir, 'docs/requirements/FR-LOAN-09.md'), b = Buffer.from(p.read(LOAN).replaceAll('FR-LOAN-01', 'FR-LOAN-09').replace(/AC-LOAN-0/g, 'AC-LOAN-9'), 'latin1'); fs.writeFileSync(f, b);
   const r = p.run(); assert.notEqual(r.code, 0); assert.match(r.out, /FR-LOAN-09\.md is not written in UTF-8/); assert.ok(fs.readFileSync(f).equals(b)); assert.notEqual(p.run('--release').code, 0);
+});
+
+test('where a link of their own leads belongs to the wording, and nothing bends it', () => {
+  const p = project(), to = (x) => `[Beleg zu AC-LOAN-03](../assets/${x}.md)`; for (const x of ['A', 'B']) p.write(`docs/assets/${x}.md`, `Gebühr ${x}`);
+  p.edit(LOAN, 'einen Öffnungstag wählt', `einen Öffnungstag wählt (${to('A')})`); p.run(); assert.ok(p.read(LOAN).includes(to('A')));
+  const a = p.ask('FR-LOAN-01'); assert.match(a.page, /<assets\/A\.md>/); p.edit(LOAN, to('A'), to('B')); assert.notEqual(p.once('approve', 'FR-LOAN-01', '--by', 'project-lead', '--page', a.code).code, 0);
+  assert.equal(p.run('approve', 'FR-LOAN-01', '--by', 'project-lead').code, 0); p.run(); assert.doesNotMatch(block(p.run().out, 'NOT AGREED'), /FR-LOAN-01/); p.edit(LOAN, to('B'), to('A')); assert.match(block(p.run().out, 'NOT AGREED'), /FR-LOAN-01/);
+});
+
+test('an assumption nobody was shown is neither agreed to nor overlooked', () => {
+  const p = project(), A = 'Assumption: Das Mitglied zahlt das Porto.'; p.edit(LOAN, '## Acceptance criteria\n', `## Acceptance criteria\n\n${A}\n`); p.edit(LOAN, 'einen Öffnungstag wählt', 'einen Samstag wählt');
+  p.run('approve', 'FR-LOAN-01', '--by', 'project-lead'); assert.ok(p.read(LOAN).includes(A)); assert.match(p.run().out, /Nobody reads "Assumption: Das Mitglied zahlt das Porto\." above the first criterion/);
+});
+
+test('a rule of a subject somebody else looks after is theirs, also named alone', () => {
+  const p = project(), D = 'DESIGN.md'; p.edit(REQ, '- Design: done', '- Design: done, somebody else: design department'); p.edit(D, 'mit weißer Schrift', 'mit gelber Schrift'); p.run(); const was = p.read(D);
+  assert.match(p.ask('UI-COLOR-01').out, /Nothing in it waits for the project lead\. Somebody else looks after: .*UI-COLOR-01\), design/);
+  for (const more of [['--page', 'abcdef'], ['--said', 'gelb bitte']]) { assert.match(p.once('approve', 'UI-COLOR-01', '--by', 'project-lead', ...more).out, /somebody else looks after them/); assert.equal(p.read(D), was); }
+  p.run('approve', 'UI-COLOR-01', '--by', 'design'); assert.match(p.read(D), /### UI-COLOR-01[\s\S]{0,200}Approved: design/);
+});
+
+test('what was staged stays staged when a hook refuses, and what is saved meanwhile is not overwritten', () => {
+  const p = project(), hook = path.join(p.dir, '.git/hooks/pre-commit'); p.run(); p.commit(); p.edit(LOAN, '## Why\n', '## Why\n\nNeuer Satz.\n'); p.git('add', LOAN); p.edit(REQ, '### Ideas\n', '### Ideas\n\n- Mahnungen\n');
+  fs.writeFileSync(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 }); assert.notEqual(p.run('save', 'x').code, 0); assert.equal(p.git('diff', '--cached', '--name-only').trim(), LOAN); fs.rmSync(hook); assert.equal(p.run('save', 'x').code, 0);
+  const pre = path.join(p.dir, '.git/pre.mjs'), S = 'Satz aus dem Editor.'; fs.writeFileSync(pre, `import fs from 'node:fs'; const r = fs.readFileSync; let n = 0; fs.readFileSync = (f, ...a) => { const t = r(f, ...a); if (String(f).endsWith('FR-LOAN-01.md') && ++n === 1) fs.appendFileSync(f, '\\n${S}\\n'); return t; };`);
+  p.edit('docs/requirements/FR-LOAN-02.md', '## Why\n', '## Why\n\nWie FR-LOAN-01.\n'); const r = spawnSync('node', ['--import', pre, 'scripts/spec-check.mjs'], { cwd: p.dir, encoding: 'utf8' }); assert.match(r.stderr, /Somebody saved docs\/requirements\/FR-LOAN-01\.md while this ran/); assert.ok(p.read(LOAN).includes(S));
+});
+
+test('a release names a later package nobody tried with the rest, a field that stands there twice, and lets a reason run on', () => {
+  const p = all();
+  const good = p.read(p.pkg('WP-STAGE-01')); p.edit(p.pkg('WP-STAGE-01'), /, \[Der Ladendienst sieht.*WP-LOAN-02.*/, ''); assert.match(p.run('--release').out, /Not tried together with the rest: /); p.write(p.pkg('WP-STAGE-01'), good);
+  p.edit('SECURITY.md', /(- Approved: .*\n)/, '$1$1'); assert.match(p.run('--release').out, /"Approved" stands there twice/); p.git('checkout', '-q', '--', '.');
+  p.write(p.pkg('WP-STAGE-01'), `${p.read(p.pkg('WP-STAGE-01')).trimEnd()}\n\n## Known flaws\n\n- AC-LOAN-05 – Zeile bricht um,\n  siehe auch FR-LOAN-02\n`); assert.equal(p.run('--release').code, 0, 'a reason may run on'); p.git('checkout', '-q', '--', '.');
 });

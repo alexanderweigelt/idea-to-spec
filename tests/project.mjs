@@ -21,6 +21,8 @@ export function project({ empty = false, from = null } = {}) {
   const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_COMMITTER_DATE: `${1.8e9 + clock++} +0000` } });
   let clock = from ? 1000 : 0;
   if (!from) { git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Erika Mustermann'); git('config', 'user.email', 'e@example.org'); git('config', 'commit.gpgsign', 'false');
+  // Git must not tidy up in the background while a test runs.
+  git('config', 'maintenance.auto', 'false'); git('config', 'gc.auto', '0');
   execFileSync('node', [setup, dir]); }
   const p = {
     dir, git,
