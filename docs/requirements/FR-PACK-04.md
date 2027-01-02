@@ -32,10 +32,11 @@ And steht die Annahme sichtbar an derselben Stelle, und kein Agent trifft sie se
 ```
 ### AC-PACK-15 – Hinaus geht nur, was nachweislich geprüft ist
 ```gherkin
-Given eine Etappe oder das ganze Projekt
+Given der ganze Stand, der hinaus soll
 When eine Veröffentlichung startet, auch eine automatische
 Then lässt das Prüfskript sie nur zu, wenn für jedes Kriterium und jede Regel das letzte Ergebnis „geprüft“ lautet, mit dem heutigen Wortlaut, oder die Projektleitung das Risiko angenommen hat
 And muss alles freigegeben, jedes Paket fertig, jeder gescheiterte Versuch beantwortet, jedes Risiko angenommen und der Versuch des Betroffenen bestanden sein
-And hält alles, was es nicht lesen oder nicht zuordnen kann, die Veröffentlichung auf; es nennt jede Stelle
-And hält eine andere Etappe nichts auf, es sei denn, beide dürfen nur zusammen hinaus.
+And hält alles, was es nicht lesen oder nicht vergleichen kann, die Veröffentlichung auf; es nennt jede Stelle
+And gilt das immer für alles zusammen, eine einzelne Etappe geht nicht für sich hinaus
+And sagt es dabei, dass es nur feste Felder gelesen hat; ob die Veröffentlichung sicher ist, entscheidet ein Mensch.
 ```

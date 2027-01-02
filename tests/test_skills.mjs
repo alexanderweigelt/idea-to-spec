@@ -38,10 +38,8 @@ test('no sentence stands in two skills or in a skill and the shared rules', () =
 test('setup adds everything and never overwrites what belongs to the project', () => {
   const p = project({ empty: true });
   p.write('REQUIREMENTS.md', '# Mine\n');
-  p.edit('docs/PLANNING_RULES.md', '## Talk', '## Old talk');
   fs.appendFileSync(path.join(p.dir, 'docs/PLANNING_RULES.md'), '\n## Ours\n\nAlways ask the board.\n');
   p.edit('docs/templates/REQUIREMENT.md', '## Why', '## Why so');
-  p.write('scripts/spec-check.mjs', '// Checks and refreshes the specification without AI, old version\n');
   execFileSync('node', [setup, p.dir]);
   assert.equal(p.read('REQUIREMENTS.md'), '# Mine\n');
   assert.match(p.read('docs/PLANNING_RULES.md'), /## Talk[\s\S]*Always ask the board/);
@@ -332,7 +330,7 @@ test('numbers are never used twice, even after deletion', () => {
   assert.equal(p.run('next', 'AC-LOAN').out.trim(), 'AC-LOAN-07'); assert.equal(p.run('next', 'FR-LOAN').out.trim(), 'FR-LOAN-04');
 });
 
-test('two teams never share a topic, and one can release without the other', () => {
+test('two teams never share a topic', () => {
   const p = project();
   p.edit('REQUIREMENTS.md', '## Topics\n', '### Mitglieder verwalten\n\n- Topics: Mitglieder\n\nx\n\n#### Subjects\n\n- Requirements: open\n\n## Topics\n');
   assert.match(p.run().out, /The topic "Mitglieder" belongs to two stages/);
@@ -363,7 +361,7 @@ test('an assumption is never shown as agreed', () => {
   const part = holder.match(new RegExp(`### ${id}[\\s\\S]*?<!-- end -->`))[0];
   assert.match(part, /Nobody has agreed to the line marked "Assumption:" yet/);
   assert.doesNotMatch(part, /Agreed by/);
-  p.run('approve', id, '--assumptions', '--by', 'project-lead');
+  p.run('approve', id, '--by', 'project-lead');
   const after = fs.readdirSync(path.join(p.dir, 'docs/packages')).map((f) => p.read(`docs/packages/${f}`)).find((t) => t.includes('Vermutet, nicht gefragt.'));
   assert.doesNotMatch(after.match(new RegExp(`### ${id}[\\s\\S]*?<!-- end -->`))[0], /Nobody has agreed/);
 });
@@ -402,28 +400,17 @@ test('many rules in every package are pointed out and stop nothing', () => {
   assert.match(block(r.out, 'TO JUDGE'), /Every package repeats \d+ rules/); assert.equal(r.code, 0);
 });
 
-test('save keeps the plan in Git, apart from code and from the main branch', () => {
-  const p = project();
-  p.run(); p.commit();
+test('save keeps the plan in Git on this computer, apart from code, and uploads nothing', () => {
+  const p = project(), remote = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-remote-')); process.on('exit', () => fs.rmSync(remote, { recursive: true, force: true }));
+  p.run(); p.commit(); execFileSync('git', ['init', '-q', '--bare', remote]); p.git('remote', 'add', 'origin', remote); p.git('push', '-q', '-u', 'origin', 'main'); p.git('switch', '-qc', 'plan');
   p.write('src/app.js', '1'); p.git('add', 'src/app.js');
   p.edit('REQUIREMENTS.md', '## Later', '## Later\n\n- Mahnungen verschicken');
   assert.match(block(p.run().out, 'NOT SAVED'), /only in this folder/);
-  assert.match(p.run('save', 'Mahnungen kommen später').out, /no second copy/);
+  const r = p.run('save', 'Mahnungen kommen später'); assert.equal(r.code, 0, r.out); assert.match(r.out, /Saved on this computer, branch plan\. In the commit:\n- M\tREQUIREMENTS\.md/);
   assert.equal(p.git('log', '-1', '--name-only', '--format=%s').trim().split(/\n+/).join('|'), 'Mahnungen kommen später|REQUIREMENTS.md');
   assert.match(p.git('status', '--porcelain'), /A {2}src\/app\.js/);
-  assert.doesNotMatch(p.run().out, /NOT SAVED/);
-
-  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'spec-remote-'));
-  execFileSync('git', ['init', '-q', '--bare', remote]);
-  p.git('remote', 'add', 'origin', remote); p.git('push', '-q', '-u', 'origin', 'main');
-  p.edit('REQUIREMENTS.md', '- Mahnungen verschicken', '- Mahnungen per E-Mail verschicken');
-  assert.match(p.run('save', 'Per E-Mail').out, /pushed on branch spec\/plan\./);
-  assert.match(execFileSync('git', ['log', '--format=%s', 'spec/plan'], { cwd: remote, encoding: 'utf8' }), /^Per E-Mail/);
-  p.git('remote', 'set-url', 'origin', '/nowhere');
-  p.edit('REQUIREMENTS.md', '- Mahnungen per E-Mail verschicken', '- Mahnungen');
-  const failed = p.run('save', 'Kürzer');
-  assert.match(failed.out, /NOT PUSHED/); assert.notEqual(failed.code, 0);
   assert.match(block(p.run().out, 'NOT SAVED'), /1 commit is not pushed/);
+  assert.equal(execFileSync('git', ['branch', '--format=%(refname:short)'], { cwd: remote, encoding: 'utf8' }).trim(), 'main'); assert.equal(p.git('branch', '--show-current').trim(), 'plan');
 });
 
 test('save sets up Git where there is none', () => {
@@ -431,6 +418,6 @@ test('save sets up Git where there is none', () => {
   fs.rmSync(path.join(p.dir, '.git'), { recursive: true });
   assert.match(p.run().out, /Nothing here is kept in Git/);
   execFileSync('git', ['init', '-q'], { cwd: p.dir }); p.git('config', 'user.name', 'x'); p.git('config', 'user.email', 'x@example.org');
-  assert.match(p.run('save', 'Anfang').out, /Saved in this folder/);
+  assert.match(p.run('save', 'Anfang').out, /Saved on this computer/);
   assert.match(p.git('log', '--format=%s'), /Anfang/);
 });

@@ -24,7 +24,7 @@ description: Cuts approved requirements, changes, removals and open questions in
 
 - **Changed criterion or rule:** an unfinished package takes it over by itself, a finished one needs a new package. It names a rule under "Renews"; "Check" says how to see that all places are renewed.
 - **Open question** for a trial or a certain person: kind `clarify`. What the answer decides is cut then; its goal says so.
-- **Wish across topics:** its packages name each other under `Released with`, then none goes out alone.
+- **Wish across topics:** all goes out together, so none of its packages goes out alone.
 - **Held for "Not foreseen":** spec-requirements settles it. A new criterion goes into this package or, if it can be tried out by itself, a new one.
 - **Held or wrongly cut:** read "Held because". If the plan does not hold, its subject changes it first. After a third round decide the way anew instead of repairing; then `building`, round 0. Wrongly cut: cut anew, `ready`, round 0.
 

@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // Adds the structure of the specification to a project: node setup.mjs <project folder>
-// Can run again. It renews the check script and the marked part of the two shared files, each after a copy of what is not in Git. Everything else that exists stays as it is.
+// Can run again. It renews the check script and the marked part of the two shared files if nobody has changed them since. Everything else that exists stays as it is.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const source = fileURLToPath(new URL('../assets/project/', import.meta.url));
@@ -13,7 +12,7 @@ if (!folder || !fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
   console.error('Usage: node setup.mjs <existing project folder>');
   process.exit(1);
 }
-const SCRIPT = path.join('scripts', 'spec-check.mjs'), MARKED = { [path.join('docs', 'PLANNING_RULES.md')]: /<!-- planning-rules:[\s\S]*?<!-- \/planning-rules -->/, [path.join('docs', 'WHAT_WEIGHS.md')]: /<!-- what-weighs:[\s\S]*?<!-- \/what-weighs -->/ };
+const SCRIPT = path.join('scripts', 'spec-check.mjs'), MARKED = { [path.join('docs', 'PLANNING_RULES.md')]: /<!-- planning-rules:[\s\S]*?<!-- \/planning-rules.*-->/, [path.join('docs', 'WHAT_WEIGHS.md')]: /<!-- what-weighs:[\s\S]*?<!-- \/what-weighs.*-->/ };
 
 // What has the same name but is not ours would be run or read as if it were. So nothing is added until that is settled.
 const OURS = { [SCRIPT]: /Checks and refreshes the specification without AI/, ...MARKED };
@@ -30,7 +29,6 @@ if (foreign.length) {
   process.exit(1);
 }
 
-const git = (...a) => { try { return execFileSync('git', ['-C', folder, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }); } catch { return null; } };
 // A link would change files of another project.
 const leadsOut = (f) => {
   let at = path.join(folder, f);
@@ -38,14 +36,11 @@ const leadsOut = (f) => {
   const home = fs.realpathSync(folder);
   try { const real = fs.realpathSync(at); return real !== home && !real.startsWith(home + path.sep); } catch { return true; }
 };
-// Where the version before can be found, if somebody had changed it here.
-const keepCopy = (f, now) => {
-  if (git('show', `HEAD:./${f.split(path.sep).join('/')}`) === now) return 'it is in Git';
-  const inGit = git('rev-parse', '--git-common-dir')?.trim(), dir = inGit ? path.resolve(folder, inGit, 'spec-backup') : path.join(folder, '.spec-backup'), to = path.join(dir, `${createHash('sha256').update(now).digest('hex').slice(0, 10)}-${path.basename(f)}`);
-  fs.mkdirSync(dir, { recursive: true });
-  if (!fs.existsSync(to)) fs.copyFileSync(path.join(folder, f), to);
-  return path.relative(folder, to);
-};
+// What is installed carries a seal of itself. Only if it still fits, nobody has changed it, and a newer version may take its place.
+const MARK = / *(?:\/\/ )?sealed [0-9a-f]{12}(?= -->|\s*$)/, bare = (t) => t.replace(MARK, '').replace(/\r\n/g, '\n').trimEnd();
+const sealOf = (t) => `sealed ${createHash('sha256').update(bare(t)).digest('hex').slice(0, 12)}`;
+const sealed = (t) => (/-->$/.test(t) ? t.replace(/ -->$/, ` ${sealOf(t)} -->`) : `${t.trimEnd()}\n// ${sealOf(t)}\n`);
+const untouched = (t) => t.match(MARK)?.[0].trim().replace(/^\/\/ /, '') === sealOf(t);
 
 const files = fs.readdirSync(source, { recursive: true }).map(String).filter((f) => fs.statSync(path.join(source, f)).isFile()).sort();
 const away = [...files, ...['requirements', 'decisions', 'packages'].map((d) => path.join('docs', d))].filter(leadsOut);
@@ -53,20 +48,21 @@ if (away.length) {
   console.error(`STOPPED, nothing was added. A link leads out of the project: ${away.join(', ')}. Ask the person whether the specification may have its own folder here.`);
   process.exit(1);
 }
+const kept = [];
 for (const file of files) {
-  const target = path.join(folder, file), fresh = fs.readFileSync(path.join(source, file), 'utf8');
+  const target = path.join(folder, file), newer = path.join(source, file), fresh = fs.readFileSync(newer, 'utf8'), marked = MARKED[file];
   const old = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
-  let next = fresh, word = 'added';
-  if (old !== null) {
-    word = 'renewed';
-    const marked = MARKED[file];
-    if (marked) {
-      next = old.replace(marked, () => fresh.match(marked)[0]);
-    } else if (file !== SCRIPT) { next = old; word = old !== fresh && file.includes('templates') ? 'kept, but there is a newer version to compare with:' : 'kept'; }
-    if (next === old && word === 'renewed') word = 'kept';
-  }
-  if (old !== null && next !== old) word = `renewed (before: ${keepCopy(file, old)}; had somebody changed it here? Then tell them)`;
+  let next = old, word = 'kept';
+  if (old === null) { next = marked ? fresh.replace(marked, sealed) : file === SCRIPT ? sealed(fresh) : fresh; word = 'added'; }
+  else if (marked || file === SCRIPT) {
+    const part = marked ? old.match(marked)[0] : old, now = marked ? fresh.match(marked)[0] : fresh;
+    if (bare(part) !== bare(now)) { if (untouched(part)) { next = marked ? old.replace(marked, () => sealed(now)) : sealed(now); word = 'renewed'; } else kept.push(`${file}. The newer version: ${newer}`); }
+  } else if (old !== fresh && file.includes('templates')) word = `kept, the newer version to compare with is ${newer}:`;
   if (next !== old) { fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, next); }
   console.log(`${word} ${file}`);
 }
 for (const dir of ['requirements', 'decisions', 'packages']) fs.mkdirSync(path.join(folder, 'docs', dir), { recursive: true });
+if (kept.length) {
+  console.error(`NOT RENEWED, because nobody can tell whether somebody changed it here:\n- ${kept.join('\n- ')}\nCompare both. Nobody changed it on purpose? Delete it, in the two shared files only the marked part with its marks, and run this again. Otherwise move what they wrote to another place first.`);
+  process.exitCode = 1;
+}

@@ -33,7 +33,7 @@
 - Applies to: {{the first criterion people use for real}}
 - Source: {{...}}
 
-- Publish: `node scripts/spec-check.mjs --release && {{command}}`{{, with several stages at once `--release "<stage title>"`}}
+- Publish: `node scripts/spec-check.mjs --release && {{command}}`
 - Return to the previous version: `{{command}}`, data: {{what happens to it}}
 
 ## Risks and Technical Debts

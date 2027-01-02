@@ -48,7 +48,7 @@ And verlangt es dafür weder Schritte noch Rollen noch Störungen; was dort Schw
 Given ein Fund
 When der Rahmen der Etappe steht
 Then ist er mit seiner Folge festgehalten: fertiges Produkt, anderer Weg, kleinerer Umfang, früher Versuch oder geänderte Zusage
-And verschwindet keine Notiz über Schwieriges: Das Prüfskript sichert erst, wenn zu jeder wegfallenden gesagt ist, welche Kennung sie jetzt trägt oder warum sie nicht mehr gilt; eine anders lautende zeigt es neben der alten
+And verschwindet keine Notiz über Schwieriges unbemerkt: Beim Sichern nennt das Prüfskript jede, die nicht mehr wörtlich dasteht, und der Skill prüft, wo sie jetzt steht oder warum sie nicht mehr gilt
 And steht bei jeder Gefahr, die unter „Später“ vermerkt ist, warum sie mit dem, was jetzt gebaut wird, noch nicht eintreten kann; sonst ist sie ein Fund dieser Etappe
 And steht eine kleinere Schwierigkeit, die keinen Umbau verlangt, wenigstens als Kriterium in der Anforderung.
 ```

@@ -12,6 +12,8 @@ In einer weiteren Probe wurde die Etappe schon nach den Anforderungen freigegebe
 
 In einer Probe brachten die Korrekturen nach dem Lesen mindestens vier der sechs größten Fehler erst hinein, denn danach las niemand mehr. Eine zweite Lesung kostet mehr als ein Viertel der ganzen Planung. Deshalb rechnet nach, wer ändert, und nur an dem, was er geändert hat.
 
+Eine Zeit lang zeigte eine zweite Seite nur die Unterschiede zur ersten, und ein „Ja, aber“ galt ohne neue Seite. Dabei rutschten Einschränkungen und ungesehene Sätze durch. Jetzt gibt es nur eine vollständige Seite. Das kostet beim „Ja, aber“ ein zweites Lesen.
+
 source: user, delegated
 ## Acceptance criteria
 ### AC-PLAN-29 – Widersprüche sind gelöst
@@ -38,13 +40,14 @@ And ist danach jeder geänderte oder neue Satz an einem durchgerechneten Beispie
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
 Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments, das Ziel neben ihren eigenen Worten, sodass eine Abschwächung auffällt
-And besteht die Nachricht nur aus dem, was das Prüfskript aus den Dokumenten zusammenstellt, Zeile für Zeile und in dieser Reihenfolge, dazu Anrede, Beschriftungen und Schlussfrage, ganz in ihrer Sprache; sonst trägt es ihre Zustimmung nicht ein
-And legt es dem Skill vor dem Eintragen jedes Wort vor, das in keinem Dokument steht, denn ein „gilt nicht“ erkennt kein Skript
-And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da, wenn ein Irrtum schadet oder kostet; harmlose Zusätze sind in den Dokumenten gekennzeichnet und hier nur gezählt; vorher legt das Prüfskript dem Skill jeden im Wortlaut vor, damit keine Wahl mit Folgen darunter bleibt
-And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, offene Risiken im vollen Wortlaut, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
+And steht alles, was sie damit freigibt, im vollen Wortlaut da: Ziel, Etappe, Vorgaben, Risiken und jede Anforderung mit ihren Kriterien, geordnet unter deren Titeln, ohne Kennungen und Formatwörter, neben ihren eigenen Worten
+And stellt das Prüfskript diese Seite aus den Dokumenten zusammen; der Skill sendet sie unverändert, übersetzt nur die Beschriftungen und ergänzt Anrede und Schlussfrage
+And ist an Ort und Stelle gekennzeichnet, was niemand gesagt hat: als Annahme, wenn ein Irrtum schadet oder kostet, sonst als Zusatz
+And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, noch nicht angenommene Risiken, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
-And bekommt sie nach einer Änderung nur gezeigt, was seitdem anders ist, Neues im vollen Wortlaut, dazu nicht angenommene Risiken und Fragen, die etwas aufhalten; ein „Ja, aber“ gilt mit ihren Worten, ohne eine zweite Seite
-And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.
+And gilt ihr Ja nur für diesen Wortlaut: Was nicht darauf steht, ist nicht freigegeben, und hat sich seitdem etwas davon geändert, trägt das Prüfskript nichts ein
+And ändert ein „Ja, aber“ zuerst das Dokument; danach bekommt sie eine neue vollständige Seite, und die Anrede sagt, was daran anders ist
+And erscheint nicht noch einmal, was sie früher schon freigegeben hat und was gleich geblieben ist.
 ```
 ### AC-PLAN-43 – Eine Freigabe je Etappe, am Ende
 

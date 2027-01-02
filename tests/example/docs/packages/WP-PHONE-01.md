@@ -15,7 +15,7 @@ Danach ist bestätigt, dass der Ladendienst die Liste auch mit VoiceOver benutze
 Jemand vom Ladendienst mit eigenem iPhone, etwa zehn Minuten.
 
 ## Criteria
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal epdgpc) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal zyckwp) -->
 
 ### AC-LOAN-06 – Auf dem iPhone mit Vorlesefunktion bedienbar
 - From: [Liste für den Ladendienst (FR-LOAN-03)](../requirements/FR-LOAN-03.md)
@@ -30,3 +30,4 @@ When der Ladendienst die Liste durchgeht
 Then liest VoiceOver zu jeder Zeile zuerst den Gegenstand und dann den Namen vor.
 ```
 <!-- end -->
+<!-- entry epdgpc -->

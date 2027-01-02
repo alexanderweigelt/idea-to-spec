@@ -19,7 +19,7 @@ Ein Mitglied gibt seine Adresse ein, öffnet den Link aus der E-Mail und sieht d
 Zwei Mitglieder und fünf Gegenstände als Testdaten. E-Mails landen beim Testen in einem Ordner statt im Netz.
 
 ## Criteria
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal goxoss) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal azksyj) -->
 
 ### AC-MEMBER-01 – Der Link meldet an
 - From: [Anmelden mit einem Link per E-Mail (FR-MEMBER-01)](../requirements/FR-MEMBER-01.md)
@@ -35,6 +35,7 @@ Then ist es dort angemeldet und sieht die Liste der Gegenstände
 And führt derselbe Link beim zweiten Öffnen nur zur Anmeldeseite mit der Möglichkeit, einen neuen anzufordern.
 ```
 <!-- end -->
+<!-- entry cpvznw -->
 
 ### AC-MEMBER-02 – Unbekannte Adressen verraten nichts
 - From: [Anmelden mit einem Link per E-Mail (FR-MEMBER-01)](../requirements/FR-MEMBER-01.md)
@@ -47,9 +48,10 @@ When jemand sie eingibt
 Then erscheint derselbe Text wie bei einem Mitglied, und es wird keine E-Mail verschickt.
 ```
 <!-- end -->
+<!-- entry ihbgqr -->
 
 ## Rules
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal bdipbk) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal cnouam) -->
 
 ### LEG-DATA-01 – Nur nötige Daten der Mitglieder
 - From: [LEGAL.md](../../LEGAL.md#leg-data-01--nur-nötige-daten-der-mitglieder)
@@ -57,6 +59,7 @@ Then erscheint derselbe Text wie bei einem Mitglied, und es wird keine E-Mail ve
 <!-- wording mflrxt -->
 Gespeichert werden Name, E-Mail-Adresse und Reservierungen. Reservierungen werden 12 Monate nach dem Öffnungstag gelöscht.
 <!-- end -->
+<!-- entry putczb -->
 
 ### UI-COLOR-01 – Farben haben feste Bedeutungen
 - From: [DESIGN.md](../../DESIGN.md#ui-color-01--farben-haben-feste-bedeutungen)
@@ -64,6 +67,7 @@ Gespeichert werden Name, E-Mail-Adresse und Reservierungen. Reservierungen werde
 <!-- wording arhros -->
 Text ist colors.text (#1B1B1B) auf colors.background (#FFFFFF), Knöpfe sind colors.primary (#1F5F4A) mit weißer Schrift, Fehler colors.error (#A32020). Jede Meldung sagt auch in Worten, was los ist.
 <!-- end -->
+<!-- entry yhbitx -->
 
 ### UI-TYPE-01 – Lesbar am kleinen Telefon
 - From: [DESIGN.md](../../DESIGN.md#ui-type-01--lesbar-am-kleinen-telefon)
@@ -71,6 +75,7 @@ Text ist colors.text (#1B1B1B) auf colors.background (#FFFFFF), Knöpfe sind col
 <!-- wording qczinn -->
 Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5). Bei 320 Pixel Breite und bei 200 % Schriftgröße ist nichts abgeschnitten. Bedienelemente sind mindestens 24 × 24 Pixel groß und mit der Tastatur erreichbar.
 <!-- end -->
+<!-- entry fdqqbs -->
 
 ### ARC-DATA-01 – Mitgliedsdaten gehören dem Thema Mitglieder
 - From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-data-01--mitgliedsdaten-gehören-dem-thema-mitglieder)
@@ -78,6 +83,7 @@ Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5
 <!-- wording mxbgws -->
 Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleihe“ speichert zu jeder Reservierung nur die Nummer des Mitglieds und liest den Namen dort nach. Niemand löscht ein Mitglied, solange es offene Reservierungen hat.
 <!-- end -->
+<!-- entry zkbzen -->
 
 ### ARC-RUN-01 – Starten und testen
 - From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-run-01--starten-und-testen)
@@ -86,6 +92,7 @@ Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleih
 - Starten: `npm start`
 - Testen: ein Paket mit `npm test -- <Datei>`, alles mit `npm test`
 <!-- end -->
+<!-- entry exfvun -->
 
 ### SEC-ACCESS-01 – Jede Anfrage prüft die Rechte auf dem Server
 - From: [SECURITY.md](../../SECURITY.md#sec-access-01--jede-anfrage-prüft-die-rechte-auf-dem-server)
@@ -93,6 +100,7 @@ Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleih
 <!-- wording ncwchs -->
 Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt „Nicht gefunden“, und es ändert sich nichts.
 <!-- end -->
+<!-- entry rignqw -->
 
 ### SEC-LOGIN-01 – Anmeldelinks taugen nur einmal
 - From: [SECURITY.md](../../SECURITY.md#sec-login-01--anmeldelinks-taugen-nur-einmal)
@@ -100,6 +108,7 @@ Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt �
 <!-- wording kqsxql -->
 Der Link enthält mindestens 128 Bit Zufall, gilt 30 Minuten und einmal. Gespeichert ist nur sein Hashwert. Nach fünf Anforderungen in einer Stunde für dieselbe Adresse geht keine weitere E-Mail hinaus.
 <!-- end -->
+<!-- entry dkcxfn -->
 
 ### ADR-STORE-01 – Eine Datenbankdatei auf dem Server
 - From: [decision record](../decisions/ADR-STORE-01.md)
@@ -107,3 +116,4 @@ Der Link enthält mindestens 128 Bit Zufall, gilt 30 Minuten und einmal. Gespeic
 <!-- wording lzyxio -->
 SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt.
 <!-- end -->
+<!-- entry ozwtbh -->

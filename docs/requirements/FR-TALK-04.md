@@ -27,8 +27,8 @@ And bekommt sie nur Fragen aus ihrem Fach.
 Given ein Gespräch, das nach einer Antwort abbricht
 When jemand später in einem neuen „Mach weiter“ sagt
 Then steht alles Beantwortete schon in den Dateien, und es geht beim nächsten offenen Schritt weiter, ohne Wiederholung
-And ist es vor jeder Nachricht ohne Rückfrage in Git gesichert, wo es einen gemeinsamen Speicherort gibt, auch dort, und getrennt vom Hauptstand, bis der Plan vollständig ist
-And zeigt das Prüfskript dem Skill vorher jede Datei, jeden Commit und das Ziel und lädt nur genau das hoch; fremde Arbeit darunter geht nur mit, wenn der Mensch zustimmt, und lässt sich das Ziel nicht feststellen, bleibt es beim Sichern auf diesem Rechner
+And ist es vor jeder Nachricht ohne Rückfrage in Git auf diesem Rechner gesichert, getrennt vom Hauptstand, bis der Plan vollständig ist
+And lädt der Skill es mit gewöhnlichem Git dorthin, wo das Projekt liegt, nachdem er angesehen hat, was mitgeht; fremde Arbeit geht nur mit, wenn der Mensch zustimmt
 And weist der Skill darauf hin, wenn die Dateien veraltet sind.
 ```
 ### AC-TALK-16 – Entschiedenes sehen und ändern

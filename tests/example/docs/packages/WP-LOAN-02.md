@@ -19,7 +19,7 @@ Der Ladendienst öffnet am Telefon die Liste für den nächsten Öffnungstag und
 - [Auf dem iPhone mit Vorlesefunktion bedienbar (AC-LOAN-06)](../requirements/FR-LOAN-03.md#ac-loan-06--auf-dem-iphone-mit-vorlesefunktion-bedienbar) – missing: ein iPhone; checked in [Liste mit Vorlesefunktion auf dem iPhone prüfen (WP-PHONE-01)](WP-PHONE-01.md)
 
 ## Criteria
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal qnohzr) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal xiwysr) -->
 
 ### AC-LOAN-05 – Alles für den nächsten Öffnungstag
 - From: [Liste für den Ladendienst (FR-LOAN-03)](../requirements/FR-LOAN-03.md)
@@ -35,6 +35,7 @@ Then sieht er genau die drei, jeweils mit Gegenstand und Name des Mitglieds
 And sieht ein Mitglied ohne Ladendienst diese Seite nicht, auch nicht über ihre Adresse.
 ```
 <!-- end -->
+<!-- entry ugbieh -->
 
 ### AC-LOAN-06 – Auf dem iPhone mit Vorlesefunktion bedienbar
 - From: [Liste für den Ladendienst (FR-LOAN-03)](../requirements/FR-LOAN-03.md)
@@ -47,9 +48,10 @@ When der Ladendienst die Liste durchgeht
 Then liest VoiceOver zu jeder Zeile zuerst den Gegenstand und dann den Namen vor.
 ```
 <!-- end -->
+<!-- entry crivkl -->
 
 ## Rules
-<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal nmabod) -->
+<!-- Inserted by scripts/spec-check.mjs from the linked files. Change it there, not here. (seal nbcalu) -->
 
 ### LEG-DATA-01 – Nur nötige Daten der Mitglieder
 - From: [LEGAL.md](../../LEGAL.md#leg-data-01--nur-nötige-daten-der-mitglieder)
@@ -57,6 +59,7 @@ Then liest VoiceOver zu jeder Zeile zuerst den Gegenstand und dann den Namen vor
 <!-- wording mflrxt -->
 Gespeichert werden Name, E-Mail-Adresse und Reservierungen. Reservierungen werden 12 Monate nach dem Öffnungstag gelöscht.
 <!-- end -->
+<!-- entry putczb -->
 
 ### UI-COLOR-01 – Farben haben feste Bedeutungen
 - From: [DESIGN.md](../../DESIGN.md#ui-color-01--farben-haben-feste-bedeutungen)
@@ -64,6 +67,7 @@ Gespeichert werden Name, E-Mail-Adresse und Reservierungen. Reservierungen werde
 <!-- wording arhros -->
 Text ist colors.text (#1B1B1B) auf colors.background (#FFFFFF), Knöpfe sind colors.primary (#1F5F4A) mit weißer Schrift, Fehler colors.error (#A32020). Jede Meldung sagt auch in Worten, was los ist.
 <!-- end -->
+<!-- entry yhbitx -->
 
 ### UI-TYPE-01 – Lesbar am kleinen Telefon
 - From: [DESIGN.md](../../DESIGN.md#ui-type-01--lesbar-am-kleinen-telefon)
@@ -71,6 +75,7 @@ Text ist colors.text (#1B1B1B) auf colors.background (#FFFFFF), Knöpfe sind col
 <!-- wording qczinn -->
 Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5). Bei 320 Pixel Breite und bei 200 % Schriftgröße ist nichts abgeschnitten. Bedienelemente sind mindestens 24 × 24 Pixel groß und mit der Tastatur erreichbar.
 <!-- end -->
+<!-- entry fdqqbs -->
 
 ### UI-STATE-01 – Leer, geklappt, schiefgegangen
 - From: [DESIGN.md](../../DESIGN.md#ui-state-01--leer-geklappt-schiefgegangen)
@@ -80,6 +85,7 @@ Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5
 - Geklappt: Die geänderte Zeile zeigt den neuen Stand, eine Meldung darüber nennt ihn in Worten.
 - Schiefgegangen: Die Meldung steht direkt beim Knopf, Eingaben bleiben erhalten.
 <!-- end -->
+<!-- entry ahfazy -->
 
 ### ARC-DATA-01 – Mitgliedsdaten gehören dem Thema Mitglieder
 - From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-data-01--mitgliedsdaten-gehören-dem-thema-mitglieder)
@@ -87,6 +93,7 @@ Fließtext: typography.body (fontFamily system-ui, fontSize 16px, lineHeight 1.5
 <!-- wording mxbgws -->
 Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleihe“ speichert zu jeder Reservierung nur die Nummer des Mitglieds und liest den Namen dort nach. Niemand löscht ein Mitglied, solange es offene Reservierungen hat.
 <!-- end -->
+<!-- entry zkbzen -->
 
 ### ARC-PUBLISH-01 – Veröffentlichen und zurückkehren
 - From: [ARCHITECTURE.md](../../ARCHITECTURE.md#arc-publish-01--veröffentlichen-und-zurückkehren)
@@ -95,6 +102,7 @@ Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleih
 - Veröffentlichen: `npm run release`; der Befehl beginnt mit `node scripts/spec-check.mjs --release` und sichert vorher die Datenbankdatei
 - Zurückkehren: `npm run rollback` startet die vorige Version mit der gesicherten Datei; spätere Reservierungen gehen dabei verloren und werden vorher ausgegeben
 <!-- end -->
+<!-- entry teyqbf -->
 
 ### SEC-ACCESS-01 – Jede Anfrage prüft die Rechte auf dem Server
 - From: [SECURITY.md](../../SECURITY.md#sec-access-01--jede-anfrage-prüft-die-rechte-auf-dem-server)
@@ -102,6 +110,7 @@ Name, E-Mail-Adresse und Rolle pflegt nur das Thema „Mitglieder“. „Ausleih
 <!-- wording ncwchs -->
 Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt „Nicht gefunden“, und es ändert sich nichts.
 <!-- end -->
+<!-- entry rignqw -->
 
 ### ADR-STORE-01 – Eine Datenbankdatei auf dem Server
 - From: [decision record](../decisions/ADR-STORE-01.md)
@@ -109,3 +118,4 @@ Wer ohne Anmeldung oder mit fremder Nummer etwas abruft oder ändert, bekommt �
 <!-- wording lzyxio -->
 SQLite über das in Node eingebaute Modul `node:sqlite`, weil es ohne zweiten Dienst auskommt.
 <!-- end -->
+<!-- entry ozwtbh -->
