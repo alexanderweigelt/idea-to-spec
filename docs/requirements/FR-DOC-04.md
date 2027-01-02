@@ -38,3 +38,11 @@ When das Skript es bemerkt
 Then zeigt es die Stelle und wer urteilen muss, und stuft selbst nichts als gleichbedeutend, erledigt oder unwichtig ein
 And heißt etwas nur dann „zugestimmt“, wenn jemand genau diesem Wortlaut zugestimmt hat; eine Technikregel, die niemand einzeln gesehen hat, gilt als vom Fach entschieden, nicht als von der Projektleitung zugestimmt; an einer neuen Annahme steht überall, dass sie noch niemand bestätigt hat.
 ```
+### AC-DOC-17 – Eigenes geht nie verloren
+```gherkin
+Given Text von Hand an einer Stelle, die das Skript erzeugt, oder eine beschädigte Marke
+When das Skript oder das Einrichten läuft
+Then bleibt dieser Text stehen, und das Skript nennt die Stelle und wohin er gehört
+And liegt von allem, was es ersetzt und was noch nicht in Git steht, vorher eine Kopie bereit, deren Ort es nennt
+And schreibt es nie durch eine Verknüpfung in einen Ordner außerhalb des Projekts, und ein abgelehnter Befehl ändert nichts.
+```

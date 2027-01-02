@@ -29,9 +29,10 @@ And gilt die Änderung im Zweifel als inhaltlich, und der Vermerk erlischt mit d
 ```gherkin
 Given eine gebaute Funktion, die gestrichen oder auf später verschoben wird
 When der zuständige Skill sie herausnimmt
-Then entsteht ein Rückbaupaket, das prüfbar sagt, was verschwindet, was bleibt und was mit vorhandenen Daten geschieht: behalten, übertragen, ausgeben oder löschen; weil die Anforderung schon gestrichen ist, stehen diese Prüfschritte im Paket selbst
+Then entsteht ein Rückbaupaket für alle Stellen, an denen sie eingebaut ist, das prüfbar sagt, was verschwindet, was bleibt und was mit vorhandenen Daten geschieht: behalten, übertragen, ausgeben oder löschen; weil die Anforderung schon gestrichen ist, stehen diese Prüfschritte im Paket selbst
 And zeigt das Prüfskript das Gestrichene als offen, bis dieses Paket abgenommen ist
-And hat die Projektleitung über die Daten entschieden, nachdem alle Themen und Fächer, die sie brauchen, gehört wurden.
+And hat die Projektleitung über die Daten entschieden, in ihren Worten festgehalten, nachdem alle Themen und Fächer, die sie brauchen, gehört wurden
+And verschwindet auch eine zugesagte Anforderung, die noch niemand gebaut hat, nur mit ihren Worten; sonst meldet das Prüfskript sie.
 ```
 ### AC-LIFE-08 – Eine geänderte Grundlage erreicht alles Gebaute
 ```gherkin

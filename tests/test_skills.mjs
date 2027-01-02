@@ -194,7 +194,7 @@ test('striking something built needs a removal that says what happens to the dat
   p.write(p.pkg('WP-LOAN-04'), head);
   let r = p.run();
   for (const x of [/does not say what stays/, /existing data/, /nobody can check it/]) assert.match(r.out, x);
-  p.edit(p.pkg('WP-LOAN-04'), '## Removes', '## What stays\n\nReservieren.\n\n## Data\n\nKeep: vorhandene Reservierungen bleiben. Decided by: project-lead\n\n## Check\n\nGiven eine Reservierung, When Anna sie öffnet, Then gibt es keinen Knopf.\n\n## Removes');
+  p.edit(p.pkg('WP-LOAN-04'), '## Removes', '## What stays\n\nReservieren.\n\n## Data\n\nKeep: vorhandene Reservierungen bleiben. Decided by: project-lead ("die bleiben")\n\n## Check\n\nGiven eine Reservierung, When Anna sie öffnet, Then gibt es keinen Knopf.\n\n## Removes');
   r = p.run(); assert.doesNotMatch(r.out, /TO FIX/);
   assert.match(p.read(p.pkg('WP-LOAN-04')), /Zurückgenommen heißt wieder frei[\s\S]*Then kann Ben sie sofort/);
   assert.match(p.read(p.pkg('WP-LOAN-04')), /### SEC-ACCESS-01/);
@@ -234,7 +234,7 @@ test('an outdated or partial copy is noticed', () => {
 });
 
 test('what is unchecked stays visible and stops a release until checked or accepted', () => {
-  const finishAll = () => { const p = built(); p.finish('WP-LOAN-02'); p.finish('WP-STAGE-01'); return p; };
+  const finishAll = () => { const p = built(); p.finish('WP-LOAN-02'); p.finish('WP-STAGE-01'); p.finish('WP-REAL-01', '\n- Outcome: passed'); return p; };
   const p = finishAll(); let r = p.run();
   assert.match(block(r.out, 'UNCHECKED'), /AC-LOAN-06\), built in .*to be checked by .*WP-PHONE-01/);
   assert.match(r.out, /To clarify.*: Liste mit Vorlesefunktion/);
@@ -244,8 +244,8 @@ test('what is unchecked stays visible and stops a release until checked or accep
   assert.match(p.run().out, /Everything specified is built and accepted/);
 
   const q = finishAll();
-  assert.match(q.run('risk', 'AC-LOAN-06', '--by', 'delegated', '--why', 'x').out, /project-lead/);
-  q.run('risk', 'AC-LOAN-06', '--by', 'project-lead', '--why', 'Zurzeit nutzt es niemand mit VoiceOver.');
+  assert.match(q.run('risk', 'AC-LOAN-06', '--by', 'delegated', '--said', 'x').out, /project-lead/);
+  q.run('risk', 'AC-LOAN-06', '--by', 'project-lead', '--said', 'Zurzeit nutzt es niemand mit VoiceOver.');
   fs.rmSync(path.join(q.dir, q.pkg('WP-PHONE-01')));
   assert.equal(q.run('--release').code, 0); assert.match(q.read('docs/packages/README.md'), /## Accepted risks/);
   q.edit('docs/requirements/FR-LOAN-03.md', 'zuerst den Gegenstand', 'zuerst den Namen');

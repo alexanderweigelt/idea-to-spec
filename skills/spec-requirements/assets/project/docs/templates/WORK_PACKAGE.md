@@ -4,6 +4,7 @@
 - Status: ready
 - Round: 0
 - Needs: {{package IDs, or delete the line}}
+- Released with: {{package IDs that may only go out together with this one, or delete the line}}
 
 ## Goal
 

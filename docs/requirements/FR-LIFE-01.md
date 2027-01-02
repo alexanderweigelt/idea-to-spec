@@ -29,7 +29,7 @@ And gilt der Auftrag des Menschen als Freigabe genau dieser Änderung, während 
 Given ein Wunsch wie „Konto löschen“, der mehrere Themen betrifft
 When er eingearbeitet wird
 Then steht in jedem Thema nur dessen Teil und Gemeinsames einmal in der Grundlage
-And werden alle Teile erst zusammen veröffentlicht.
+And werden alle Teile erst zusammen veröffentlicht; das steht an ihren Paketen so, dass das Prüfskript es durchsetzt.
 ```
 ### AC-LIFE-04 – Jetzt oder später
 ```gherkin

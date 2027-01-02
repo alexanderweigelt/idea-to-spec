@@ -4,6 +4,7 @@
 - Status: ready
 - Round: 0
 - Needs: {{the package that built what is checked, or delete the line}}
+- Tried by: {{the role from "Users" who does this work today and plays their worst cases; otherwise delete the line}}
 
 ## Goal
 

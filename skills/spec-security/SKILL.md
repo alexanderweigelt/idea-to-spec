@@ -16,7 +16,7 @@ description: Finds threats to the next part of a web product and settles measure
 3. **Go through each real day** as an attacker, a careless and a former member. At level 2 ask the six STRIDE questions for every data flow. Keep only threats possible here.
 4. **Each severe threat gets a measure or an accepted risk,** any other a measure only if the level demands it. Look the measure up for the chosen technology and version; without a source it is not a rule.
 5. **Write SECURITY.md** from [assets/SECURITY.md](assets/SECURITY.md). Rules say with which input which reaction can be seen.
-6. **A risk instead of a measure:** show the project lead what could happen, how likely, and the measure's cost. Write `### SEC-RISK-01 – ...` with "Applies to: planning" and record it with `risk`.
+6. **A risk instead of a measure:** show the project lead what could happen, how likely, and the measure's cost. Write `### SEC-RISK-01 – ...` with "Applies to: planning" and record it with `risk ... --said "<their words>"`.
 7. **Other subjects:** a measure that changes a view, a function or the technology is an open question in their document. Roles and rights stand in the requirements.
 8. **Licences and dependencies:** name what may not be used and how known holes are noticed.
 

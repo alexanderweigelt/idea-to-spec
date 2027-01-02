@@ -30,10 +30,16 @@ export function project({ empty = false } = {}) {
     // The project lead answers the page the script prints, unless the test says what they answered.
     run: (...a) => {
       if (a[0] === 'approve' && a.includes('project-lead') && !a.includes('--message') && !a.includes('--said')) a.push('--message', p.message(...a.slice(1).filter((x) => !x.startsWith('--') && x !== 'project-lead')));
+      let r = p.once(...a);
+      // They look at what it shows and mean it. What it shows and that it stops first is tested with "once".
+      for (const [word, flag] of [['approve', '--asked'], ['save', '--ok']]) { const code = r.out.match(new RegExp(`${flag} ([a-z]{6})`)); if (a[0] === word && code && !a.includes(flag)) { const first = r.out; r = p.once(...a, flag, code[1]); r.out = `${first}\n${r.out}`; } }
+      return r;
+    },
+    once: (...a) => {
       const r = spawnSync('node', ['scripts/spec-check.mjs', ...a], { cwd: dir, encoding: 'utf8' }); assert.equal(r.stderr.includes('    at '), false, r.stderr); return { out: r.stdout + r.stderr, page: r.stdout, code: r.status };
     },
     // The page to agree to, its places filled in.
-    message: (...what) => { const f = path.join(os.tmpdir(), `${path.basename(dir)}.md`); fs.writeFileSync(f, p.run('ask', ...what).page.replace(/\{\{([^}]*)\}\}/g, 'Text')); return f; },
+    message: (...what) => { const f = path.join(os.tmpdir(), `${path.basename(dir)}.md`); fs.writeFileSync(f, p.run('ask', ...what).page.replace(/\{\{([^}]*)\}\}/g, '$1')); return f; },
     commit: (m = 'x') => { git('add', '-A'); git('commit', '-q', '--allow-empty', '-m', m); },
     pkg: (id) => `docs/packages/${id}.md`,
     set: (id, from, to) => p.edit(`docs/packages/${id}.md`, `Status: ${from}`, `Status: ${to}`),

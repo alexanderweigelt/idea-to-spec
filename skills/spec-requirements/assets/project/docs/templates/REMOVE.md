@@ -18,7 +18,7 @@
 
 ## Data
 
-{{Begin with keep, transfer, export, delete or none, then explain.}} Decided by: {{project-lead, once they have decided}}
+{{Begin with keep, transfer, export, delete or none, then explain.}} Decided by: {{once they have decided: project-lead ("their words")}}
 
 ## Check
 

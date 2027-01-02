@@ -38,11 +38,12 @@ And ist danach jeder geänderte oder neue Satz an einem durchgerechneten Beispie
 Given die Bitte um Freigabe
 When die Projektleitung sie liest
 Then stehen Ziel, Umfang und Ausschlüsse dort im Wortlaut des Dokuments, das Ziel neben ihren eigenen Worten, sodass eine Abschwächung auffällt
-And besteht die Nachricht nur aus dem, was das Prüfskript aus den Dokumenten zusammenstellt, dazu Anrede und Schlussfrage, ganz in ihrer Sprache; sonst trägt es ihre Zustimmung nicht ein
+And besteht die Nachricht nur aus dem, was das Prüfskript aus den Dokumenten zusammenstellt, Zeile für Zeile und in dieser Reihenfolge, dazu Anrede, Beschriftungen und Schlussfrage, ganz in ihrer Sprache; sonst trägt es ihre Zustimmung nicht ein
+And legt es dem Skill vor dem Eintragen jedes Wort vor, das in keinem Dokument steht, denn ein „gilt nicht“ erkennt kein Skript
 And steht jede Vorgabe im vollen Satz neben den Worten der Projektleitung, und was niemand gesagt hat, steht einzeln als Annahme da, wenn ein Irrtum schadet oder kostet; harmlose Zusätze sind in den Dokumenten gekennzeichnet und hier nur gezählt; vorher legt das Prüfskript dem Skill jeden im Wortlaut vor, damit keine Wahl mit Folgen darunter bleibt
 And sieht sie in derselben einzigen Nachricht ungelöste schwere Schwierigkeiten, je spätere Funktion in einer Zeile, Grenzen der Zusagen, offene Risiken im vollen Wortlaut, offene Fragen als Fragen und jede seit ihrer letzten Zustimmung geänderte Zusage oder Änderung am Ziel, bisher und künftig; fiel die unbeteiligte Lesung aus, steht auch das da
 And erfährt sie in einem Satz, was die Fächer selbst entschieden haben, und einzeln, was sie davon im Ergebnis bemerkt, bezahlt, laufend pflegen muss oder später schwer ändern kann
-And bekommt sie nach einer Änderung nur gezeigt, was seitdem anders ist; ein „Ja, aber“ gilt mit ihren Worten, ohne eine zweite Seite
+And bekommt sie nach einer Änderung nur gezeigt, was seitdem anders ist, Neues im vollen Wortlaut, dazu nicht angenommene Risiken und Fragen, die etwas aufhalten; ein „Ja, aber“ gilt mit ihren Worten, ohne eine zweite Seite
 And gilt ihr Ja nur dafür: Was sie nicht gesehen hat, vor allem ältere Annahmen, bleibt offen, und das Prüfskript nennt es.
 ```
 ### AC-PLAN-43 – Eine Freigabe je Etappe, am Ende

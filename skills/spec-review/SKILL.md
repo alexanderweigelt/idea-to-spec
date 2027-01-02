@@ -24,9 +24,9 @@ Only you may change the documents of several subjects.
    > No wishes, no style, no changes.
 
 4. **Resolve.** Judge each yourself. A severe one becomes a criterion or an example in one, never a longer rule. Unclear only: reword it in place. List 2: mark it, name the ID, correct "Applies to". Drop the rest. Nobody reads your corrections: calculate through each new or changed statement (`git diff`), as the planning rules say.
-5. **Legal questions** still open: the project lead decides on each risk. Accepted, it becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk`.
+5. **Legal questions** still open: the project lead decides on each risk. Accepted, it becomes `### LEG-RISK-01 – ...` with "Applies to: planning", recorded with `risk` and their words.
 6. **Ask for approval** of the stage title with the page `ask` prints. All yours to decide? `delegated`.
-7. **Record it:** `node scripts/spec-check.mjs approve "<stage title>" --by project-lead --message <file with what you sent>`, for a change only its IDs. "Yes, but ...": change it and add `--said "<their words>"`. More changed than they said? Send only that: `ask ... --since <page>`. Somebody else looks after a subject? They approve their rules.
+7. **Record it:** `node scripts/spec-check.mjs approve "<stage title>" --by project-lead --message <file with what you sent>`, for a change only its IDs. It first prints every word of the message that stands in no document: does one take something back or promise more? Otherwise repeat with its `--asked`. "Yes, but ...": change it and add `--said "<their words>"`. More changed than they said? Send only that: `ask ... --since <page>`. Somebody else looks after a subject? They approve their rules.
 
 **Done when** the approval is recorded and the script has nothing to fix.
 

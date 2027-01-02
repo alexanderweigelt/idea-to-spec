@@ -15,6 +15,7 @@ Given eine Änderung, die ein Kriterium erleichtert, eine Vorgabe lockert oder d
 When noch niemand zugestimmt hat
 Then bleibt der alte Wortlaut stehen, und die Änderung ist nur ein Vorschlag mit dem bisherigen und dem künftigen Satz untereinander, in beiden sind die abweichenden Wörter hervorgehoben, ohne Streichungen und Pfeile
 And trägt das Prüfskript die Zustimmung nur mit der gezeigten Nachricht ein oder mit den Worten, in denen der Mensch die Änderung selbst verlangt oder einen gezeigten Vorschlag gewählt hat; das gilt auch für ein einzelnes Kriterium
+And trägt es nur ein, was diese Nachricht wirklich gezeigt hat, auch bei der Regel eines anderen Fachs
 And wird, was er so entschieden hat, nicht noch einmal zur Freigabe vorgelegt.
 ```
 ### AC-TALK-18 – Neues wartet

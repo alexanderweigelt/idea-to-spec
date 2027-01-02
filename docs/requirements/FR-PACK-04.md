@@ -30,9 +30,12 @@ When es niemand prüfen kann oder will
 Then legt der Agent der Projektleitung die möglichen Folgen vor, und sie lässt es prüfen, ändert die Zusage oder nimmt das Risiko mit Grund an
 And steht die Annahme sichtbar an derselben Stelle, und kein Agent trifft sie selbst.
 ```
-### AC-PACK-15 – Nichts Ungeprüftes geht unbemerkt hinaus
+### AC-PACK-15 – Hinaus geht nur, was nachweislich geprüft ist
 ```gherkin
-Given ein gebautes Kriterium oder eine gebaute Regel, weder geprüft noch als Risiko angenommen
+Given eine Etappe oder das ganze Projekt
 When eine Veröffentlichung startet, auch eine automatische
-Then hält das Prüfskript sie auf und nennt die Stelle.
+Then lässt das Prüfskript sie nur zu, wenn für jedes Kriterium und jede Regel das letzte Ergebnis „geprüft“ lautet, mit dem heutigen Wortlaut, oder die Projektleitung das Risiko angenommen hat
+And muss alles freigegeben, jedes Paket fertig, jeder gescheiterte Versuch beantwortet, jedes Risiko angenommen und der Versuch des Betroffenen bestanden sein
+And hält alles, was es nicht lesen oder nicht zuordnen kann, die Veröffentlichung auf; es nennt jede Stelle
+And hält eine andere Etappe nichts auf, es sei denn, beide dürfen nur zusammen hinaus.
 ```

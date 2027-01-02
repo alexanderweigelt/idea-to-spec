@@ -18,13 +18,13 @@ description: Cuts approved requirements, changes, removals and open questions in
 5. **Can it be done** with only what is finished before it: built, and every criterion and rule checked with available devices, data and access? What nobody can check goes under "Unchecked" and, also when an acceptance left it there, into a clarifying package, one per person or device.
 6. **Look once at the whole cut.** Merge what is tried out in one go.
 7. **Several packages?** The last has the kind `stage`: somebody uninvolved plays the real days, with what was built before.
-8. **Before real use,** after the first package useful by itself: a clarifying package in which somebody who does this work repeats their most annoying case with their own material, in a large project one for each main role.
+8. **Before real use,** after the first package useful by itself: a clarifying package in which somebody who does this work repeats their most annoying case with their own material, in a large project one for each main role. `Tried by` names the role; without it passed, no release.
 
 **Special packages**
 
 - **Changed criterion or rule:** an unfinished package takes it over by itself, a finished one needs a new package. It names a rule under "Renews"; "Check" says how to see that all places are renewed.
 - **Open question** for a trial or a certain person: kind `clarify`. What the answer decides is cut then; its goal says so.
-- **Wish across topics:** its packages' goals say that they are released only together.
+- **Wish across topics:** its packages name each other under `Released with`, then none goes out alone.
 - **Held for "Not foreseen":** spec-requirements settles it. A new criterion goes into this package or, if it can be tried out by itself, a new one.
 - **Held or wrongly cut:** read "Held because". If the plan does not hold, its subject changes it first. After a third round decide the way anew instead of repairing; then `building`, round 0. Wrongly cut: cut anew, `ready`, round 0.
 
