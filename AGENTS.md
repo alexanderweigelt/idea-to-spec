@@ -7,17 +7,16 @@ Instructions for anyone – human or AI agent – working on this repository.
 | Task | Read |
 |---|---|
 | Decide whether a change is right | [REQUIREMENTS.md](REQUIREMENTS.md) – the single benchmark of this project |
-| Look up one requirement | `docs/requirements/<ID>.md` |
-| Write a new requirement | [docs/REQUIREMENT_TEMPLATE.md](docs/REQUIREMENT_TEMPLATE.md) |
-| Work on the prompts (the product) | [lib/](lib/README.md) |
-| Test the prompts (static check, scenario runs with cost limit) | [skills/test-prompts/SKILL.md](skills/test-prompts/SKILL.md) |
-| Understand IDs and the state of the specification | [README.md](README.md) (sections "IDs lesen" and "Specification") |
+| Look up or write one requirement | `docs/requirements/<ID>.md`, [template](docs/REQUIREMENT_TEMPLATE.md) |
+| Change a skill, its templates or the check script | `skills/spec-*/`, then `node --test tests/*.mjs` |
+| Look at the old prompts, superseded and kept for reference | [lib/](lib/README.md) |
+| Test the old prompts (static check, scenario runs with cost limit) | [skills/test-prompts/SKILL.md](skills/test-prompts/SKILL.md) |
 
 Open points are recorded as OQ in REQUIREMENTS.md, never in this file.
 
 ## Rules for collaboration
 
-1. REQUIREMENTS.md is the benchmark and the blueprint; lib/ is generated from it. Never fix lib/ directly: adjust, add or remove requirements instead, preferring a careful change to an existing entry, so that a rebuild of lib/ meets every requirement again. Measure every change against REQUIREMENTS.md, not against the previous version.
+1. REQUIREMENTS.md is the benchmark and the blueprint; the skills are derived from it. Change the requirement first, then the skill. lib/ is no longer maintained. Measure every change against REQUIREMENTS.md, not against the previous version.
 2. Check first, then implement. If a request harms the goal, state your concern in one sentence and ask. The human decides.
 3. Cause, not patch. When there is a problem, name the cause first. Rework the affected part instead of appending something.
 4. No growth without reason. Before every addition, check whether something can be replaced or removed instead.
@@ -34,4 +33,4 @@ Open points are recorded as OQ in REQUIREMENTS.md, never in this file.
 
 ## House rule
 
-- Never record the name of the person who made a decision – not in this repository and not in anything produced with the prompts in lib/. Record the source as a role: user, given, standard or delegated.
+- Never record the name of the person who made a decision – not in this repository and not in anything produced with the skills. Record the source as a role: user, given, standard or delegated.

@@ -1,6 +1,6 @@
 ---
 name: test-prompts
-description: Test the prompts in lib/ against REQUIREMENTS.md – static check (free) and automatic scenario runs with a simulated user and a hard cost limit. Use when lib/ or a scenario changed, or when asked to test a prompt.
+description: Test the superseded prompts in lib/ against their old criteria in tests/fixtures/requirements – static check (free) and automatic scenario runs with a simulated user and a hard cost limit. Use when lib/ or a scenario changed, or when asked to test a prompt.
 ---
 
 # Test the prompts
@@ -25,7 +25,7 @@ Works with any agent or by hand: every step is a plain shell command. The agent 
 
 5. **Report.** Read only `tests/runs/<latest>/summary.md` (not the transcripts – they cost tokens). Report: result per run, rounds and questions, unmet checks with their IDs and quotes, cost and time. The human reviews samples in `dialog.md` (readable conversation) and `outputs/` (files, `zusammenfassung.md`, or `LEER.md` with the reason).
 
-Each run ends as **passed**, **failed** (regular end, a criterion or trap not met), **error** (technical, e.g. invalid or incomplete judge verdict, or invalid because the judge found that the simulated user raised a trap first: `user_leaked`) or **aborted** (cost, time or output limit; the transcript up to that point is kept). With `--runs N` the start gets an **overall verdict** in `summary.md`: passed when every criterion (and the regular end, and the script check where it decides) is met in more than half of the runs and every trap is raised in time in every run. REQUIREMENTS.md is the benchmark, so no earlier run is needed as a reference; the majority absorbs the judge's swings in borderline cases. After a change to REQUIREMENTS.md and a rebuild of `lib/`, confirm it locally with `--runs 3` per scenario. A trap counts as raised only if the judge quotes it from the AI answer of the round it names. Exit code: 0 overall passed, 1 not passed, 2 error or aborted (with `--gate traps` also: a run without a regular end). Only 0 passes the gate. Nothing is restarted automatically.
+Each run ends as **passed**, **failed** (regular end, a criterion or trap not met), **error** (technical, e.g. invalid or incomplete judge verdict, or invalid because the judge found that the simulated user raised a trap first: `user_leaked`) or **aborted** (cost, time or output limit; the transcript up to that point is kept). With `--runs N` the start gets an **overall verdict** in `summary.md`: passed when every criterion (and the regular end, and the script check where it decides) is met in more than half of the runs and every trap is raised in time in every run. REQUIREMENTS.md is the benchmark, so no earlier run is needed as a reference; the majority absorbs the judge's swings in borderline cases. A trap counts as raised only if the judge quotes it from the AI answer of the round it names. Exit code: 0 overall passed, 1 not passed, 2 error or aborted (with `--gate traps` also: a run without a regular end). Only 0 passes the gate. Nothing is restarted automatically.
 
 Runner changes are checked offline first, with stored answers and no model call: `python tests/test_runner.py`. A replay never counts as a live quality result.
 
@@ -50,7 +50,7 @@ Comparing runs across providers and models happens only locally, through a codin
 - The API access requires `pip install -r tests/requirements.txt` and an API key in the environment (`ANTHROPIC_API_KEY`).
 - Unchanged prompt + scenario + models + number of runs → the script reuses the last complete result (`--force` to rerun); a single run never stands in for `--runs 3`.
 - A new trap or project is a new folder in `tests/scenarios/` with `scenario.json` (prompt, INPUT, ACs for the judge in `judge_acs` and/or own criteria in `criteria` as `{id: text}`; optional, changed only on the human's word: `max_seconds_per_run` and `max_rounds` instead of the defaults in `config.json`, `closing_message` – a fixed request appended to the persona's answer in the last round, after which the AI's summary ends the dialog regularly – and `script_gate: false` when only the judge's criteria decide), `persona.md` (what the simulated user wants and knows – never the trap) and `expected.md` (traps, expected finding, warning words – seen only by the judge after the run). No code change.
-- Findings are fixed in REQUIREMENTS.md, never directly in lib/ (AGENTS.md).
+- lib/ is no longer maintained (AGENTS.md). Findings are reported, not fixed there; a passed run says nothing about the skills in `skills/spec-*`.
 
 ## Scenarios
 
